@@ -1081,18 +1081,55 @@ function loadBibleForLang(lang) {
     if (typeof fetch !== 'function') return Promise.resolve(null);
     if (!biblePromises[lang]) {
         const file = BIBLE_FILES[lang] || BIBLE_FILES[DEFAULT_LANG];
-        biblePromises[lang] = fetch(file)
-            .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-            .then(data => {
+        const opts = { ignoreSearch: true, ignoreVary: true };
+        const saveToDataCache = async (resp) => {
+            if (typeof window.caches === 'undefined' || !window.caches.open || !resp || typeof resp.clone !== 'function') return;
+            try {
+                const ct = (resp.headers && resp.headers.get('content-type') || '').toLowerCase();
+                if (ct.includes('text/html')) return;
+                const dataCache = await window.caches.open('bible-data-v1');
+                await dataCache.put('./' + file, resp.clone());
+            } catch (_) { /* ignore */ }
+        };
+        const readFromCache = async () => {
+            if (typeof window.caches === 'undefined' || typeof window.caches.match !== 'function') return null;
+            const hit = (await window.caches.match(file, opts)) || (await window.caches.match('./' + file, opts));
+            if (!hit || !hit.ok) return null;
+            const ct = (hit.headers && typeof hit.headers.get === 'function' ? hit.headers.get('content-type') : '') || '';
+            if (ct.toLowerCase().includes('text/html')) return null;
+            return hit.json();
+        };
+        biblePromises[lang] = (async () => {
+            try {
+                if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+                    const cachedData = await readFromCache();
+                    if (cachedData) {
+                        bibleCache[lang] = cachedData;
+                        if (lang === bibleLang) bibleData = cachedData;
+                        return cachedData;
+                    }
+                }
+                const r = await fetch(file);
+                if (!r || !r.ok) throw new Error('HTTP ' + (r && r.status));
+                saveToDataCache(r);
+                const data = await r.json();
                 bibleCache[lang] = data;
                 if (lang === bibleLang) bibleData = data;
                 return data;
-            })
-            .catch(err => {
+            } catch (err) {
+                try {
+                    const cachedData = await readFromCache();
+                    if (cachedData) {
+                        bibleCache[lang] = cachedData;
+                        if (lang === bibleLang) bibleData = cachedData;
+                        return cachedData;
+                    }
+                } catch (_) { /* ignore cache fallback error */ }
                 delete biblePromises[lang];
                 console.error(`Не вдалося завантажити ${file}:`, err);
                 return null;
-            });
+            }
+        })();
     }
     return biblePromises[lang];
 }
@@ -1769,18 +1806,23 @@ let offlinePreloadPromise = null;
 
 function preloadOfflineFileSupport() {
     if (offlinePreloadPromise) return offlinePreloadPromise;
-    if (typeof window.caches === 'undefined' || typeof fetch !== 'function') return Promise.resolve();
+    if (typeof window.caches === 'undefined' || typeof caches.open !== 'function' || typeof fetch !== 'function') return Promise.resolve();
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return Promise.resolve();
     offlinePreloadPromise = (async () => {
         try {
             const dataCache = await caches.open('bible-data-v1');
+            const opts = { ignoreSearch: true, ignoreVary: true };
             await Promise.all(OFFLINE_VENDOR_SCRIPTS.map(async (asset) => {
                 const normalized = './' + asset.replace(/^\.?\//, '');
-                const hit = (await caches.match(asset, { ignoreSearch: true })) ||
-                    (await caches.match(normalized, { ignoreSearch: true }));
-                if (hit) return;
+                const hit = (await caches.match(asset, opts)) ||
+                    (await caches.match(normalized, opts));
+                const hitCt = (hit && hit.headers && typeof hit.headers.get === 'function' ? hit.headers.get('content-type') : '') || '';
+                if (hit && hit.ok && !hit.redirected && !hitCt.toLowerCase().includes('text/html')) return;
                 const resp = await fetch(normalized);
-                if (resp && resp.ok) await dataCache.put(normalized, resp.clone());
+                const ct = (resp && resp.headers && typeof resp.headers.get === 'function' ? resp.headers.get('content-type') : '') || '';
+                if (resp && resp.ok && !ct.toLowerCase().includes('text/html')) {
+                    await dataCache.put(normalized, typeof resp.clone === 'function' ? resp.clone() : resp);
+                }
             }));
         } catch (_) {
             offlinePreloadPromise = null;
@@ -1793,9 +1835,12 @@ const scriptLoads = {};
 async function loadScriptFromCache(src) {
     if (typeof window.caches === 'undefined' || typeof caches.match !== 'function') return false;
     const normalized = src.replace(/^\.?\//, '');
-    const cached = (await caches.match(src, { ignoreSearch: true })) ||
-        (await caches.match('./' + normalized, { ignoreSearch: true }));
+    const opts = { ignoreSearch: true, ignoreVary: true };
+    const cached = (await caches.match(src, opts)) ||
+        (await caches.match('./' + normalized, opts));
     if (!cached) return false;
+    const ct = (cached.headers && typeof cached.headers.get === 'function' ? cached.headers.get('content-type') : '') || '';
+    if (ct.toLowerCase().includes('text/html')) return false;
     const code = await cached.text();
     if (!code) return false;
     if (window.URL && typeof window.URL.createObjectURL === 'function' && typeof Blob !== 'undefined') {
@@ -2252,7 +2297,9 @@ async function displayVersion() {
     if (!el) return;
     try {
         let text = '';
-        const cached = window.caches ? await caches.match('sw.js') : null;
+        const cached = window.caches && typeof caches.match === 'function'
+            ? await caches.match('sw.js', { ignoreSearch: true, ignoreVary: true })
+            : null;
         if (cached) {
             text = await cached.text();
         } else {
@@ -2671,7 +2718,7 @@ function init() {
                 window.location.reload();
             }
         });
-        navigator.serviceWorker.register('sw.js').then((reg) => {
+        navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
             if (reg && typeof reg.update === 'function') reg.update().catch(() => {});
         }).catch(err => console.error('SW:', err));
     }

@@ -92,9 +92,12 @@
     async function loadScriptFromCache(src) {
         if (!global.caches || typeof global.caches.match !== 'function') return false;
         const normalized = src.replace(/^\.?\//, '');
-        const cached = (await global.caches.match(src, { ignoreSearch: true })) ||
-            (await global.caches.match('./' + normalized, { ignoreSearch: true }));
+        const opts = { ignoreSearch: true, ignoreVary: true };
+        const cached = (await global.caches.match(src, opts)) ||
+            (await global.caches.match('./' + normalized, opts));
         if (!cached) return false;
+        const ct = (cached.headers && typeof cached.headers.get === 'function' ? cached.headers.get('content-type') : '') || '';
+        if (ct.toLowerCase().includes('text/html')) return false;
         const code = await cached.text();
         if (!code) return false;
         if (global.URL && typeof global.URL.createObjectURL === 'function' && typeof Blob !== 'undefined') {
@@ -121,20 +124,28 @@
         if (src === 'vendor/pdf.min.js' && global.pdfjsLib) return Promise.resolve();
         if (src === 'vendor/pdf.worker.min.js' && global.pdfjsWorker && global.pdfjsWorker.WorkerMessageHandler) return Promise.resolve();
         if (!scriptPromises[src]) {
-            scriptPromises[src] = new Promise((resolve, reject) => {
-                const s = document.createElement('script');
-                s.src = src;
-                s.onload = resolve;
-                s.onerror = async () => {
+            scriptPromises[src] = (async () => {
+                const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+                if (offline) {
                     try {
-                        if (await loadScriptFromCache(src)) { resolve(); return; }
-                    } catch (_) { /* ignore cache fallback error */ }
-                    delete scriptPromises[src];
-                    const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
-                    reject(new Error(offline ? msg('errOfflineScript') : msg('errLoad', src)));
-                };
-                document.head.appendChild(s);
-            });
+                        if (await loadScriptFromCache(src)) return;
+                    } catch (_) { /* спробуємо також через <script> / SW */ }
+                }
+                return new Promise((resolve, reject) => {
+                    const s = document.createElement('script');
+                    s.src = src;
+                    s.onload = resolve;
+                    s.onerror = async () => {
+                        try {
+                            if (await loadScriptFromCache(src)) { resolve(); return; }
+                        } catch (_) { /* ignore cache fallback error */ }
+                        delete scriptPromises[src];
+                        const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
+                        reject(new Error(isOffline ? msg('errOfflineScript') : msg('errLoad', src)));
+                    };
+                    document.head.appendChild(s);
+                });
+            })();
         }
         return scriptPromises[src];
     }
@@ -818,6 +829,11 @@
         if (!global.pdfjsLib) await loadScript('vendor/pdf.min.js');
         const lib = global.pdfjsLib;
         lib.GlobalWorkerOptions.workerSrc = new URL('vendor/pdf.worker.min.js', document.baseURI).href;
+        const offlineNoController = typeof navigator !== 'undefined' && navigator.onLine === false &&
+            (!navigator.serviceWorker || !navigator.serviceWorker.controller);
+        if (offlineNoController && (!global.pdfjsWorker || !global.pdfjsWorker.WorkerMessageHandler)) {
+            await loadScript('vendor/pdf.worker.min.js');
+        }
         let pdf;
         try {
             pdf = await lib.getDocument({ data: new Uint8Array(buffer), isEvalSupported: false }).promise;

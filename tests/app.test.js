@@ -1229,8 +1229,9 @@ test('офлайн: sw.js кешує оболонку й дані у розді�
 });
 test('офлайн: завантаження TXT, DOCX та PDF працює без інтернету з фолбеком кешу й воркера', async () => {
     const swCode = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-    assert.ok(!/allSettled\(DATA_ASSETS/.test(swCode), 'офлайн-бібліотеки для файлів не повинні ігноруватися через allSettled');
-    assert.ok(/Promise\.all\(DATA_ASSETS\.map/.test(swCode), 'sw.js обов’язково кешує бібліотеки для завантаження файлів');
+    assert.ok(!/allSettled\(VENDOR_ASSETS/.test(swCode), 'офлайн-бібліотеки для файлів не повинні ігноруватися через allSettled');
+    assert.ok(/Promise\.all\(VENDOR_ASSETS\.map/.test(swCode), 'sw.js обов’язково кешує бібліотеки для завантаження файлів');
+    assert.ok(/ignoreVary:\s*true/.test(swCode), 'sw.js ігнорує Vary при пошуку в кеші');
     assert.ok(/<script\s+src="importFile\.js"><\/script>/.test(html), 'importFile.js підключається одразу для офлайн-роботи');
 
     const a = await makeApp();
@@ -1249,8 +1250,8 @@ test('офлайн: завантаження TXT, DOCX та PDF працює б�
     a.caches = {
         match: async (req) => {
             const key = String(req);
-            if (fakeCacheData.has(key)) return { text: async () => fakeCacheData.get(key) };
-            if (fakeCacheData.has('./' + key)) return { text: async () => fakeCacheData.get('./' + key) };
+            if (fakeCacheData.has(key)) return { ok: true, text: async () => fakeCacheData.get(key) };
+            if (fakeCacheData.has('./' + key)) return { ok: true, text: async () => fakeCacheData.get('./' + key) };
             return null;
         },
         open: async () => ({ put: async (k, v) => { fakeCacheData.set(k, v); } })
@@ -1317,7 +1318,18 @@ test('офлайн: завантаження TXT, DOCX та PDF працює б�
         /Немає підключення до інтернету/
     );
 
-    // 4. preloadOfflineFileSupport прогріває всі три vendor-скрипти у bible-data-v1 коли є інтернет
+    // 4. loadBibleForLang підтягує Біблію з CacheStorage офлайн, навіть якщо fetch недоступний
+    a.caches = {
+        match: async (req) => String(req).includes('bibleTextEN.json')
+            ? { ok: true, json: async () => ({ 'John 3:16': 'Offline EN verse' }) }
+            : null,
+        open: async () => ({ put: async () => {} })
+    };
+    a.fetch = async () => { throw new Error('offline'); };
+    const loadedEn = await a.loadBibleForLang('en');
+    assert.strictEqual(loadedEn['John 3:16'], 'Offline EN verse');
+
+    // 5. preloadOfflineFileSupport прогріває всі три vendor-скрипти у bible-data-v1 коли є інтернет
     Object.defineProperty(a.navigator, 'onLine', { value: true, configurable: true });
     const fetchedUrls = [];
     const stored = [];

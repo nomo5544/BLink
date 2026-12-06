@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bible-app-v1.0227';
+const CACHE_NAME = 'bible-app-v1.0228';
 const DATA_CACHE = 'bible-data-v1';
 
 // Оболонка застосунку — невеликі файли, необхідні для миттєвого запуску офлайн
@@ -19,35 +19,53 @@ const OPTIONAL_ASSETS = [
   './icon512.png'
 ];
 
-// Великі дані та офлайн-бібліотеки (зберігаються між оновленнями версії)
-const DATA_ASSETS = [
-  './bibleText.json',
+// Бібліотеки імпорту файлів (обов'язкові для офлайн-роботи Word і PDF)
+const VENDOR_ASSETS = [
   './vendor/fflate.min.js',
   './vendor/pdf.min.js',
   './vendor/pdf.worker.min.js'
 ];
 
+// Великі тексти Біблії (зберігаються між оновленнями; не блокують активацію оболонки)
+const DATA_ASSETS = [
+  './bibleText.json'
+];
+
 const DATA_PATH_RE = /\/(?:bibleText(?:EN|RU|ES)?\.json|vendor\/(?:fflate\.min|pdf\.min|pdf\.worker\.min)\.js)$/;
+const MATCH_OPTS = { ignoreSearch: true, ignoreVary: true };
 
 // cache: 'reload' — під час установки йдемо в обхід HTTP-кешу браузера/CDN, щоб у кеш застосунку
 // гарантовано потрапили файли однієї, свіжої версії (а не суміш старих і нових)
 const fresh = (url) => new Request(url, { cache: 'reload' });
 
+function isValidResponseForUrl(urlOrPath, response) {
+  if (!response || !response.ok) return false;
+  const ct = (response.headers && response.headers.get('content-type') || '').toLowerCase();
+  if (/\.(?:js|json)(?:$|\?)/i.test(String(urlOrPath)) && ct.includes('text/html')) return false;
+  return true;
+}
+
 // Прибираємо прапор redirected, щоб браузер не блокував кешовані навігаційні відповіді офлайн
 async function cleanResponse(response) {
   if (!response || !response.redirected) return response;
   const body = await response.arrayBuffer();
+  const headers = new Headers(response.headers);
+  headers.delete('content-encoding');
+  headers.delete('content-length');
   return new Response(body, {
     status: response.status,
     statusText: response.statusText,
-    headers: new Headers(response.headers)
+    headers
   });
 }
 
 async function cacheInto(cache, reqOrUrl, forceReload) {
   const req = forceReload && typeof reqOrUrl === 'string' ? fresh(reqOrUrl) : reqOrUrl;
   const response = await fetch(req);
-  if (!response || !response.ok) throw new Error('HTTP ' + (response && response.status));
+  const urlStr = typeof reqOrUrl === 'string' ? reqOrUrl : req.url;
+  if (!isValidResponseForUrl(urlStr, response)) {
+    throw new Error('HTTP ' + (response && response.status));
+  }
   const clean = await cleanResponse(response);
   await cache.put(typeof reqOrUrl === 'string' ? reqOrUrl : req, clean);
 }
@@ -59,9 +77,13 @@ self.addEventListener('install', event => {
     await Promise.allSettled(OPTIONAL_ASSETS.map(url => cacheInto(appCache, url, true)));
 
     const dataCache = await caches.open(DATA_CACHE);
-    await Promise.all(DATA_ASSETS.map(async (url) => {
-      const existing = await dataCache.match(url, { ignoreSearch: true });
-      if (!existing) await cacheInto(dataCache, url, true);
+    await Promise.all(VENDOR_ASSETS.map(async (url) => {
+      const existing = await dataCache.match(url, MATCH_OPTS);
+      if (!isValidResponseForUrl(url, existing)) await cacheInto(dataCache, url, false);
+    }));
+    await Promise.allSettled(DATA_ASSETS.map(async (url) => {
+      const existing = await dataCache.match(url, MATCH_OPTS);
+      if (!isValidResponseForUrl(url, existing)) await cacheInto(dataCache, url, false);
     }));
 
     await self.skipWaiting();
@@ -83,6 +105,7 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
+  if (request.cache === 'only-if-cached' && request.mode !== 'same-origin') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
@@ -91,28 +114,29 @@ self.addEventListener('fetch', event => {
   event.respondWith((async () => {
     const targetCacheName = isDataAsset ? DATA_CACHE : CACHE_NAME;
     const targetCache = await caches.open(targetCacheName);
-    let cached = await targetCache.match(request, { ignoreSearch: true });
+    let cached = await targetCache.match(request, MATCH_OPTS);
     if (!cached) {
-      cached = await caches.match(request, { ignoreSearch: true });
+      cached = await caches.match(request, MATCH_OPTS);
     }
-    if (cached) {
+    if (cached && isValidResponseForUrl(url.pathname, cached)) {
       return cached.redirected ? cleanResponse(cached) : cached;
     }
 
     try {
       const response = await fetch(request);
-      if (response && response.ok && (response.type === 'basic' || response.type === 'cors')) {
+      if (isValidResponseForUrl(url.pathname, response) && (response.type === 'basic' || response.type === 'cors')) {
         const clean = await cleanResponse(response.clone());
         targetCache.put(request, clean).catch(() => {});
       }
       return response;
     } catch (err) {
       if (request.mode === 'navigate' || request.destination === 'document') {
+        const appCache = await caches.open(CACHE_NAME);
         const fallback =
-          await targetCache.match('./index.html', { ignoreSearch: true }) ||
-          await targetCache.match('./', { ignoreSearch: true }) ||
-          await caches.match('./index.html', { ignoreSearch: true }) ||
-          await caches.match('./', { ignoreSearch: true });
+          await appCache.match('./index.html', MATCH_OPTS) ||
+          await appCache.match('./', MATCH_OPTS) ||
+          await caches.match('./index.html', MATCH_OPTS) ||
+          await caches.match('./', MATCH_OPTS);
         if (fallback) {
           return fallback.redirected ? cleanResponse(fallback) : fallback;
         }
