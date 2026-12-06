@@ -2198,32 +2198,30 @@ async function displayVersion() {
     }
 }
 
-function resetAppCache() {
-    openConfirmDialog(t('cacheResetConfirm'), async () => {
-        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-            showNoticeDialog(t('offlineUpdateError'));
-            return;
-        }
-        try {
-            const probe = await fetch('sw.js?_=' + Date.now(), { cache: 'no-store' });
-            if (!probe || !probe.ok) throw new Error('HTTP ' + (probe && probe.status));
-        } catch (_) {
-            showNoticeDialog(t('offlineUpdateError'));
-            return;
-        }
-        const tasks = [];
-        if (navigator.serviceWorker) {
-            tasks.push(navigator.serviceWorker.getRegistrations()
-                .then(regs => Promise.all(regs.map(r => r.unregister()))));
-        }
-        if (window.caches) {
-            tasks.push(caches.keys().then(keys => Promise.all(keys
-                .filter(k => k.startsWith('bible-app-'))
-                .map(k => caches.delete(k)))));
-        }
-        await Promise.all(tasks);
-        window.location.reload();
-    }, { okText: t('updateBtn') });
+async function resetAppCache() {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        showNoticeDialog(t('offlineUpdateError'));
+        return;
+    }
+    try {
+        const probe = await fetch('sw.js?_=' + Date.now(), { cache: 'no-store' });
+        if (!probe || !probe.ok) throw new Error('HTTP ' + (probe && probe.status));
+    } catch (_) {
+        showNoticeDialog(t('offlineUpdateError'));
+        return;
+    }
+    const tasks = [];
+    if (navigator.serviceWorker) {
+        tasks.push(navigator.serviceWorker.getRegistrations()
+            .then(regs => Promise.all(regs.map(r => r.unregister()))));
+    }
+    if (window.caches) {
+        tasks.push(caches.keys().then(keys => Promise.all(keys
+            .filter(k => k.startsWith('bible-app-'))
+            .map(k => caches.delete(k)))));
+    }
+    await Promise.all(tasks);
+    window.location.reload();
 }
 
 /* ---------- Встановлення PWA ---------- */
@@ -2550,7 +2548,7 @@ function init() {
     }
     on('timer-toggle', 'click', toggleTimer);
     on('resetTimerBtn', 'click', () => { flashButton($('resetTimerBtn')); resetTimer(); });
-    on('app-version', 'click', resetAppCache);
+    on('app-version', 'click', () => { closeAboutDialog(); resetAppCache(); });
 
     // Enter у полі вводу зберігає сторінку (Shift+Enter — новий рядок)
     $('inputArea').addEventListener('keydown', (e) => {

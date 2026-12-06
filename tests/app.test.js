@@ -1060,10 +1060,9 @@ test('перша сторінка: Українська, Додати текст
     assert.match(/\.about-modal p\s*\{[^}]*white-space:\s*pre-line/.exec(css)[0], /pre-line/);
     assert.match(/\.about-version-row\s*\{[^}]*text-align:\s*center/.exec(css)[0], /center/);
     assert.ok(!/\.about-version-link\s*\{[^}]*underline/.test(css), 'номер версії без підкреслення');
-    $('about-update-btn').click();
+    $('about-close').click();
     assert.strictEqual($('aboutDialog').style.display, 'none');
-    assert.strictEqual($('confirmDialog').style.display, 'flex', 'Оновити версію відкриває підтвердження оновлення');
-    $('confirmCancelBtn').click();
+    assert.strictEqual($('confirmDialog').style.display, 'none');
 
     assert.strictEqual($('lang-current-btn').title, 'Змінити мову');
     assert.strictEqual($('empty-add-btn').title, 'Додати текст або завантажити файл');
@@ -1201,15 +1200,32 @@ test('офлайн: sw.js кешує оболонку й дані у розді�
     const a = await makeApp();
     let cachesDeleted = false;
     a.caches = {
-        keys: async () => ['bible-app-v1.0225'],
+        keys: async () => ['bible-app-v1.0226'],
         delete: async () => { cachesDeleted = true; }
     };
     Object.defineProperty(a.navigator, 'onLine', { value: false, configurable: true });
+    a.document.getElementById('about-btn').click();
     a.document.getElementById('about-update-btn').click();
-    a.document.getElementById('confirmOkBtn').click();
     await new Promise(r => setTimeout(r, 15));
+    assert.strictEqual(a.document.getElementById('aboutDialog').style.display, 'none');
     assert.strictEqual(cachesDeleted, false, 'оновлення офлайн не стирає робочий кеш');
-    assert.strictEqual(a.document.getElementById('confirmDialog').style.display, 'flex');
+    assert.strictEqual(a.document.getElementById('confirmDialog').style.display, 'flex', 'показує повідомлення про офлайн без дублювання діалогу підтвердження');
+    assert.ok(a.document.getElementById('confirm-message').textContent.includes('офлайн'));
+    a.document.getElementById('confirmOkBtn').click();
+
+    // Онлайн: натискання Оновити версію одразу оновлює без другого діалогу підтвердження
+    Object.defineProperty(a.navigator, 'onLine', { value: true, configurable: true });
+    a.fetch = async () => ({ ok: true });
+    const deletedKeys = [];
+    a.caches = {
+        keys: async () => ['bible-app-v1.0226', 'bible-data-v1'],
+        delete: async (k) => { deletedKeys.push(k); }
+    };
+    a.document.getElementById('about-btn').click();
+    a.document.getElementById('about-update-btn').click();
+    await new Promise(r => setTimeout(r, 15));
+    assert.strictEqual(a.document.getElementById('confirmDialog').style.display, 'none', 'не відкриває дублікат діалогу підтвердження');
+    assert.deepStrictEqual(deletedKeys, ['bible-app-v1.0226']);
 });
 
 (async () => {
