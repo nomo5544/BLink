@@ -1103,6 +1103,114 @@ test('перша сторінка: Українська, Додати текст
     $('confirmOkBtn').click();
     assert.strictEqual($('empty-add-btn').textContent, 'Додати текст');
 });
+test('завантажені файли зберігаються в IndexedDB, відновлюються після очищення localStorage і не губляться при квоті', async () => {
+    const idbBacking = new Map();
+    const createMockIdb = () => ({
+        open: () => {
+            const req = {};
+            setTimeout(() => {
+                const db = {
+                    objectStoreNames: { contains: () => idbBacking.has('__store__') },
+                    createObjectStore: () => { idbBacking.set('__store__', true); },
+                    transaction: () => {
+                        const tx = {};
+                        const store = {
+                            get: (k) => {
+                                const r = {};
+                                setTimeout(() => { r.result = idbBacking.get(k); if (r.onsuccess) r.onsuccess(); }, 0);
+                                return r;
+                            },
+                            put: (v, k) => {
+                                idbBacking.set(k, v);
+                                setTimeout(() => { if (tx.oncomplete) tx.oncomplete(); }, 0);
+                                return {};
+                            }
+                        };
+                        tx.objectStore = () => store;
+                        return tx;
+                    }
+                };
+                req.result = db;
+                if (!idbBacking.has('__store__') && req.onupgradeneeded) req.onupgradeneeded();
+                if (req.onsuccess) req.onsuccess();
+            }, 0);
+            return req;
+        }
+    });
+
+    async function makeAppWithIdb(store, failLsSet) {
+        const dom = new JSDOM(html, { runScripts: 'outside-only', url: 'http://localhost/' });
+        await new Promise(r => dom.window.addEventListener('load', r));
+        for (const k in (store || {})) dom.window.localStorage.setItem(k, store[k]);
+        dom.window.indexedDB = createMockIdb();
+        dom.window.scrollTo = (x, y) => {
+            const top = typeof x === 'object' && x !== null ? (x.top || 0) : (y || 0);
+            dom.window.scrollY = top;
+            dom.window.document.documentElement.scrollTop = top;
+        };
+        if (failLsSet) {
+            const origSet = dom.window.localStorage.setItem.bind(dom.window.localStorage);
+            dom.window.localStorage.setItem = (k, v) => {
+                if (k === 'bible_pages') throw new Error('QuotaExceededError');
+                return origSet(k, v);
+            };
+        }
+        dom.window.eval(script);
+        await dom.window.__idbSyncPromise;
+        return dom.window;
+    }
+
+    // 1. Зберігаємо файл — він потрапляє і в localStorage, і в IndexedDB
+    const a = await makeAppWithIdb();
+    a.document.getElementById('empty-add-btn').click();
+    a.document.getElementById('pageTitle').value = 'Проповідь PDF';
+    a.document.getElementById('inputArea').innerHTML = '<p>Ів 3:16 текст</p>';
+    await a.saveNewPage();
+    await new Promise(r => setTimeout(r, 15));
+    assert.ok(idbBacking.get('pages_state').pages.length === 1);
+
+    // 2. Наступний запуск із порожнім localStorage (очищено браузером) відновлює файл із IndexedDB
+    const b = await makeAppWithIdb({});
+    assert.strictEqual(b.document.querySelectorAll('#side-tabs .side-tab').length, 1);
+    assert.ok(b.document.getElementById('textcontent').textContent.includes('Ів 3:16 текст'));
+    assert.ok(!b.document.querySelector('.folder-container').classList.contains('empty-folder'));
+
+    // 3. Якщо localStorage переповнений (великий Word/PDF), збереження все одно працює через IndexedDB
+    const c = await makeAppWithIdb({ bible_pages: b.localStorage.getItem('bible_pages') }, true);
+    c.document.getElementById('add-tab-btn').click();
+    c.document.getElementById('pageTitle').value = 'Великий Word';
+    c.document.getElementById('inputArea').innerHTML = '<p>Другий великий документ</p>';
+    await c.saveNewPage();
+    assert.strictEqual(c.document.querySelectorAll('#side-tabs .side-tab').length, 2);
+
+    // 4. Видалення сторінки оновлює і IndexedDB — видалена сторінка не повертається після перезапуску
+    c.document.querySelectorAll('#side-tabs .delete-tab')[0].click();
+    c.document.getElementById('confirmOkBtn').click();
+    await new Promise(r => setTimeout(r, 15));
+    const d = await makeAppWithIdb({});
+    assert.strictEqual(d.document.querySelectorAll('#side-tabs .side-tab').length, 1);
+    assert.strictEqual(d.document.querySelector('#side-tabs .tab-title-primary').textContent, 'Великий Word');
+});
+test('офлайн: sw.js кешує оболонку й дані у роздільних кешах, а resetAppCache не стирає кеш офлайн', async () => {
+    const swCode = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+    assert.ok(/DATA_CACHE\s*=\s*'bible-data-v1'/.test(swCode), 'окремий постійний кеш для великих файлів');
+    assert.ok(/cleanResponse/.test(swCode), 'прибирає redirected з кешованих відповідей');
+    assert.ok(/importFile\.js/.test(swCode) && /pdf\.worker\.min\.js/.test(swCode), 'кешує завантаження файлів');
+    assert.ok(/request\.mode\s*===\s*'navigate'/.test(swCode), 'офлайн-фолбек навігації');
+
+    const a = await makeApp();
+    let cachesDeleted = false;
+    a.caches = {
+        keys: async () => ['bible-app-v1.0225'],
+        delete: async () => { cachesDeleted = true; }
+    };
+    Object.defineProperty(a.navigator, 'onLine', { value: false, configurable: true });
+    a.document.getElementById('about-update-btn').click();
+    a.document.getElementById('confirmOkBtn').click();
+    await new Promise(r => setTimeout(r, 15));
+    assert.strictEqual(cachesDeleted, false, 'оновлення офлайн не стирає робочий кеш');
+    assert.strictEqual(a.document.getElementById('confirmDialog').style.display, 'flex');
+});
 
 (async () => {
     w = await makeApp();

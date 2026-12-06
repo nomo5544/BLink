@@ -62,6 +62,7 @@ const I18N = {
         aboutBtn: 'Про програму',
         aboutTitle: 'Про програму',
         aboutUpdateBtn: 'Оновити версію',
+        offlineUpdateError: 'Немає підключення до інтернету. Оновлення можливе лише онлайн; поточна версія збережена для роботи офлайн.',
         aboutDescription: 'BibleLink — це зручний інструмент для читання текстів і проповідей із біблійними посиланнями. Програма автоматично розпізнає посилання на Біблію, показує текст віршів при наведенні курсора, дозволяє завантажувати файли (Word, PDF, TXT) та відстежувати час виступу за допомогою зворотного таймера.\nАвтор: Олег Лозінський'
     },
     en: {
@@ -115,6 +116,7 @@ const I18N = {
         aboutBtn: 'About',
         aboutTitle: 'About',
         aboutUpdateBtn: 'Update version',
+        offlineUpdateError: 'No internet connection. Updates require internet access; the current version remains saved for offline use.',
         aboutDescription: 'BibleLink is a convenient tool for reading texts and sermons with Bible references. The app automatically detects scripture references, displays verse text on hover, supports importing files (Word, PDF, TXT), and tracks speaking time with a countdown timer.\nAuthor: Oleh Lozinskyi.'
     },
     ru: {
@@ -168,6 +170,7 @@ const I18N = {
         aboutBtn: 'О программе',
         aboutTitle: 'О программе',
         aboutUpdateBtn: 'Обновить версию',
+        offlineUpdateError: 'Нет подключения к интернету. Обновление возможно только онлайн; текущая версия сохранена для работы офлайн.',
         aboutDescription: 'BibleLink — это удобный инструмент для чтения текстов и проповедей с библейскими ссылками. Программа автоматически распознаёт ссылки на Библию, показывает текст стихов при наведении курсора, позволяет загружать файлы (Word, PDF, TXT) и отслеживать время выступления с помощью обратного таймера.\nАвтор: Олег Лозинский'
     },
     es: {
@@ -221,6 +224,7 @@ const I18N = {
         aboutBtn: 'Acerca de',
         aboutTitle: 'Acerca de',
         aboutUpdateBtn: 'Actualizar versión',
+        offlineUpdateError: 'Sin conexión a internet. La actualización requiere conexión; la versión actual sigue guardada para uso sin conexión.',
         aboutDescription: 'BibleLink es una herramienta práctica para leer textos y sermones con referencias bíblicas. La aplicación detecta automáticamente las citas bíblicas, muestra el texto de los versículos al pasar el cursor, permite cargar archivos (Word, PDF, TXT) y controlar el tiempo con un temporizador regresivo.\nAutor: Oleh Lozinskyi.'
     }
 };
@@ -1206,7 +1210,111 @@ function setupEventListeners(container) {
     });
 }
 
-/* ---------- Збереження ---------- */
+/* ---------- Збереження (localStorage + резервне сховище IndexedDB) ---------- */
+const IDB_NAME = 'biblelink_storage';
+const IDB_VERSION = 1;
+const IDB_STORE = 'app_state';
+const IDB_PAGES_KEY = 'pages_state';
+const IDB_PREFS_KEY = 'prefs_state';
+const PAGES_UPDATED_AT_KEY = 'bible_pages_updated_at';
+const PAGES_IDB_ONLY_KEY = 'bible_pages_idb_only';
+let idbPromise = null;
+let idbSyncDone = false;
+let pagesDirtySinceInit = false;
+
+function hasIndexedDB() {
+    return typeof indexedDB !== 'undefined' && indexedDB !== null;
+}
+
+function requestPersistentStorage() {
+    if (typeof navigator !== 'undefined' && navigator.storage && typeof navigator.storage.persist === 'function') {
+        navigator.storage.persist().catch(() => {});
+    }
+}
+
+function openAppDB() {
+    if (!hasIndexedDB()) return Promise.resolve(null);
+    if (!idbPromise) {
+        idbPromise = new Promise((resolve) => {
+            try {
+                const req = indexedDB.open(IDB_NAME, IDB_VERSION);
+                req.onupgradeneeded = () => {
+                    const db = req.result;
+                    if (db && db.objectStoreNames && !db.objectStoreNames.contains(IDB_STORE)) {
+                        db.createObjectStore(IDB_STORE);
+                    }
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => { idbPromise = null; resolve(null); };
+                req.onblocked = () => resolve(null);
+            } catch (_) {
+                idbPromise = null;
+                resolve(null);
+            }
+        });
+    }
+    return idbPromise;
+}
+
+async function idbGet(key) {
+    const db = await openAppDB();
+    if (!db) return null;
+    return new Promise((resolve) => {
+        try {
+            const tx = db.transaction(IDB_STORE, 'readonly');
+            const req = tx.objectStore(IDB_STORE).get(key);
+            req.onsuccess = () => resolve(req.result === undefined ? null : req.result);
+            req.onerror = () => resolve(null);
+        } catch (_) {
+            resolve(null);
+        }
+    });
+}
+
+async function idbSet(key, value) {
+    const db = await openAppDB();
+    if (!db) return false;
+    return new Promise((resolve) => {
+        try {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+            tx.onabort = () => resolve(false);
+            tx.objectStore(IDB_STORE).put(value, key);
+        } catch (_) {
+            resolve(false);
+        }
+    });
+}
+
+function normalizePagesList(list) {
+    if (!Array.isArray(list)) return [];
+    return list
+        .filter(p => p && typeof p.content === 'string')
+        .map(p => ({ title: String(p.title || t('untitled')).slice(0, 100), content: p.content }));
+}
+
+function idbSavePagesState(pagesList, scrollsList, updatedAt) {
+    if (!hasIndexedDB()) return Promise.resolve(false);
+    const snapshot = {
+        pages: pagesList.map(p => ({ title: p.title, content: p.content })),
+        pageScrolls: Array.isArray(scrollsList) ? scrollsList.slice(0, pagesList.length) : [],
+        updatedAt: updatedAt || Date.now()
+    };
+    return idbSet(IDB_PAGES_KEY, snapshot);
+}
+
+function idbSavePrefs() {
+    if (!hasIndexedDB()) return Promise.resolve(false);
+    let hasCustomBible = false;
+    try { hasCustomBible = hasCustomBibleLang(); } catch (_) { /* ignore */ }
+    return idbSet(IDB_PREFS_KEY, {
+        uiLang: currentLang,
+        bibleLang: hasCustomBible ? bibleLang : null,
+        plannedMinutes: plannedMinutes()
+    });
+}
+
 function loadPages() {
     let raw = null;
     try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) { return []; }
@@ -1214,9 +1322,7 @@ function loadPages() {
     try {
         const parsed = JSON.parse(raw);
         if (!Array.isArray(parsed)) throw new Error('очікувався масив');
-        return parsed
-            .filter(p => p && typeof p.content === 'string')
-            .map(p => ({ title: String(p.title || t('untitled')).slice(0, 100), content: p.content }));
+        return normalizePagesList(parsed);
     } catch (e) {
         console.error('Пошкоджені дані, зроблено резервну копію:', e);
         try { localStorage.setItem(STORAGE_KEY + '_corrupt_backup', raw); } catch (_) { /* немає місця */ }
@@ -1224,9 +1330,16 @@ function loadPages() {
     }
 }
 
-function savePages() {
+function savePages(updatedAt) {
+    const now = updatedAt || Date.now();
     try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(pages));
+        try {
+            localStorage.removeItem(PAGES_IDB_ONLY_KEY);
+            localStorage.setItem(PAGES_UPDATED_AT_KEY, String(now));
+        } catch (_) { /* ignore */ }
+        requestPersistentStorage();
+        idbSavePagesState(pages, pageScrolls, now);
         return true;
     } catch (e) {
         console.error('Не вдалося зберегти:', e);
@@ -1272,6 +1385,11 @@ function savePageScrolls() {
     try {
         localStorage.setItem(SCROLLS_STORAGE_KEY, JSON.stringify(pageScrolls));
     } catch (_) { /* немає місця */ }
+    if (idbSyncDone && hasIndexedDB()) {
+        let ts = 0;
+        try { ts = Number(localStorage.getItem(PAGES_UPDATED_AT_KEY) || 0); } catch (_) { /* ignore */ }
+        idbSavePagesState(pages, pageScrolls, ts || Date.now());
+    }
 }
 
 function scheduleSavePageScrolls() {
@@ -1284,6 +1402,99 @@ function saveCurrentPageScroll() {
         pageScrolls[currentPageIndex] = getScrollY();
         savePageScrolls();
     }
+}
+
+async function syncWithIDB() {
+    if (!hasIndexedDB()) { idbSyncDone = true; return; }
+    try {
+        const [idbPagesState, idbPrefs] = await Promise.all([
+            idbGet(IDB_PAGES_KEY),
+            idbGet(IDB_PREFS_KEY)
+        ]);
+        if (idbPrefs && typeof idbPrefs === 'object') {
+            let prefsChanged = false;
+            try {
+                if (!localStorage.getItem(LANG_STORAGE_KEY) && SUPPORTED_LANGS.includes(idbPrefs.uiLang)) {
+                    currentLang = idbPrefs.uiLang;
+                    localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+                    prefsChanged = true;
+                }
+                if (!localStorage.getItem(BIBLE_LANG_STORAGE_KEY) && SUPPORTED_LANGS.includes(idbPrefs.bibleLang)) {
+                    bibleLang = idbPrefs.bibleLang;
+                    localStorage.setItem(BIBLE_LANG_STORAGE_KEY, bibleLang);
+                    prefsChanged = true;
+                }
+                if (!localStorage.getItem(PLANNED_MINUTES_KEY) && idbPrefs.plannedMinutes >= PLANNED_MIN && idbPrefs.plannedMinutes <= PLANNED_MAX) {
+                    localStorage.setItem(PLANNED_MINUTES_KEY, String(idbPrefs.plannedMinutes));
+                    prefsChanged = true;
+                }
+            } catch (_) { /* ignore */ }
+            if (prefsChanged) {
+                applyLanguage(currentLang, { skipPageReload: true, skipIdbSync: true });
+                loadBibleForLang(bibleLang);
+            }
+        } else {
+            idbSavePrefs();
+        }
+
+        if (pagesDirtySinceInit) { idbSyncDone = true; return; }
+
+        let lsRaw = null;
+        let lsIdbOnly = false;
+        let lsTs = 0;
+        try {
+            lsRaw = localStorage.getItem(STORAGE_KEY);
+            lsIdbOnly = localStorage.getItem(PAGES_IDB_ONLY_KEY) === '1';
+            lsTs = Number(localStorage.getItem(PAGES_UPDATED_AT_KEY) || 0);
+        } catch (_) { /* ignore */ }
+
+        const idbPages = idbPagesState && Array.isArray(idbPagesState.pages)
+            ? normalizePagesList(idbPagesState.pages)
+            : null;
+        const idbTs = idbPagesState && Number.isFinite(Number(idbPagesState.updatedAt))
+            ? Number(idbPagesState.updatedAt)
+            : 0;
+
+        const shouldRestore = !!idbPages && (
+            ((lsRaw === null || lsIdbOnly) && idbPages.length > 0) ||
+            (idbTs > lsTs)
+        );
+
+        if (shouldRestore) {
+            pages = idbPages;
+            const rawScrolls = Array.isArray(idbPagesState.pageScrolls) ? idbPagesState.pageScrolls : [];
+            pageScrolls = pages.map((_, i) => {
+                const v = Number(rawScrolls[i]);
+                return Number.isFinite(v) && v > 0 ? Math.round(v) : 0;
+            });
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(pages));
+                localStorage.removeItem(PAGES_IDB_ONLY_KEY);
+                localStorage.setItem(PAGES_UPDATED_AT_KEY, String(idbTs || Date.now()));
+            } catch (_) {
+                try {
+                    localStorage.removeItem(STORAGE_KEY);
+                    localStorage.setItem(PAGES_IDB_ONLY_KEY, '1');
+                } catch (__) { /* ignore */ }
+            }
+            idbSyncDone = true;
+            savePageScrolls();
+            if (pages.length) {
+                if (currentPageIndex === null) loadPage(0);
+                else loadPage(Math.min(currentPageIndex, pages.length - 1));
+            } else {
+                showEmptyState();
+            }
+            return;
+        }
+
+        if (pages.length > 0 && (!idbPages || lsTs > idbTs || idbPages.length === 0)) {
+            await idbSavePagesState(pages, pageScrolls, lsTs || Date.now());
+        }
+    } catch (e) {
+        console.warn('Не вдалося синхронізувати IndexedDB:', e);
+    }
+    idbSyncDone = true;
 }
 
 /* ---------- Вкладки та сторінки ---------- */
@@ -1454,9 +1665,28 @@ function showNoticeDialog(message) {
 
 function performDeletePage(index) {
     if (!pages[index]) return;
+    const now = Date.now();
     pages.splice(index, 1);
     pageScrolls.splice(index, 1);
-    if (!savePages()) showNoticeDialog(t('deleteSaveFail'));
+    pagesDirtySinceInit = true;
+    const savedLs = savePages(now);
+    if (!savedLs) {
+        if (hasIndexedDB()) {
+            idbSavePagesState(pages, pageScrolls, now).then((ok) => {
+                if (ok) {
+                    try {
+                        localStorage.removeItem(STORAGE_KEY);
+                        localStorage.setItem(PAGES_IDB_ONLY_KEY, '1');
+                        localStorage.setItem(PAGES_UPDATED_AT_KEY, String(now));
+                    } catch (_) { /* ignore */ }
+                } else {
+                    showNoticeDialog(t('deleteSaveFail'));
+                }
+            });
+        } else {
+            showNoticeDialog(t('deleteSaveFail'));
+        }
+    }
     savePageScrolls();
     if (pages.length === 0) showEmptyState();
     else if (index === currentPageIndex) {
@@ -1489,22 +1719,39 @@ function openAddDialog() {
 
 function closeAddDialog() { $('addDialog').style.display = 'none'; }
 
-function saveNewPage() {
+async function saveNewPage() {
     const clean = sanitizeHtml($('inputArea').innerHTML);
     if (!hasVisibleText(clean)) return; // порожній текст не зберігаємо
     saveCurrentPageScroll();
     const title = $('pageTitle').value.trim().slice(0, 60) || t('defaultLesson', pages.length + 1);
+    const now = Date.now();
     pages.push({ title, content: clean.innerHTML });
     pageScrolls.push(0);
-    if (!savePages()) {
-        pages.pop();
-        pageScrolls.pop();
-        showNoticeDialog(t('saveQuotaFail'));
+    pagesDirtySinceInit = true;
+    if (savePages(now)) {
+        savePageScrolls();
+        closeAddDialog();
+        loadPage(pages.length - 1);
         return;
     }
-    savePageScrolls();
-    closeAddDialog();
-    loadPage(pages.length - 1);
+    if (hasIndexedDB()) {
+        const ok = await idbSavePagesState(pages, pageScrolls, now);
+        if (ok) {
+            try {
+                localStorage.removeItem(STORAGE_KEY);
+                localStorage.setItem(PAGES_IDB_ONLY_KEY, '1');
+                localStorage.setItem(PAGES_UPDATED_AT_KEY, String(now));
+            } catch (_) { /* ignore */ }
+            requestPersistentStorage();
+            savePageScrolls();
+            closeAddDialog();
+            loadPage(pages.length - 1);
+            return;
+        }
+    }
+    pages.pop();
+    pageScrolls.pop();
+    showNoticeDialog(t('saveQuotaFail'));
 }
 
 /* ---------- Завантаження файлу в діалозі (Word .docx, PDF, TXT) ---------- */
@@ -1627,6 +1874,7 @@ function refreshLimitLabel() {
 function setPlannedMinutes(n) {
     if (!(n >= PLANNED_MIN && n <= PLANNED_MAX)) return false;
     try { localStorage.setItem(PLANNED_MINUTES_KEY, String(n)); } catch (e) { /* ignore */ }
+    idbSavePrefs();
     refreshLimitLabel();
     updateTimerDisplay();
     return true;
@@ -1951,16 +2199,30 @@ async function displayVersion() {
 }
 
 function resetAppCache() {
-    openConfirmDialog(t('cacheResetConfirm'), () => {
+    openConfirmDialog(t('cacheResetConfirm'), async () => {
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+            showNoticeDialog(t('offlineUpdateError'));
+            return;
+        }
+        try {
+            const probe = await fetch('sw.js?_=' + Date.now(), { cache: 'no-store' });
+            if (!probe || !probe.ok) throw new Error('HTTP ' + (probe && probe.status));
+        } catch (_) {
+            showNoticeDialog(t('offlineUpdateError'));
+            return;
+        }
         const tasks = [];
         if (navigator.serviceWorker) {
             tasks.push(navigator.serviceWorker.getRegistrations()
                 .then(regs => Promise.all(regs.map(r => r.unregister()))));
         }
         if (window.caches) {
-            tasks.push(caches.keys().then(keys => Promise.all(keys.map(k => caches.delete(k)))));
+            tasks.push(caches.keys().then(keys => Promise.all(keys
+                .filter(k => k.startsWith('bible-app-'))
+                .map(k => caches.delete(k)))));
         }
-        Promise.all(tasks).then(() => window.location.reload());
+        await Promise.all(tasks);
+        window.location.reload();
     }, { okText: t('updateBtn') });
 }
 
@@ -2109,6 +2371,7 @@ function applyBibleLanguage(lang, opts) {
     if (!SUPPORTED_LANGS.includes(lang)) lang = DEFAULT_LANG;
     bibleLang = lang;
     try { localStorage.setItem(BIBLE_LANG_STORAGE_KEY, lang); } catch (e) { /* ignore */ }
+    if (!opts || !opts.skipIdbSync) idbSavePrefs();
     loadBibleForLang(lang);
     updateLangSwitcher();
     if (currentPageIndex !== null && (!opts || !opts.skipPageReload)) {
@@ -2126,6 +2389,7 @@ function applyLanguage(lang, opts) {
         bibleLang = lang;
         loadBibleForLang(lang);
     }
+    if (!opts || !opts.skipIdbSync) idbSavePrefs();
     updateLangSwitcher();
 
     const verLabel = $('app-version-label');
@@ -2327,9 +2591,10 @@ function init() {
     setupPwaInstall();
 
     resetTimer();
-    applyLanguage(currentLang, { skipPageReload: true });
+    applyLanguage(currentLang, { skipPageReload: true, skipIdbSync: true });
     loadBibleForLang(bibleLang);
     if (pages.length) loadPage(0); else showEmptyState();
+    window.__idbSyncPromise = syncWithIDB();
 
     if ('serviceWorker' in navigator) {
         const hadController = !!navigator.serviceWorker.controller;
@@ -2344,9 +2609,10 @@ function init() {
             if (reg && typeof reg.update === 'function') reg.update().catch(() => {});
         }).catch(err => console.error('SW:', err));
     }
-    if (isStandaloneMode() && navigator.storage && navigator.storage.persist) {
-        navigator.storage.persist().catch(() => {});
-    }
+    window.addEventListener('online', () => {
+        if (!bibleCache[bibleLang]) loadBibleForLang(bibleLang);
+    });
+    requestPersistentStorage();
     if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(syncSidebarWidth).catch(() => {});
     }
