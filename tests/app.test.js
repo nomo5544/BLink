@@ -1227,6 +1227,114 @@ test('офлайн: sw.js кешує оболонку й дані у розді�
     assert.strictEqual(a.document.getElementById('confirmDialog').style.display, 'none', 'не відкриває дублікат діалогу підтвердження');
     assert.deepStrictEqual(deletedKeys, ['bible-app-v1.0226']);
 });
+test('офлайн: завантаження TXT, DOCX та PDF працює без інтернету з фолбеком кешу й воркера', async () => {
+    const swCode = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+    assert.ok(!/allSettled\(DATA_ASSETS/.test(swCode), 'офлайн-бібліотеки для файлів не повинні ігноруватися через allSettled');
+    assert.ok(/Promise\.all\(DATA_ASSETS\.map/.test(swCode), 'sw.js обов’язково кешує бібліотеки для завантаження файлів');
+    assert.ok(/<script\s+src="importFile\.js"><\/script>/.test(html), 'importFile.js підключається одразу для офлайн-роботи');
+
+    const a = await makeApp();
+    Object.defineProperty(a.navigator, 'onLine', { value: false, configurable: true });
+
+    // 1. TXT та DOCX імпортуються офлайн без мережевих запитів
+    const txtFile = new a.File([Buffer.from('Офлайн проповідь Ів 3:16')], 'Сермон.txt', { type: 'text/plain' });
+    const txtRes = await a.BibleImport.fileToHtml(txtFile);
+    assert.ok(txtRes.html.includes('Офлайн проповідь Ів 3:16'));
+
+    const docxRes = await a.BibleImport.fileToHtml(new a.File([fixture('simple.docx')], 'Офлайн.docx'));
+    assert.ok(docxRes.html.includes('Просто один абзац.'));
+
+    // 2. PDF: якщо Web Worker не запустився офлайн, pdfToHtml підвантажує pdf.worker.min.js з кешу й відкриває PDF
+    const fakeCacheData = new Map([['./vendor/pdf.worker.min.js', '/* worker */']]);
+    a.caches = {
+        match: async (req) => {
+            const key = String(req);
+            if (fakeCacheData.has(key)) return { text: async () => fakeCacheData.get(key) };
+            if (fakeCacheData.has('./' + key)) return { text: async () => fakeCacheData.get('./' + key) };
+            return null;
+        },
+        open: async () => ({ put: async (k, v) => { fakeCacheData.set(k, v); } })
+    };
+    a.URL.createObjectURL = () => 'blob:mock-worker';
+    a.URL.revokeObjectURL = () => {};
+
+    let workerLoaded = false;
+    let docAttempts = 0;
+    const origAppend = a.document.head.appendChild.bind(a.document.head);
+    a.document.head.appendChild = (el) => {
+        if (el.tagName === 'SCRIPT' && el.src === 'blob:mock-worker') {
+            workerLoaded = true;
+            a.pdfjsWorker = { WorkerMessageHandler: {} };
+            setTimeout(() => el.onload && el.onload(), 0);
+            return el;
+        }
+        if (el.tagName === 'SCRIPT' && String(el.src).includes('pdf.worker.min.js')) {
+            setTimeout(() => el.onerror && el.onerror(), 0);
+            return el;
+        }
+        return origAppend(el);
+    };
+
+    const fakeShadowed = Promise.reject(new Error('network'));
+    fakeShadowed.catch(() => {});
+    a.pdfjsLib = {
+        GlobalWorkerOptions: {},
+        PDFWorker: { _setupFakeWorkerGlobal: fakeShadowed },
+        getDocument: () => {
+            docAttempts++;
+            if (docAttempts === 1) {
+                return { promise: Promise.reject(new Error('Worker load failed')) };
+            }
+            return {
+                promise: Promise.resolve({
+                    numPages: 1,
+                    getPage: async () => ({
+                        getViewport: () => ({ width: 595, height: 842 }),
+                        getTextContent: async () => ({ items: [{ str: 'Офлайн PDF текст', transform: [12, 0, 0, 12, 72, 700], width: 90, fontName: 'F1' }] }),
+                        getOperatorList: async () => {},
+                        commonObjs: { get: () => ({ name: 'Regular' }) },
+                        cleanup: () => {}
+                    })
+                })
+            };
+        }
+    };
+
+    const pdfRes = await a.BibleImport.pdfToHtml(new ArrayBuffer(8));
+    assert.strictEqual(workerLoaded, true, 'воркер PDF підвантажився з локального кешу офлайн');
+    assert.strictEqual(docAttempts, 2, 'повторна спроба відкрила PDF в основному потоці');
+    assert.ok(pdfRes.includes('Офлайн PDF текст'));
+
+    // 3. Якщо бібліотека не кешована і немає інтернету — зрозуміле офлайн-повідомлення замість "файл пошкоджений"
+    delete a.pdfjsLib;
+    delete a.pdfjsWorker;
+    a.document.head.appendChild = (el) => {
+        if (el.tagName === 'SCRIPT') setTimeout(() => el.onerror && el.onerror(), 0);
+        return el;
+    };
+    await assert.rejects(
+        () => a.BibleImport.pdfToHtml(new ArrayBuffer(8)),
+        /Немає підключення до інтернету/
+    );
+
+    // 4. preloadOfflineFileSupport прогріває всі три vendor-скрипти у bible-data-v1 коли є інтернет
+    Object.defineProperty(a.navigator, 'onLine', { value: true, configurable: true });
+    const fetchedUrls = [];
+    const stored = [];
+    a.fetch = async (url) => {
+        fetchedUrls.push(url);
+        return { ok: true, clone: () => ({ url }) };
+    };
+    a.caches = {
+        match: async () => null,
+        open: async (name) => ({
+            put: async (k) => { stored.push([name, k]); }
+        })
+    };
+    await a.preloadOfflineFileSupport();
+    assert.deepStrictEqual(fetchedUrls, ['./vendor/fflate.min.js', './vendor/pdf.min.js', './vendor/pdf.worker.min.js']);
+    assert.strictEqual(stored.every(([c]) => c === 'bible-data-v1'), true);
+});
 
 (async () => {
     w = await makeApp();

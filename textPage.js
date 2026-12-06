@@ -28,6 +28,7 @@ const I18N = {
         fileEmptyError: 'У файлі не знайдено тексту.',
         fileReady: (name) => `Готово: ${name}. Перегляньте текст і натисніть «Зберегти» (або Enter).`,
         fileGenericError: 'Не вдалося прочитати файл.',
+        fileOfflineUnavailable: 'Немає підключення до інтернету, а модуль імпорту ще не кешовано. Відкрийте програму один раз онлайн.',
         untitled: 'Без назви',
         defaultLesson: (n) => `Урок ${n}`,
         deleteTabAria: 'Видалити сторінку',
@@ -82,6 +83,7 @@ const I18N = {
         fileEmptyError: 'No text found in the file.',
         fileReady: (name) => `Ready: ${name}. Review the text and click “Save” (or press Enter).`,
         fileGenericError: 'Failed to read the file.',
+        fileOfflineUnavailable: 'No internet connection and the file importer is not cached yet. Open the app once while online.',
         untitled: 'Untitled',
         defaultLesson: (n) => `Lesson ${n}`,
         deleteTabAria: 'Delete page',
@@ -136,6 +138,7 @@ const I18N = {
         fileEmptyError: 'В файле не найдено текста.',
         fileReady: (name) => `Готово: ${name}. Проверьте текст и нажмите «Сохранить» (или Enter).`,
         fileGenericError: 'Не удалось прочитать файл.',
+        fileOfflineUnavailable: 'Нет подключения к интернету, а модуль импорта ещё не кэширован. Откройте приложение один раз с интернетом.',
         untitled: 'Без названия',
         defaultLesson: (n) => `Урок ${n}`,
         deleteTabAria: 'Удалить страницу',
@@ -190,6 +193,7 @@ const I18N = {
         fileEmptyError: 'No se encontró texto en el archivo.',
         fileReady: (name) => `Listo: ${name}. Revise el texto y pulse «Guardar» (o Enter).`,
         fileGenericError: 'No se pudo leer el archivo.',
+        fileOfflineUnavailable: 'Sin conexión a internet y el importador de archivos aún no está en caché. Abra la aplicación una vez con conexión.',
         untitled: 'Sin título',
         defaultLesson: (n) => `Lección ${n}`,
         deleteTabAria: 'Eliminar página',
@@ -1715,6 +1719,7 @@ function openAddDialog() {
     $('pageTitle').value = '';
     $('inputArea').innerHTML = '';
     $('pageTitle').focus();
+    preloadOfflineFileSupport();
 }
 
 function closeAddDialog() { $('addDialog').style.display = 'none'; }
@@ -1755,14 +1760,77 @@ async function saveNewPage() {
 }
 
 /* ---------- Завантаження файлу в діалозі (Word .docx, PDF, TXT) ---------- */
+const OFFLINE_VENDOR_SCRIPTS = [
+    'vendor/fflate.min.js',
+    'vendor/pdf.min.js',
+    'vendor/pdf.worker.min.js'
+];
+let offlinePreloadPromise = null;
+
+function preloadOfflineFileSupport() {
+    if (offlinePreloadPromise) return offlinePreloadPromise;
+    if (typeof window.caches === 'undefined' || typeof fetch !== 'function') return Promise.resolve();
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return Promise.resolve();
+    offlinePreloadPromise = (async () => {
+        try {
+            const dataCache = await caches.open('bible-data-v1');
+            await Promise.all(OFFLINE_VENDOR_SCRIPTS.map(async (asset) => {
+                const normalized = './' + asset.replace(/^\.?\//, '');
+                const hit = (await caches.match(asset, { ignoreSearch: true })) ||
+                    (await caches.match(normalized, { ignoreSearch: true }));
+                if (hit) return;
+                const resp = await fetch(normalized);
+                if (resp && resp.ok) await dataCache.put(normalized, resp.clone());
+            }));
+        } catch (_) {
+            offlinePreloadPromise = null;
+        }
+    })();
+    return offlinePreloadPromise;
+}
+
 const scriptLoads = {};
+async function loadScriptFromCache(src) {
+    if (typeof window.caches === 'undefined' || typeof caches.match !== 'function') return false;
+    const normalized = src.replace(/^\.?\//, '');
+    const cached = (await caches.match(src, { ignoreSearch: true })) ||
+        (await caches.match('./' + normalized, { ignoreSearch: true }));
+    if (!cached) return false;
+    const code = await cached.text();
+    if (!code) return false;
+    if (window.URL && typeof window.URL.createObjectURL === 'function' && typeof Blob !== 'undefined') {
+        const blobUrl = window.URL.createObjectURL(new Blob([code], { type: 'application/javascript' }));
+        try {
+            await new Promise((resolve, reject) => {
+                const el = document.createElement('script');
+                el.src = blobUrl;
+                el.onload = resolve;
+                el.onerror = () => reject(new Error('Не вдалося завантажити ' + src));
+                document.head.appendChild(el);
+            });
+            return true;
+        } finally {
+            if (typeof window.URL.revokeObjectURL === 'function') window.URL.revokeObjectURL(blobUrl);
+        }
+    }
+    return false;
+}
+
 function loadScriptOnce(src) {
+    if (src === 'importFile.js' && window.BibleImport) return Promise.resolve();
     if (!scriptLoads[src]) {
         scriptLoads[src] = new Promise((resolve, reject) => {
             const el = document.createElement('script');
             el.src = src;
             el.onload = resolve;
-            el.onerror = () => { delete scriptLoads[src]; reject(new Error('Не вдалося завантажити ' + src)); };
+            el.onerror = async () => {
+                try {
+                    if (await loadScriptFromCache(src)) { resolve(); return; }
+                } catch (_) { /* ignore cache fallback error */ }
+                delete scriptLoads[src];
+                const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+                reject(new Error(offline ? t('fileOfflineUnavailable') : ('Не вдалося завантажити ' + src)));
+            };
             document.head.appendChild(el);
         });
     }
@@ -2609,7 +2677,11 @@ function init() {
     }
     window.addEventListener('online', () => {
         if (!bibleCache[bibleLang]) loadBibleForLang(bibleLang);
+        preloadOfflineFileSupport();
     });
+    if (typeof window.caches !== 'undefined') {
+        setTimeout(preloadOfflineFileSupport, 800);
+    }
     requestPersistentStorage();
     if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(syncSidebarWidth).catch(() => {});

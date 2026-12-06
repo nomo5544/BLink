@@ -11,6 +11,7 @@
     const IMPORT_MSG = {
         uk: {
             errLoad: (src) => 'Не вдалося завантажити ' + src,
+            errOfflineScript: 'Немає підключення до інтернету, а бібліотеку для цього формату ще не кешовано. Відкрийте програму один раз із доступом до інтернету.',
             errRead: 'Не вдалося прочитати файл',
             errEmptyFile: 'Файл порожній',
             errNotDocx: 'Не вдалося відкрити файл: це не схоже на документ Word (.docx).',
@@ -28,6 +29,7 @@
         },
         en: {
             errLoad: (src) => 'Failed to load ' + src,
+            errOfflineScript: 'No internet connection and the library for this format is not cached yet. Open the app once while online.',
             errRead: 'Failed to read file',
             errEmptyFile: 'File is empty',
             errNotDocx: 'Could not open file: it does not look like a Word (.docx) document.',
@@ -45,6 +47,7 @@
         },
         ru: {
             errLoad: (src) => 'Не удалось загрузить ' + src,
+            errOfflineScript: 'Нет подключения к интернету, а библиотека для этого формата ещё не кэширована. Откройте приложение один раз с интернетом.',
             errRead: 'Не удалось прочитать файл',
             errEmptyFile: 'Файл пуст',
             errNotDocx: 'Не удалось открыть файл: это не похоже на документ Word (.docx).',
@@ -59,6 +62,24 @@
             errOldDoc: 'Старый формат Word (.doc) не поддерживается. Откройте файл в Word или Google Docs и сохраните как .docx.',
             errUnsupported: 'Этот формат не поддерживается. Можно загружать: Word (.docx), PDF (.pdf), текст (.txt).',
             errTooLarge: 'Файл слишком большой (более 40 МБ).'
+        },
+        es: {
+            errLoad: (src) => 'No se pudo cargar ' + src,
+            errOfflineScript: 'Sin conexión a internet y la biblioteca para este formato aún no está en caché. Abra la aplicación una vez con conexión.',
+            errRead: 'No se pudo leer el archivo',
+            errEmptyFile: 'El archivo está vacío',
+            errNotDocx: 'No se pudo abrir el archivo: no parece un documento de Word (.docx).',
+            errNoDocXml: 'Esto no parece un documento de Word (.docx): falta word/document.xml.',
+            errCorruptDoc: 'El documento está dañado y no se puede leer.',
+            errNoDocText: 'No se encontró texto en el documento.',
+            errPdfPassword: 'El PDF está protegido con contraseña.',
+            errNotPdf: 'No se pudo abrir el PDF: el archivo está dañado o no es un PDF.',
+            errPdfNoText: 'No se encontró texto en el PDF. Si es una imagen escaneada, no se puede reconocer.',
+            errGdoc: 'Un archivo .gdoc es solo un acceso directo de Google Drive sin texto y no se puede leer. ' +
+                'Abra el documento en Google Docs: Archivo → Descargar → Microsoft Word (.docx) — y suba el archivo descargado.',
+            errOldDoc: 'El formato antiguo de Word (.doc) no es compatible. Abra el archivo en Word o Google Docs y guárdelo como .docx.',
+            errUnsupported: 'Este formato no es compatible. Formatos permitidos: Word (.docx), PDF (.pdf), texto (.txt).',
+            errTooLarge: 'El archivo es demasiado grande (más de 40 MB).'
         }
     };
     function msg(key, arg) {
@@ -68,14 +89,50 @@
         return typeof val === 'function' ? val(arg) : val;
     }
 
+    async function loadScriptFromCache(src) {
+        if (!global.caches || typeof global.caches.match !== 'function') return false;
+        const normalized = src.replace(/^\.?\//, '');
+        const cached = (await global.caches.match(src, { ignoreSearch: true })) ||
+            (await global.caches.match('./' + normalized, { ignoreSearch: true }));
+        if (!cached) return false;
+        const code = await cached.text();
+        if (!code) return false;
+        if (global.URL && typeof global.URL.createObjectURL === 'function' && typeof Blob !== 'undefined') {
+            const blobUrl = global.URL.createObjectURL(new Blob([code], { type: 'application/javascript' }));
+            try {
+                await new Promise((resolve, reject) => {
+                    const s = document.createElement('script');
+                    s.src = blobUrl;
+                    s.onload = resolve;
+                    s.onerror = () => reject(new Error(msg('errLoad', src)));
+                    document.head.appendChild(s);
+                });
+                return true;
+            } finally {
+                if (typeof global.URL.revokeObjectURL === 'function') global.URL.revokeObjectURL(blobUrl);
+            }
+        }
+        return false;
+    }
+
     const scriptPromises = {};
     function loadScript(src) {
+        if (src === 'vendor/fflate.min.js' && global.fflate) return Promise.resolve();
+        if (src === 'vendor/pdf.min.js' && global.pdfjsLib) return Promise.resolve();
+        if (src === 'vendor/pdf.worker.min.js' && global.pdfjsWorker && global.pdfjsWorker.WorkerMessageHandler) return Promise.resolve();
         if (!scriptPromises[src]) {
             scriptPromises[src] = new Promise((resolve, reject) => {
                 const s = document.createElement('script');
                 s.src = src;
                 s.onload = resolve;
-                s.onerror = () => { delete scriptPromises[src]; reject(new Error(msg('errLoad', src))); };
+                s.onerror = async () => {
+                    try {
+                        if (await loadScriptFromCache(src)) { resolve(); return; }
+                    } catch (_) { /* ignore cache fallback error */ }
+                    delete scriptPromises[src];
+                    const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+                    reject(new Error(offline ? msg('errOfflineScript') : msg('errLoad', src)));
+                };
                 document.head.appendChild(s);
             });
         }
@@ -765,7 +822,28 @@
         try {
             pdf = await lib.getDocument({ data: new Uint8Array(buffer), isEvalSupported: false }).promise;
         } catch (e) {
-            throw new Error(e && e.name === 'PasswordException' ? msg('errPdfPassword') : msg('errNotPdf'));
+            if (e && e.name === 'PasswordException') throw new Error(msg('errPdfPassword'));
+            if (e && (e.name === 'InvalidPDFException' || e.name === 'MissingPDFException')) {
+                throw new Error(msg('errNotPdf'));
+            }
+            // Якщо Web Worker недоступний офлайн, завантажуємо pdf.worker.min.js (у т.ч. з кешу) для роботи в основному потоці
+            let workerLoadErr = null;
+            try {
+                if (!global.pdfjsWorker || !global.pdfjsWorker.WorkerMessageHandler) {
+                    await loadScript('vendor/pdf.worker.min.js');
+                }
+            } catch (we) {
+                workerLoadErr = we;
+            }
+            if (workerLoadErr) throw workerLoadErr;
+            if (lib.PDFWorker) {
+                try { delete lib.PDFWorker._setupFakeWorkerGlobal; } catch (_) { /* ignore */ }
+            }
+            try {
+                pdf = await lib.getDocument({ data: new Uint8Array(buffer), isEvalSupported: false }).promise;
+            } catch (e2) {
+                throw new Error(e2 && e2.name === 'PasswordException' ? msg('errPdfPassword') : msg('errNotPdf'));
+            }
         }
         const allParas = [];
         const sizes = [];

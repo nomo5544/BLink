@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bible-app-v1.0226';
+const CACHE_NAME = 'bible-app-v1.0227';
 const DATA_CACHE = 'bible-data-v1';
 
 // Оболонка застосунку — невеликі файли, необхідні для миттєвого запуску офлайн
@@ -59,9 +59,9 @@ self.addEventListener('install', event => {
     await Promise.allSettled(OPTIONAL_ASSETS.map(url => cacheInto(appCache, url, true)));
 
     const dataCache = await caches.open(DATA_CACHE);
-    await Promise.allSettled(DATA_ASSETS.map(async (url) => {
+    await Promise.all(DATA_ASSETS.map(async (url) => {
       const existing = await dataCache.match(url, { ignoreSearch: true });
-      if (!existing) await cacheInto(dataCache, url, false);
+      if (!existing) await cacheInto(dataCache, url, true);
     }));
 
     await self.skipWaiting();
