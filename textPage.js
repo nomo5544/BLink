@@ -2506,14 +2506,22 @@ async function displayVersion() {
     if (!el) return;
     try {
         let text = '';
-        const cached = window.caches && typeof caches.match === 'function'
-            ? await caches.match('sw.js', { ignoreSearch: true, ignoreVary: true })
-            : null;
-        if (cached) {
-            text = await cached.text();
-        } else {
-            const response = await fetch('sw.js');
-            if (response.ok) text = await response.text();
+        if (window.caches && typeof caches.open === 'function' && typeof caches.keys === 'function') {
+            const keys = await caches.keys();
+            const appKey = keys.find(k => k.startsWith('bible-app-'));
+            if (appKey) {
+                const c = await caches.open(appKey);
+                const cached = await c.match('sw.js', { ignoreSearch: true, ignoreVary: true });
+                if (cached) text = await cached.text();
+            }
+        }
+        if (!text && window.caches && typeof caches.match === 'function') {
+            const cached = await caches.match('sw.js', { ignoreSearch: true, ignoreVary: true });
+            if (cached) text = await cached.text();
+        }
+        if (!text && typeof fetch === 'function') {
+            const response = await fetch('sw.js', { cache: 'no-store' });
+            if (response && response.ok) text = await response.text();
         }
         const m = text.match(/v\d+\.\d+/);
         if (m) el.textContent = m[0];
@@ -2545,6 +2553,10 @@ async function resetAppCache() {
             .map(k => caches.delete(k)))));
     }
     await Promise.all(tasks);
+    if (typeof fetch === 'function') {
+        const shellUrls = ['./', 'index.html', 'style.css', 'textPage.js', 'importFile.js', 'manifest.webmanifest', 'sw.js'];
+        await Promise.allSettled(shellUrls.map(u => fetch(u, { cache: 'reload' })));
+    }
     window.location.reload();
 }
 
@@ -3029,10 +3041,27 @@ function init() {
             if (hadController && !refreshing) {
                 refreshing = true;
                 window.location.reload();
+            } else if (!hadController) {
+                displayVersion();
             }
         });
         navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
-            if (reg && typeof reg.update === 'function') reg.update().catch(() => {});
+            if (!reg) return;
+            if (reg.waiting && hadController && typeof reg.waiting.postMessage === 'function') {
+                reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+            }
+            if (typeof reg.addEventListener === 'function') {
+                reg.addEventListener('updatefound', () => {
+                    const nw = reg.installing;
+                    if (!nw || typeof nw.addEventListener !== 'function') return;
+                    nw.addEventListener('statechange', () => {
+                        if (nw.state === 'installed' && reg.waiting && hadController && typeof reg.waiting.postMessage === 'function') {
+                            reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+                        }
+                    });
+                });
+            }
+            if (typeof reg.update === 'function') reg.update().catch(() => {});
         }).catch(err => console.error('SW:', err));
     }
     window.addEventListener('online', () => {

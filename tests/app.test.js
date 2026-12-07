@@ -1286,6 +1286,10 @@ test('офлайн: sw.js кешує оболонку й дані у розді�
     assert.ok(/cleanResponse/.test(swCode), 'прибирає redirected з кешованих відповідей');
     assert.ok(/importFile\.js/.test(swCode) && /pdf\.worker\.min\.js/.test(swCode), 'кешує завантаження файлів');
     assert.ok(/request\.mode\s*===\s*'navigate'/.test(swCode), 'офлайн-фолбек навігації');
+    assert.ok(/request\.cache\s*===\s*'no-store'/.test(swCode) && /searchParams\.has\('_'\)/.test(swCode), 'sw.js пропускає cache-busting і no-store запити');
+    assert.ok(/SKIP_WAITING/.test(swCode), 'sw.js підтримує SKIP_WAITING для миттєвого оновлення');
+    const serverCode = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
+    assert.ok(/html\|js\|css\|webmanifest/.test(serverCode), 'server.js вимикає тривале кешування файлів оболонки');
 
     const a = await makeApp();
     let cachesDeleted = false;
@@ -1303,9 +1307,13 @@ test('офлайн: sw.js кешує оболонку й дані у розді�
     assert.ok(a.document.getElementById('confirm-message').textContent.includes('офлайн'));
     a.document.getElementById('confirmOkBtn').click();
 
-    // Онлайн: натискання Оновити версію одразу оновлює без другого діалогу підтвердження
+    // Онлайн: натискання Оновити версію одразу оновлює без другого діалогу підтвердження і прогріває свіжі файли
     Object.defineProperty(a.navigator, 'onLine', { value: true, configurable: true });
-    a.fetch = async () => ({ ok: true });
+    const reloadedUrls = [];
+    a.fetch = async (url, opts) => {
+        if (opts && opts.cache === 'reload') reloadedUrls.push(url);
+        return { ok: true };
+    };
     const deletedKeys = [];
     a.caches = {
         keys: async () => ['bible-app-v1.0226', 'bible-data-v1'],
@@ -1316,6 +1324,7 @@ test('офлайн: sw.js кешує оболонку й дані у розді�
     await new Promise(r => setTimeout(r, 15));
     assert.strictEqual(a.document.getElementById('confirmDialog').style.display, 'none', 'не відкриває дублікат діалогу підтвердження');
     assert.deepStrictEqual(deletedKeys, ['bible-app-v1.0226']);
+    assert.ok(reloadedUrls.includes('index.html') && reloadedUrls.includes('textPage.js'), 'скидає HTTP-кеш оболонки при оновленні');
 });
 test('офлайн: завантаження TXT, DOCX та PDF працює без інтернету з фолбеком кешу й воркера', async () => {
     const swCode = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');

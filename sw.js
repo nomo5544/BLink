@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bible-app-v1.0232';
+const CACHE_NAME = 'bible-app-v1.0233';
 const DATA_CACHE = 'bible-data-v1';
 
 // Оболонка застосунку — невеликі файли, необхідні для миттєвого запуску офлайн
@@ -100,14 +100,22 @@ self.addEventListener('activate', event => {
   })());
 });
 
+self.addEventListener('message', event => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
+
 // Усе віддається з локального кешу: застосунок відкривається миттєво й працює без інтернету.
 // Нова версія підхоплюється, коли змінюється CACHE_NAME вище.
 self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
   if (request.cache === 'only-if-cached' && request.mode !== 'same-origin') return;
+  if (request.cache === 'no-store' || request.cache === 'reload') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  if (url.searchParams.has('_')) return;
 
   const isDataAsset = DATA_PATH_RE.test(url.pathname);
 

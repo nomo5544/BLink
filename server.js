@@ -6,7 +6,7 @@ const PORT = Number(process.env.PORT) || 3000;
 
 app.use(express.static(__dirname, {
   setHeaders(res, filePath) {
-    if (filePath.endsWith('sw.js') || filePath.endsWith('.webmanifest')) {
+    if (/\.(?:html|js|css|webmanifest)$/i.test(filePath)) {
       res.setHeader('Cache-Control', 'no-cache');
     }
   }
@@ -14,6 +14,7 @@ app.use(express.static(__dirname, {
 
 app.use((req, res, next) => {
   if (req.method === 'GET' && !path.extname(req.path)) {
+    res.setHeader('Cache-Control', 'no-cache');
     return res.sendFile(path.join(__dirname, 'index.html'));
   }
   return next();
