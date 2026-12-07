@@ -2543,14 +2543,16 @@ async function resetAppCache() {
         return;
     }
     const tasks = [];
-    if (navigator.serviceWorker) {
+    if (navigator.serviceWorker && typeof navigator.serviceWorker.getRegistrations === 'function') {
         tasks.push(navigator.serviceWorker.getRegistrations()
-            .then(regs => Promise.all(regs.map(r => r.unregister()))));
+            .then(regs => Promise.all(regs.map(r => r.unregister())))
+            .catch(() => {}));
     }
-    if (window.caches) {
+    if (window.caches && typeof caches.keys === 'function') {
         tasks.push(caches.keys().then(keys => Promise.all(keys
             .filter(k => k.startsWith('bible-app-'))
-            .map(k => caches.delete(k)))));
+            .map(k => caches.delete(k))))
+            .catch(() => {}));
     }
     await Promise.all(tasks);
     if (typeof fetch === 'function') {
@@ -3020,7 +3022,13 @@ function init() {
 
     document.addEventListener('visibilitychange', () => {
         updateTimerDisplay();
-        if (document.visibilityState === 'hidden') saveCurrentPageScroll();
+        if (document.visibilityState === 'hidden') {
+            saveCurrentPageScroll();
+        } else if (document.visibilityState === 'visible' && 'serviceWorker' in navigator && typeof navigator.serviceWorker.getRegistration === 'function') {
+            navigator.serviceWorker.getRegistration()
+                .then(reg => reg && typeof reg.update === 'function' && reg.update())
+                .catch(() => {});
+        }
     });
     window.addEventListener('pagehide', saveCurrentPageScroll);
     setupScrollHiding();
