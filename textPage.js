@@ -5,7 +5,7 @@ const STORAGE_KEY = 'bible_pages';
 const SCROLLS_STORAGE_KEY = 'bible_page_scrolls';
 const LANG_STORAGE_KEY = 'bible_ui_lang';
 const BIBLE_LANG_STORAGE_KEY = 'bible_text_lang';
-const SUPPORTED_LANGS = ['uk', 'en', 'ru', 'es'];
+const SUPPORTED_LANGS = ['uk', 'en', 'ru', 'es', 'pl'];
 const DEFAULT_LANG = 'uk';
 const MAX_VERSES = 40;        // максимум віршів у підказці для діапазону
 const CHAPTER_PREVIEW = 10;   // скільки віршів показувати, якщо вказано лише розділ
@@ -242,6 +242,64 @@ const I18N = {
         abbrDialogTitle: (langName) => `Abreviaturas (${langName})`,
         offlineUpdateError: 'Sin conexión a internet. La actualización requiere conexión; la versión actual sigue guardada para uso sin conexión.',
         aboutDescription: 'BibleLink es una herramienta práctica para leer textos y sermones con referencias bíblicas. La aplicación detecta automáticamente las citas bíblicas, muestra el texto de los versículos al pasar el cursor, permite cargar archivos (Word, PDF, TXT) y controlar el tiempo con un temporizador regresivo.\nAutor: Oleh Lozinskyi.'
+    },
+    pl: {
+        langLabel: 'Język',
+        welcomeHtml: '<p>«Jeśli ktoś mówi, niech mówi jak słowa Boże; jeśli ktoś służy, niech służy jak z mocy, której Bóg udziela, aby we wszystkim Bóg był uwielbiony przez Jezusa Chrystusa, któremu chwała i panowanie na wieki wieków. Amen.» (1. Piotra 4:11)</p>',
+        versionLabel: 'Wersja:',
+        addBtn: 'dodaj',
+        addBtnAria: 'Dodaj stronę',
+        pageTitlePlaceholder: 'Nazwa karty (np. Część 1)',
+        inputPlaceholder: 'Wklej lub napisz tekst tutaj...',
+        saveBtn: 'Zapisz',
+        cancelBtn: 'Anuluj',
+        uploadBtn: 'Prześlij',
+        fileHint: 'Word (.docx), PDF (.pdf), TXT (.txt)',
+        fileLoading: 'Ładowanie…',
+        pdfProgress: (n, total) => `Odczyt PDF: strona ${n} z ${total}…`,
+        fileEmptyError: 'Nie znaleziono tekstu w pliku.',
+        fileReady: (name) => `Gotowe: ${name}. Sprawdź tekst i kliknij «Zapisz» (lub naciśnij Enter).`,
+        fileGenericError: 'Nie udało się odczytać pliku.',
+        fileOfflineUnavailable: 'Brak połączenia z internetem, a moduł importu nie został jeszcze zapisany w pamięci podręcznej. Otwórz aplikację raz online.',
+        untitled: 'Bez tytułu',
+        defaultLesson: (n) => `Lekcja ${n}`,
+        deleteTabAria: 'Usuń stronę',
+        deleteConfirm: (title) => `Usunąć «${title}»?`,
+        deleteBtn: 'Usuń',
+        okBtn: 'OK',
+        updateBtn: 'Aktualizuj',
+        deleteSaveFail: 'Nie udało się zaktualizować zapisanych danych. Zmiany mogą zniknąć po ponownym uruchomieniu.',
+        saveQuotaFail: 'Nie można zapisać: pamięć przeglądarki jest pełna. Usuń niepotrzebne strony.',
+        minUnit: 'min',
+        sessionPrefix: 'sesja: ',
+        progressAria: 'Postęp czasu',
+        limitBtnTitle: 'Zmień czas trwania paska postępu',
+        limitPopAria: 'Czas trwania paska postępu',
+        limitSaveBtn: 'ok',
+        timerStart: 'Start',
+        timerStop: 'Stop',
+        cacheResetConfirm: 'Zaktualizować aplikację do najnowszej wersji?',
+        installBtn: 'Zainstaluj aplikację',
+        iosInstallTitle: 'Instalacja na iPhone / iPad',
+        iosInstallSteps: '1. Stuknij przycisk Udostępnij na pasku Safari.\n2. Przewiń w dół i wybierz «Do ekranu początkowego».',
+        iosInstallClose: 'Zamknij',
+        emptyAddBtn: 'Dodaj tekst',
+        toNotesBtn: 'Do notatek',
+        menuBtn: 'Menu',
+        langBtnTitle: 'Zmień język',
+        addBtnTitle: 'Dodaj tekst lub prześlij plik',
+        menuBtnTitle: 'Menu',
+        resetTimerTitle: 'Resetuj minutnik',
+        timerStartTitle: 'Rozpocznij odliczanie czasu',
+        timerStopTitle: 'Zatrzymaj odliczanie czasu',
+        aboutBtn: 'O programie',
+        aboutTitle: 'O programie',
+        aboutUpdateBtn: 'Aktualizuj wersję',
+        abbrBtn: 'Skróty',
+        abbrBtnTitle: 'Skróty ksiąg biblijnych',
+        abbrDialogTitle: (langName) => `Skróty (${langName})`,
+        offlineUpdateError: 'Brak połączenia z internetem. Aktualizacja wymaga połączenia; bieżąca wersja pozostaje zapisana do pracy offline.',
+        aboutDescription: 'BibleLink to wygodne narzędzie do czytania tekstów i kazań z odnośnikami biblijnymi. Aplikacja automatycznie rozpoznaje odsyłacze biblijne, wyświetla treść wersetów po najechaniu kursorem, obsługuje import plików (Word, PDF, TXT) oraz odlicza czas wystąpienia za pomocą minutnika.\nAutor: Oleh Lozinskyi.'
     }
 };
 
@@ -288,7 +346,8 @@ const BIBLE_FILES = {
     uk: 'bibleText.json',
     en: 'bibleTextEN.json',
     ru: 'bibleTextRU.json',
-    es: 'bibleTextES.json'
+    es: 'bibleTextES.json',
+    pl: 'bibleTextPL.json'
 };
 
 let bibleData = {};
@@ -314,72 +373,72 @@ function on(id, eventName, handler) {
 
 /* ---------- Канонічний перелік 66 книг (ключі у відповідних .json файлах) ---------- */
 const BIBLE_BOOKS = [
-    { uk: "Буття", en: "Genesis", ru: "Бытие", es: "Génesis" },
-    { uk: "Вихід", en: "Exodus", ru: "Исход", es: "Éxodo" },
-    { uk: "Левит", en: "Leviticus", ru: "Левит", es: "Levítico" },
-    { uk: "Числа", en: "Numbers", ru: "Числа", es: "Números" },
-    { uk: "Повторення Закону", en: "Deuteronomy", ru: "Второзаконие", es: "Deuteronomio" },
-    { uk: "Ісус Навин", en: "Joshua", ru: "Иисус Навин", es: "Josué" },
-    { uk: "Судді", en: "Judges", ru: "Судьи", es: "Jueces" },
-    { uk: "Рут", en: "Ruth", ru: "Руфь", es: "Rut" },
-    { uk: "1 Самуїлова", en: "1 Samuel", ru: "1 Царств", es: "1 Samuel" },
-    { uk: "2 Самуїлова", en: "2 Samuel", ru: "2 Царств", es: "2 Samuel" },
-    { uk: "1 Царів", en: "1 Kings", ru: "3 Царств", es: "1 Reyes" },
-    { uk: "2 Царів", en: "2 Kings", ru: "4 Царств", es: "2 Reyes" },
-    { uk: "1 Хронік", en: "1 Chronicles", ru: "1 Паралипоменон", es: "1 Crónicas" },
-    { uk: "2 Хронік", en: "2 Chronicles", ru: "2 Паралипоменон", es: "2 Crónicas" },
-    { uk: "Ездра", en: "Ezra", ru: "Ездра", es: "Esdras" },
-    { uk: "Неемія", en: "Nehemiah", ru: "Неемия", es: "Nehemías" },
-    { uk: "Естер", en: "Esther", ru: "Есфирь", es: "Esther" },
-    { uk: "Йов", en: "Job", ru: "Иов", es: "Job" },
-    { uk: "Псалми", en: "Psalms", ru: "Псалтирь", es: "Salmos" },
-    { uk: "Приповісті", en: "Proverbs", ru: "Притчи", es: "Proverbios" },
-    { uk: "Екклезіяст", en: "Ecclesiastes", ru: "Екклезиаст", es: "Ecclesiastés" },
-    { uk: "Пісня Над Піснями", en: "Song of Solomon", ru: "Песнь Песней", es: "Canción de canciones" },
-    { uk: "Ісая", en: "Isaiah", ru: "Исаия", es: "Isaías" },
-    { uk: "Єремія", en: "Jeremiah", ru: "Иеремия", es: "Jeremías" },
-    { uk: "Плач Єремії", en: "Lamentations", ru: "Плач Иеремии", es: "Lamentaciones" },
-    { uk: "Єзекіїль", en: "Ezekiel", ru: "Иезекииль", es: "Ezequiel" },
-    { uk: "Даниїл", en: "Daniel", ru: "Даниил", es: "Daniel" },
-    { uk: "Осія", en: "Hosea", ru: "Осия", es: "Oseas" },
-    { uk: "Йоїл", en: "Joel", ru: "Иоиль", es: "Joel" },
-    { uk: "Амос", en: "Amos", ru: "Амос", es: "Amós" },
-    { uk: "Овадія", en: "Obadiah", ru: "Авдий", es: "Abdías" },
-    { uk: "Йона", en: "Jonah", ru: "Иона", es: "Jonás" },
-    { uk: "Михей", en: "Micah", ru: "Михей", es: "Miqueas" },
-    { uk: "Наум", en: "Nahum", ru: "Наум", es: "Nahum" },
-    { uk: "Авакум", en: "Habakkuk", ru: "Аввакум", es: "Habacuc" },
-    { uk: "Софонія", en: "Zephaniah", ru: "Софония", es: "Sofonías" },
-    { uk: "Огій", en: "Haggai", ru: "Аггей", es: "Haggeo" },
-    { uk: "Захарія", en: "Zechariah", ru: "Захария", es: "Zacarías" },
-    { uk: "Малахія", en: "Malachi", ru: "Малахия", es: "Malaquías" },
-    { uk: "Від Матвія", en: "Matthew", ru: "Матфея", es: "Mateo" },
-    { uk: "Від Марка", en: "Mark", ru: "Марка", es: "Marcos" },
-    { uk: "Від Луки", en: "Luke", ru: "Луки", es: "Lucas" },
-    { uk: "Від Івана", en: "John", ru: "Иоанна", es: "Juan" },
-    { uk: "Дії Апостолів", en: "Acts", ru: "Деяния", es: "Hechos" },
-    { uk: "До Римлян", en: "Romans", ru: "Римлянам", es: "Romanos" },
-    { uk: "1 до Коринтян", en: "1 Corinthians", ru: "1 Коринфянам", es: "1 Corintios" },
-    { uk: "2 до Коринтян", en: "2 Corinthians", ru: "2 Коринфянам", es: "2 Corintios" },
-    { uk: "До Галатів", en: "Galatians", ru: "Галатам", es: "Gálatas" },
-    { uk: "До Ефесян", en: "Ephesians", ru: "Ефесянам", es: "Efesios" },
-    { uk: "До Филип'ян", en: "Philippians", ru: "Филиппийцам", es: "Filipenses" },
-    { uk: "До Колосян", en: "Colossians", ru: "Колоссянам", es: "Colosenses" },
-    { uk: "1 до Солунян", en: "1 Thessalonians", ru: "1 Фессалоникийцам", es: "1 Tesalonicenses" },
-    { uk: "2 до Солунян", en: "2 Thessalonians", ru: "2 Фессалоникийцам", es: "2 Tesalonicenses" },
-    { uk: "1 до Тимофія", en: "1 Timothy", ru: "1 Тимофею", es: "1 Timoteo" },
-    { uk: "2 до Тимофія", en: "2 Timothy", ru: "2 Тимофею", es: "2 Timoteo" },
-    { uk: "До Тита", en: "Titus", ru: "Титу", es: "Tito" },
-    { uk: "До Филимона", en: "Philemon", ru: "Филимону", es: "Filemón" },
-    { uk: "До Євреїв", en: "Hebrews", ru: "Евреям", es: "Hebreos" },
-    { uk: "Якова", en: "James", ru: "Иакова", es: "Santiago" },
-    { uk: "1 Петра", en: "1 Peter", ru: "1 Петра", es: "1 Pedro" },
-    { uk: "2 Петра", en: "2 Peter", ru: "2 Петра", es: "2 Pedro" },
-    { uk: "1 Івана", en: "1 John", ru: "1 Иоанна", es: "1 Juan" },
-    { uk: "2 Івана", en: "2 John", ru: "2 Иоанна", es: "2 Juan" },
-    { uk: "3 Івана", en: "3 John", ru: "3 Иоанна", es: "3 Juan" },
-    { uk: "Юди", en: "Jude", ru: "Иуды", es: "Judas" },
-    { uk: "Об'явлення", en: "Revelation", ru: "Откровение", es: "Revelación" }
+    { uk: "Буття", en: "Genesis", ru: "Бытие", es: "Génesis", pl: "1 Mojżeszowa – Rodzaju" },
+    { uk: "Вихід", en: "Exodus", ru: "Исход", es: "Éxodo", pl: "2 Mojżeszowa - Wyjścia" },
+    { uk: "Левит", en: "Leviticus", ru: "Левит", es: "Levítico", pl: "3 Mojżeszowa - Kapłańska" },
+    { uk: "Числа", en: "Numbers", ru: "Числа", es: "Números", pl: "4 Mojżeszowa - Liczb" },
+    { uk: "Повторення Закону", en: "Deuteronomy", ru: "Второзаконие", es: "Deuteronomio", pl: "5 Mojżeszowa - Powtórzonego Prawa" },
+    { uk: "Ісус Навин", en: "Joshua", ru: "Иисус Навин", es: "Josué", pl: "Jozuego" },
+    { uk: "Судді", en: "Judges", ru: "Судьи", es: "Jueces", pl: "Sędziów" },
+    { uk: "Рут", en: "Ruth", ru: "Руфь", es: "Rut", pl: "Ruty" },
+    { uk: "1 Самуїлова", en: "1 Samuel", ru: "1 Царств", es: "1 Samuel", pl: "1. Samuelowa" },
+    { uk: "2 Самуїлова", en: "2 Samuel", ru: "2 Царств", es: "2 Samuel", pl: "2. Samuelowa" },
+    { uk: "1 Царів", en: "1 Kings", ru: "3 Царств", es: "1 Reyes", pl: "1. Królewska" },
+    { uk: "2 Царів", en: "2 Kings", ru: "4 Царств", es: "2 Reyes", pl: "2. Królewska" },
+    { uk: "1 Хронік", en: "1 Chronicles", ru: "1 Паралипоменон", es: "1 Crónicas", pl: "1. Kronik" },
+    { uk: "2 Хронік", en: "2 Chronicles", ru: "2 Паралипоменон", es: "2 Crónicas", pl: "2. Kronik" },
+    { uk: "Ездра", en: "Ezra", ru: "Ездра", es: "Esdras", pl: "Ezdraszowa" },
+    { uk: "Неемія", en: "Nehemiah", ru: "Неемия", es: "Nehemías", pl: "Nehemijaszowa" },
+    { uk: "Естер", en: "Esther", ru: "Есфирь", es: "Esther", pl: "Estery" },
+    { uk: "Йов", en: "Job", ru: "Иов", es: "Job", pl: "Ijobowa" },
+    { uk: "Псалми", en: "Psalms", ru: "Псалтирь", es: "Salmos", pl: "Psalmów" },
+    { uk: "Приповісті", en: "Proverbs", ru: "Притчи", es: "Proverbios", pl: "Przypowieści Salomonowych" },
+    { uk: "Екклезіяст", en: "Ecclesiastes", ru: "Екклезиаст", es: "Ecclesiastés", pl: "Kaznodziei Salomona" },
+    { uk: "Пісня Над Піснями", en: "Song of Solomon", ru: "Песнь Песней", es: "Canción de canciones", pl: "Pieśń Salomona" },
+    { uk: "Ісая", en: "Isaiah", ru: "Исаия", es: "Isaías", pl: "Izajasz" },
+    { uk: "Єремія", en: "Jeremiah", ru: "Иеремия", es: "Jeremías", pl: "Jeremijasz" },
+    { uk: "Плач Єремії", en: "Lamentations", ru: "Плач Иеремии", es: "Lamentaciones", pl: "Treny Jeremijaszowe" },
+    { uk: "Єзекіїль", en: "Ezekiel", ru: "Иезекииль", es: "Ezequiel", pl: "Ezechyjel" },
+    { uk: "Даниїл", en: "Daniel", ru: "Даниил", es: "Daniel", pl: "Danijel" },
+    { uk: "Осія", en: "Hosea", ru: "Осия", es: "Oseas", pl: "Ozeasza" },
+    { uk: "Йоїл", en: "Joel", ru: "Иоиль", es: "Joel", pl: "Joel" },
+    { uk: "Амос", en: "Amos", ru: "Амос", es: "Amós", pl: "Amos" },
+    { uk: "Овадія", en: "Obadiah", ru: "Авдий", es: "Abdías", pl: "Abdyjasz" },
+    { uk: "Йона", en: "Jonah", ru: "Иона", es: "Jonás", pl: "Jonasz" },
+    { uk: "Михей", en: "Micah", ru: "Михей", es: "Miqueas", pl: "Micheasz" },
+    { uk: "Наум", en: "Nahum", ru: "Наум", es: "Nahum", pl: "Nahum" },
+    { uk: "Авакум", en: "Habakkuk", ru: "Аввакум", es: "Habacuc", pl: "Abakuk" },
+    { uk: "Софонія", en: "Zephaniah", ru: "Софония", es: "Sofonías", pl: "Sofonijasz" },
+    { uk: "Огій", en: "Haggai", ru: "Аггей", es: "Haggeo", pl: "Aggieusz" },
+    { uk: "Захарія", en: "Zechariah", ru: "Захария", es: "Zacarías", pl: "Zacharyjasz" },
+    { uk: "Малахія", en: "Malachi", ru: "Малахия", es: "Malaquías", pl: "Malachyjasz" },
+    { uk: "Від Матвія", en: "Matthew", ru: "Матфея", es: "Mateo", pl: "Mateusza" },
+    { uk: "Від Марка", en: "Mark", ru: "Марка", es: "Marcos", pl: "Marka" },
+    { uk: "Від Луки", en: "Luke", ru: "Луки", es: "Lucas", pl: "Łukasza" },
+    { uk: "Від Івана", en: "John", ru: "Иоанна", es: "Juan", pl: "Jana" },
+    { uk: "Дії Апостолів", en: "Acts", ru: "Деяния", es: "Hechos", pl: "Dzieje Apostolskie" },
+    { uk: "До Римлян", en: "Romans", ru: "Римлянам", es: "Romanos", pl: "Rzymian" },
+    { uk: "1 до Коринтян", en: "1 Corinthians", ru: "1 Коринфянам", es: "1 Corintios", pl: "1. Koryntów" },
+    { uk: "2 до Коринтян", en: "2 Corinthians", ru: "2 Коринфянам", es: "2 Corintios", pl: "2. Koryntów" },
+    { uk: "До Галатів", en: "Galatians", ru: "Галатам", es: "Gálatas", pl: "Galatów" },
+    { uk: "До Ефесян", en: "Ephesians", ru: "Ефесянам", es: "Efesios", pl: "Efezów" },
+    { uk: "До Филип'ян", en: "Philippians", ru: "Филиппийцам", es: "Filipenses", pl: "Filipensów" },
+    { uk: "До Колосян", en: "Colossians", ru: "Колоссянам", es: "Colosenses", pl: "Kolosensów" },
+    { uk: "1 до Солунян", en: "1 Thessalonians", ru: "1 Фессалоникийцам", es: "1 Tesalonicenses", pl: "1. Tesalonicensów" },
+    { uk: "2 до Солунян", en: "2 Thessalonians", ru: "2 Фессалоникийцам", es: "2 Tesalonicenses", pl: "2. Tesalonicensów" },
+    { uk: "1 до Тимофія", en: "1 Timothy", ru: "1 Тимофею", es: "1 Timoteo", pl: "1. Tymoteusza" },
+    { uk: "2 до Тимофія", en: "2 Timothy", ru: "2 Тимофею", es: "2 Timoteo", pl: "2. Tymoteusza" },
+    { uk: "До Тита", en: "Titus", ru: "Титу", es: "Tito", pl: "Tytusa" },
+    { uk: "До Филимона", en: "Philemon", ru: "Филимону", es: "Filemón", pl: "Filemona" },
+    { uk: "До Євреїв", en: "Hebrews", ru: "Евреям", es: "Hebreos", pl: "Żydów" },
+    { uk: "Якова", en: "James", ru: "Иакова", es: "Santiago", pl: "Jakóba" },
+    { uk: "1 Петра", en: "1 Peter", ru: "1 Петра", es: "1 Pedro", pl: "1. Piotra" },
+    { uk: "2 Петра", en: "2 Peter", ru: "2 Петра", es: "2 Pedro", pl: "2. Piotra" },
+    { uk: "1 Івана", en: "1 John", ru: "1 Иоанна", es: "1 Juan", pl: "1. Jana" },
+    { uk: "2 Івана", en: "2 John", ru: "2 Иоанна", es: "2 Juan", pl: "2. Jana" },
+    { uk: "3 Івана", en: "3 John", ru: "3 Иоанна", es: "3 Juan", pl: "3. Jana" },
+    { uk: "Юди", en: "Jude", ru: "Иуды", es: "Judas", pl: "Judasa" },
+    { uk: "Об'явлення", en: "Revelation", ru: "Откровение", es: "Revelación", pl: "Objawienie Jana" }
 ];
 
 const BOOK_TRANSLATIONS = {};
@@ -389,6 +448,7 @@ BIBLE_BOOKS.forEach((entry, idx) => {
     BOOK_TRANSLATIONS[entry.en] = entry;
     BOOK_TRANSLATIONS[entry.ru] = entry;
     BOOK_TRANSLATIONS[entry.es] = entry;
+    BOOK_TRANSLATIONS[entry.pl] = entry;
 });
 
 function getBookName(idx, lang = currentLang) {
@@ -679,18 +739,89 @@ const ES_BOOK_ALIASES = {
     "revelación": "Об'явлення", "revelacion": "Об'явлення", "apocalipsis": "Об'явлення", "apoc": "Об'явлення", "ap": "Об'явлення", "rev": "Об'явлення"
 };
 
+const PL_BOOK_ALIASES = {
+    "1 mojżeszowa - rodzaju": "Буття", "1 mojżeszowa – rodzaju": "Буття", "1 mojżeszowa": "Буття", "1 mojż": "Буття", "1 moj": "Буття", "1mojż": "Буття", "rodzaju": "Буття", "księga rodzaju": "Буття", "rdz": "Буття", "1 m": "Буття",
+    "2 mojżeszowa - wyjścia": "Вихід", "2 mojżeszowa – wyjścia": "Вихід", "2 mojżeszowa": "Вихід", "2 mojż": "Вихід", "2 moj": "Вихід", "2mojż": "Вихід", "wyjścia": "Вихід", "księga wyjścia": "Вихід", "wj": "Вихід", "wyj": "Вихід", "2 m": "Вихід",
+    "3 mojżeszowa - kapłańska": "Левит", "3 mojżeszowa – kapłańska": "Левит", "3 mojżeszowa": "Левит", "3 mojż": "Левит", "3 moj": "Левит", "3mojż": "Левит", "kapłańska": "Левит", "księga kapłańska": "Левит", "kpł": "Левит", "kpl": "Левит", "kapł": "Левит", "3 m": "Левит",
+    "4 mojżeszowa - liczb": "Числа", "4 mojżeszowa – liczb": "Числа", "4 mojżeszowa": "Числа", "4 mojż": "Числа", "4 moj": "Числа", "4mojż": "Числа", "liczb": "Числа", "księga liczb": "Числа", "lb": "Числа", "4 m": "Числа",
+    "5 mojżeszowa - powtórzonego prawa": "Повторення Закону", "5 mojżeszowa – powtórzonego prawa": "Повторення Закону", "5 mojżeszowa": "Повторення Закону", "5 mojż": "Повторення Закону", "5 moj": "Повторення Закону", "5mojż": "Повторення Закону", "powtórzonego prawa": "Повторення Закону", "pwt": "Повторення Закону", "powt": "Повторення Закону", "5 m": "Повторення Закону",
+    "jozuego": "Ісус Навин", "jozue": "Ісус Навин", "joz": "Ісус Навин",
+    "sędziów": "Судді", "sedziow": "Судді", "sdz": "Судді", "sędz": "Судді",
+    "ruty": "Рут", "rut": "Рут", "rt": "Рут",
+    "1 samuelowa": "1 Самуїлова", "1 samuela": "1 Самуїлова", "1 sam": "1 Самуїлова", "1 sm": "1 Самуїлова", "1sm": "1 Самуїлова", "1sam": "1 Самуїлова",
+    "2 samuelowa": "2 Самуїлова", "2 samuela": "2 Самуїлова", "2 sam": "2 Самуїлова", "2 sm": "2 Самуїлова", "2sm": "2 Самуїлова", "2sam": "2 Самуїлова",
+    "1 królewska": "1 Царів", "1 krolewska": "1 Царів", "1 król": "1 Царів", "1 krl": "1 Царів", "1krl": "1 Царів", "1król": "1 Царів",
+    "2 królewska": "2 Царів", "2 krolewska": "2 Царів", "2 król": "2 Царів", "2 krl": "2 Царів", "2krl": "2 Царів", "2król": "2 Царів",
+    "1 kronik": "1 Хронік", "1 krn": "1 Хронік", "1 kr": "1 Хронік", "1krn": "1 Хронік", "1kron": "1 Хронік",
+    "2 kronik": "2 Хронік", "2 krn": "2 Хронік", "2 kr": "2 Хронік", "2krn": "2 Хронік", "2kron": "2 Хронік",
+    "ezdraszowa": "Ездра", "ezdrasza": "Ездра", "ezdrasz": "Ездра", "ezd": "Ездра",
+    "nehemijaszowa": "Неемія", "nehemiasza": "Неемія", "nehemiasz": "Неемія", "neh": "Неемія", "ne": "Неемія",
+    "estery": "Естер", "estera": "Естер", "est": "Естер",
+    "ijobowa": "Йов", "ijoba": "Йов", "ijob": "Йов", "hioba": "Йов", "hiob": "Йов",
+    "psalmów": "Псалми", "psalmy": "Псалми", "psalm": "Псалми", "ps": "Псалми",
+    "przypowieści salomonowych": "Приповісті", "przypowieści": "Приповісті", "przyp": "Приповісті", "prz": "Приповісті", "księga przysłów": "Приповісті", "przysłów": "Приповісті",
+    "kaznodziei salomona": "Екклезіяст", "kaznodziei": "Екклезіяст", "kazn": "Екклезіяст", "koheleta": "Екклезіяст", "koh": "Екклезіяст", "ekl": "Екклезіяст",
+    "pieśń salomona": "Пісня Над Піснями", "pieśń nad pieśniami": "Пісня Над Піснями", "pieśń": "Пісня Над Піснями", "pnp": "Пісня Над Піснями", "pieśn": "Пісня Над Піснями",
+    "izajasz": "Ісая", "izajasza": "Ісая", "iz": "Ісая",
+    "jeremijasz": "Єремія", "jeremiasz": "Єремія", "jeremiasza": "Єремія", "jer": "Єремія", "jr": "Єремія",
+    "treny jeremijaszowe": "Плач Єремії", "treny": "Плач Єремії", "lamentacje": "Плач Єремії", "lam": "Плач Єремії", "lm": "Плач Єремії", "tr": "Плач Єремії",
+    "ezechyjel": "Єзекіїль", "ezechiel": "Єзекіїль", "ezechiela": "Єзекіїль", "ezech": "Єзекіїль", "ez": "Єзекіїль",
+    "danijel": "Даниїл", "daniel": "Даниїл", "daniela": "Даниїл", "dan": "Даниїл", "dn": "Даниїл",
+    "ozeasza": "Осія", "ozeasz": "Осія", "oz": "Осія",
+    "joel": "Йоїл", "joela": "Йоїл", "jl": "Йоїл",
+    "amos": "Амос", "amosa": "Амос", "am": "Амос",
+    "abdyjasz": "Овадія", "abdiasz": "Овадія", "abdiasza": "Овадія", "ab": "Овадія", "abd": "Овадія",
+    "jonasz": "Йона", "jonasza": "Йона", "jon": "Йона",
+    "micheasz": "Михей", "micheasza": "Михей", "mich": "Михей", "mi": "Михей",
+    "nahum": "Наум", "nahuma": "Наум", "nah": "Наум",
+    "abakuk": "Авакум", "habakuk": "Авакум", "habakuka": "Авакум", "ha": "Авакум", "hab": "Авакум",
+    "sofonijasz": "Софонія", "sofoniasz": "Софонія", "sofoniasza": "Софонія", "sof": "Софонія", "so": "Софонія",
+    "aggieusz": "Огій", "aggeusz": "Огій", "aggeusza": "Огій", "ag": "Огій", "agg": "Огій",
+    "zacharyjasz": "Захарія", "zachariasz": "Захарія", "zachariasza": "Захарія", "zach": "Захарія",
+    "malachyjasz": "Малахія", "malachiasz": "Малахія", "malachiasza": "Малахія", "mal": "Малахія", "ml": "Малахія",
+    "mateusza": "Від Матвія", "mateusz": "Від Матвія", "mat": "Від Матвія", "mt": "Від Матвія",
+    "marka": "Від Марка", "marek": "Від Марка", "mar": "Від Марка", "mk": "Від Марка",
+    "łukasza": "Від Луки", "lukasza": "Від Луки", "łukasz": "Від Луки", "łuk": "Від Луки", "łk": "Від Луки", "lk": "Від Луки",
+    "jana": "Від Івана", "jan": "Від Івана", "jn": "Від Івана", "j": "Від Івана",
+    "dzieje apostolskie": "Дії Апостолів", "dzieje": "Дії Апостолів", "dz": "Дії Апостолів",
+    "rzymian": "До Римлян", "rzym": "До Римлян", "rz": "До Римлян",
+    "1 koryntów": "1 до Коринтян", "1 koryntian": "1 до Коринтян", "1 kor": "1 до Коринтян", "1kor": "1 до Коринтян",
+    "2 koryntów": "2 до Коринтян", "2 koryntian": "2 до Коринтян", "2 kor": "2 до Коринтян", "2kor": "2 до Коринтян",
+    "galatów": "До Галатів", "galatow": "До Галатів", "gal": "До Галатів", "ga": "До Галатів",
+    "efezów": "До Ефесян", "efezjan": "До Ефесян", "efez": "До Ефесян", "ef": "До Ефесян",
+    "filipensów": "До Филип'ян", "filipian": "До Филип'ян", "filip": "До Филип'ян", "flp": "До Филип'ян",
+    "kolosensów": "До Колосян", "kolosan": "До Колосян", "kol": "До Колосян",
+    "1 tesalonicensów": "1 до Солунян", "1 tesaloniczan": "1 до Солунян", "1 tes": "1 до Солунян", "1tes": "1 до Солунян",
+    "2 tesalonicensów": "2 до Солунян", "2 tesaloniczan": "2 до Солунян", "2 tes": "2 до Солунян", "2tes": "2 до Солунян",
+    "1 tymoteusza": "1 до Тимофія", "1 tym": "1 до Тимофія", "1 tm": "1 до Тимофія", "1tm": "1 до Тимофія", "1tym": "1 до Тимофія",
+    "2 tymoteusza": "2 до Тимофія", "2 tym": "2 до Тимофія", "2 tm": "2 до Тимофія", "2tm": "2 до Тимофія", "2tym": "2 до Тимофія",
+    "tytusa": "До Тита", "tytus": "До Тита", "tyt": "До Тита", "tt": "До Тита",
+    "filemona": "До Филимона", "filemon": "До Филимона", "flm": "До Филимона",
+    "żydów": "До Євреїв", "zydow": "До Євреїв", "żyd": "До Євреїв", "hebrajczyków": "До Євреїв", "hbr": "До Євреїв",
+    "jakóba": "Якова", "jakuba": "Якова", "jakub": "Якова", "jak": "Якова", "jk": "Якова",
+    "1 piotra": "1 Петра", "1 piotr": "1 Петра", "1 p": "1 Петра", "1p": "1 Петра", "1 pt": "1 Петра", "1piotr": "1 Петра",
+    "2 piotra": "2 Петра", "2 piotr": "2 Петра", "2 p": "2 Петра", "2p": "2 Петра", "2 pt": "2 Петра", "2piotr": "2 Петра",
+    "1 jana": "1 Івана", "1 jan": "1 Івана", "1 jn": "1 Івана", "1 j": "1 Івана", "1j": "1 Івана", "1jn": "1 Івана",
+    "2 jana": "2 Івана", "2 jan": "2 Івана", "2 jn": "2 Івана", "2 j": "2 Івана", "2j": "2 Івана", "2jn": "2 Івана",
+    "3 jana": "3 Івана", "3 jan": "3 Івана", "3 jn": "3 Івана", "3 j": "3 Івана", "3j": "3 Івана", "3jn": "3 Івана",
+    "judasa": "Юди", "judy": "Юди", "judas": "Юди", "jud": "Юди",
+    "objawienie jana": "Об'явлення", "objawienie": "Об'явлення", "obj": "Об'явлення", "apokalipsa": "Об'явлення", "ap": "Об'явлення"
+};
+
 const BOOK_ALIASES_BY_LANG = {
     uk: UK_BOOK_ALIASES,
     en: EN_BOOK_ALIASES,
     ru: RU_BOOK_ALIASES,
-    es: ES_BOOK_ALIASES
+    es: ES_BOOK_ALIASES,
+    pl: PL_BOOK_ALIASES
 };
 
 const LANG_DISPLAY_NAMES = {
     uk: 'Українська',
     en: 'English',
     ru: 'Русский',
-    es: 'Español'
+    es: 'Español',
+    pl: 'Polski'
 };
 
 function getBookAbbreviations(lang = currentLang) {
@@ -732,8 +863,7 @@ function keyToPattern(key) {
     for (let i = 0; i < k.length; i++) {
         const ch = k[i];
         if (/\s/.test(ch)) {
-            const prev = k[i - 1] || '';
-            out += /\d/.test(prev) ? '\\s*' : '\\.?\\s*';
+            out += '\\.?\\s*';
         } else if (/['’ʼ`´]/.test(ch)) {
             out += "['’ʼ`´]";
         } else {
@@ -776,12 +906,15 @@ function buildRecognizer(primaryAliases, fallbackSources) {
 const RU_CONFLICT_IN_UK = new Set(['1цар', '2цар', '1царст', '2царст']);
 const UK_FALSE_POS_IN_RU = new Set(['об', '1цар', '2цар']);
 const ES_CONFLICT_IN_EN = new Set(['am', 'is']);
+const ES_CONFLICT_IN_PL = new Set(['am', 'is', 'na', 'os', 'ab']);
+const PL_CONFLICT_IN_OTHER = new Set(['am', 'j', 'mi', 'ha', 'so', 'ab', 'ne']);
 
 const RECOGNIZERS = {
-    uk: buildRecognizer(UK_BOOK_ALIASES, [[EN_BOOK_ALIASES], [RU_BOOK_ALIASES, RU_CONFLICT_IN_UK], [ES_BOOK_ALIASES, ES_CONFLICT_IN_EN]]),
-    en: buildRecognizer(EN_BOOK_ALIASES, [[UK_BOOK_ALIASES], [RU_BOOK_ALIASES, RU_CONFLICT_IN_UK], [ES_BOOK_ALIASES, ES_CONFLICT_IN_EN]]),
-    ru: buildRecognizer(RU_BOOK_ALIASES, [[UK_BOOK_ALIASES, UK_FALSE_POS_IN_RU], [EN_BOOK_ALIASES], [ES_BOOK_ALIASES, ES_CONFLICT_IN_EN]]),
-    es: buildRecognizer(ES_BOOK_ALIASES, [[EN_BOOK_ALIASES], [UK_BOOK_ALIASES], [RU_BOOK_ALIASES, RU_CONFLICT_IN_UK]])
+    uk: buildRecognizer(UK_BOOK_ALIASES, [[EN_BOOK_ALIASES], [RU_BOOK_ALIASES, RU_CONFLICT_IN_UK], [ES_BOOK_ALIASES, ES_CONFLICT_IN_EN], [PL_BOOK_ALIASES, PL_CONFLICT_IN_OTHER]]),
+    en: buildRecognizer(EN_BOOK_ALIASES, [[UK_BOOK_ALIASES], [RU_BOOK_ALIASES, RU_CONFLICT_IN_UK], [ES_BOOK_ALIASES, ES_CONFLICT_IN_EN], [PL_BOOK_ALIASES, PL_CONFLICT_IN_OTHER]]),
+    ru: buildRecognizer(RU_BOOK_ALIASES, [[UK_BOOK_ALIASES, UK_FALSE_POS_IN_RU], [EN_BOOK_ALIASES], [ES_BOOK_ALIASES, ES_CONFLICT_IN_EN], [PL_BOOK_ALIASES, PL_CONFLICT_IN_OTHER]]),
+    es: buildRecognizer(ES_BOOK_ALIASES, [[EN_BOOK_ALIASES], [UK_BOOK_ALIASES], [RU_BOOK_ALIASES, RU_CONFLICT_IN_UK], [PL_BOOK_ALIASES, PL_CONFLICT_IN_OTHER]]),
+    pl: buildRecognizer(PL_BOOK_ALIASES, [[EN_BOOK_ALIASES, ES_CONFLICT_IN_EN], [UK_BOOK_ALIASES], [RU_BOOK_ALIASES, RU_CONFLICT_IN_UK], [ES_BOOK_ALIASES, ES_CONFLICT_IN_PL]])
 };
 
 // Зберігаємо bookLookup для сумісності (усі значення — канонічні ключі bibleText.json)

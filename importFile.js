@@ -80,6 +80,24 @@
             errOldDoc: 'El formato antiguo de Word (.doc) no es compatible. Abra el archivo en Word o Google Docs y guárdelo como .docx.',
             errUnsupported: 'Este formato no es compatible. Formatos permitidos: Word (.docx), PDF (.pdf), texto (.txt).',
             errTooLarge: 'El archivo es demasiado grande (más de 40 MB).'
+        },
+        pl: {
+            errLoad: (src) => 'Nie udało się wczytać ' + src,
+            errOfflineScript: 'Brak połączenia z internetem, a biblioteka dla tego formatu nie została jeszcze zapisana w pamięci podręcznej. Otwórz aplikację raz z dostępem do internetu.',
+            errRead: 'Nie udało się odczytać pliku',
+            errEmptyFile: 'Plik jest pusty',
+            errNotDocx: 'Nie udało się otworzyć pliku: nie wygląda na dokument Word (.docx).',
+            errNoDocXml: 'To nie wygląda na dokument Word (.docx): brak word/document.xml.',
+            errCorruptDoc: 'Dokument jest uszkodzony i nie można go odczytać.',
+            errNoDocText: 'W dokumencie nie znaleziono tekstu.',
+            errPdfPassword: 'Plik PDF jest chroniony hasłem.',
+            errNotPdf: 'Nie udało się otworzyć PDF: plik jest uszkodzony lub nie jest to PDF.',
+            errPdfNoText: 'W pliku PDF nie znaleziono tekstu. Jeśli to skan (obraz), aplikacja nie potrafi go rozpoznać.',
+            errGdoc: 'Plik .gdoc to tylko skrót Dysku Google bez samego tekstu i nie można go odczytać. ' +
+                'Otwórz dokument w Google Docs: Plik → Pobierz → Microsoft Word (.docx) — i prześlij pobrany plik.',
+            errOldDoc: 'Starszy format Word (.doc) nie jest obsługiwany. Otwórz plik w Wordzie lub Google Docs i zapisz jako .docx.',
+            errUnsupported: 'Ten format nie jest obsługiwany. Obsługiwane formaty: Word (.docx), PDF (.pdf), tekst (.txt).',
+            errTooLarge: 'Plik jest za duży (ponad 40 MB).'
         }
     };
     function msg(key, arg) {

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bible-app-v1.0231';
+const CACHE_NAME = 'bible-app-v1.0232';
 const DATA_CACHE = 'bible-data-v1';
 
 // Оболонка застосунку — невеликі файли, необхідні для миттєвого запуску офлайн
@@ -31,7 +31,7 @@ const DATA_ASSETS = [
   './bibleText.json'
 ];
 
-const DATA_PATH_RE = /\/(?:bibleText(?:EN|RU|ES)?\.json|vendor\/(?:fflate\.min|pdf\.min|pdf\.worker\.min)\.js)$/;
+const DATA_PATH_RE = /\/(?:bibleText(?:EN|RU|ES|PL)?\.json|vendor\/(?:fflate\.min|pdf\.min|pdf\.worker\.min)\.js)$/;
 const MATCH_OPTS = { ignoreSearch: true, ignoreVary: true };
 
 // cache: 'reload' — під час установки йдемо в обхід HTTP-кешу браузера/CDN, щоб у кеш застосунку

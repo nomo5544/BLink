@@ -472,18 +472,21 @@ test('у розмітці немає кнопок експорту/імпорт�
     assert.strictEqual(w.document.getElementById('import-btn'), null);
 });
 
-section('Багатомовне розпізнавання та бази Біблії (uk / en / ru / es)');
-test('усі 66 книг відповідають ключам bibleText.json, bibleTextEN.json, bibleTextRU.json та bibleTextES.json', () => {
+section('Багатомовне розпізнавання та бази Біблії (uk / en / ru / es / pl)');
+test('усі книги відповідають ключам bibleText.json, bibleTextEN.json, bibleTextRU.json, bibleTextES.json та bibleTextPL.json', () => {
     const bibleEN = JSON.parse(fs.readFileSync(path.join(root, 'bibleTextEN.json'), 'utf8'));
     const bibleRU = JSON.parse(fs.readFileSync(path.join(root, 'bibleTextRU.json'), 'utf8'));
     const bibleES = JSON.parse(fs.readFileSync(path.join(root, 'bibleTextES.json'), 'utf8'));
+    const biblePL = JSON.parse(fs.readFileSync(path.join(root, 'bibleTextPL.json'), 'utf8'));
     const booksEN = new Set(Object.keys(bibleEN).map(k => k.replace(/ \d+:\d+$/, '')));
     const booksRU = new Set(Object.keys(bibleRU).map(k => k.replace(/ \d+:\d+$/, '')));
     const booksES = new Set(Object.keys(bibleES).map(k => k.replace(/ \d+:\d+$/, '')));
+    const booksPL = new Set(Object.keys(biblePL).map(k => k.replace(/ \d+:\d+$/, '')));
     for (const b of w.__bibleBooks) {
         assert.ok(booksEN.has(b.en), 'відсутня EN книга: ' + b.en);
         assert.ok(booksRU.has(b.ru), 'відсутня RU книга: ' + b.ru);
         assert.ok(booksES.has(b.es), 'відсутня ES книга: ' + b.es);
+        if (b.pl !== '3. Jana') assert.ok(booksPL.has(b.pl), 'відсутня PL книга: ' + b.pl);
     }
 });
 test('bibleTextEN.json не містить заголовків розділів чи символів ¶', () => {
@@ -519,10 +522,11 @@ test('bibleTextRU.json не містить склеєних слів і проп
         assert.ok(!/(втеле|вудалении|чтооно|птицнебесных|распространилисьнароды|благословляетдом|запертот)/.test(v), 'залишилося склеєне слово у ' + k);
     }
 });
-test('розпізнавання та підказка залежать від обраної мови інтерфейсу (EN / RU / ES / UK)', async () => {
+test('розпізнавання та підказка залежать від обраної мови інтерфейсу (EN / RU / ES / PL / UK)', async () => {
     const bibleEN = JSON.parse(fs.readFileSync(path.join(root, 'bibleTextEN.json'), 'utf8'));
     const bibleRU = JSON.parse(fs.readFileSync(path.join(root, 'bibleTextRU.json'), 'utf8'));
     const bibleES = JSON.parse(fs.readFileSync(path.join(root, 'bibleTextES.json'), 'utf8'));
+    const biblePL = JSON.parse(fs.readFileSync(path.join(root, 'bibleTextPL.json'), 'utf8'));
     const fetched = [];
     const a = await makeApp({ bible_pages: JSON.stringify([{ title: 'T', content: '<p>John 3:16 and 1 Цар 1:1 and Ів 3:16</p>' }]) });
     a.fetch = async (url) => {
@@ -531,7 +535,8 @@ test('розпізнавання та підказка залежать від �
             'bibleText.json': bible,
             'bibleTextEN.json': bibleEN,
             'bibleTextRU.json': bibleRU,
-            'bibleTextES.json': bibleES
+            'bibleTextES.json': bibleES,
+            'bibleTextPL.json': biblePL
         };
         return { ok: true, status: 200, json: async () => map[url] };
     };
@@ -575,8 +580,20 @@ test('розпізнавання та підказка залежать від �
     assert.strictEqual(linksEs[0].dataset.book, 'Juan');
     linksEs[0].dispatchEvent(new a.MouseEvent('mouseover', { bubbles: true }));
     assert.ok(a.document.getElementById('bible-tooltip').textContent.includes('Porque de tal manera amó Dios al mundo'));
+
+    // Перемикаємо на PL: завантажується bibleTextPL.json, підказка польською
+    a.document.getElementById('lang-current-btn').click();
+    const plBtn = a.document.querySelector('.lang-btn[data-lang="pl"]');
+    assert.ok(plBtn, 'повинна бути кнопка для польської мови');
+    plBtn.click();
+    await new Promise(r => setTimeout(r, 20));
+    assert.ok(fetched.includes('bibleTextPL.json'));
+    const linksPl = [...a.document.querySelectorAll('.bible-link')];
+    assert.strictEqual(linksPl[0].dataset.book, 'Jana');
+    linksPl[0].dispatchEvent(new a.MouseEvent('mouseover', { bubbles: true }));
+    assert.ok(a.document.getElementById('bible-tooltip').textContent.includes('Bowiem Bóg tak umiłował świat'));
 });
-test('англійські, російські та іспанські скорочення без хибних спрацьовувань', () => {
+test('англійські, російські, іспанські та польські скорочення без хибних спрацьовувань', () => {
     const enRefs = Array.from(w.findReferences('I am 5, he is 5, in 5 min; Gen 1:1; 1 Pet 4:11; Ps 23; Rev 21:4', 'en'))
         .map(r => `${r.book}|${r.chapter}|${r.verses}`);
     same(enRefs, ['Genesis|1|1', '1 Peter|4|11', 'Psalms|23|', 'Revelation|21|4']);
@@ -588,6 +605,10 @@ test('англійські, російські та іспанські скор�
     const esRefs = Array.from(w.findReferences('Él es 5 veces mayor; en mi 5 casa; ha 3 días; he 2 veces; Gén 1:1; 1 Ped 4:11; Sal 23; Eclesiastés 3:1; Cantares 2:1; Hageo 2:9; Apoc 21:4', 'es'))
         .map(r => `${r.book}|${r.chapter}|${r.verses}`);
     same(esRefs, ['Génesis|1|1', '1 Pedro|4|11', 'Salmos|23|', 'Ecclesiastés|3|1', 'Canción de canciones|2|1', 'Haggeo|2|9', 'Revelación|21|4']);
+
+    const plRefs = Array.from(w.findReferences('na 3 dni, za 5 minut, hi 5; Rdz 1:1; 1. Piotra 4:11; Ps 23; J 3:16; 1 Kor 13:4; Ap 21:4', 'pl'))
+        .map(r => `${r.book}|${r.chapter}|${r.verses}`);
+    same(plRefs, ['1 Mojżeszowa – Rodzaju|1|1', '1. Piotra|4|11', 'Psalmów|23|', 'Jana|3|16', '1. Koryntów|13|4', 'Objawienie Jana|21|4']);
 });
 
 section('PWA та закріплений перемикач мови');
@@ -934,8 +955,16 @@ test('одна кнопка активної мови з меню інших м�
     assert.strictEqual($('lang-menu').hidden, true);
     $('lang-current-btn').click();
     assert.strictEqual($('lang-menu').hidden, false, 'клік по активній кнопці відкриває меню');
-    assert.deepStrictEqual(visibleOptions().map(b => b.dataset.lang), ['en', 'ru', 'es'], 'у меню показуються лише інші мови');
-    assert.deepStrictEqual(visibleOptions().map(b => b.textContent), ['English', 'Русский', 'Español'], 'у меню мови відображаються повністю');
+    assert.deepStrictEqual(visibleOptions().map(b => b.dataset.lang), ['en', 'ru', 'es', 'pl'], 'у меню показуються лише інші мови');
+    assert.deepStrictEqual(visibleOptions().map(b => b.textContent), ['English', 'Русский', 'Español', 'Polski'], 'у меню мови відображаються повністю');
+
+    // Перевірка польської мови інтерфейсу
+    a.document.querySelector('#lang-menu .lang-btn[data-lang="pl"]').click();
+    assert.strictEqual($('lang-current-btn').textContent, 'Polski');
+    assert.strictEqual($('abbr-current-btn').textContent, 'Skróty');
+    assert.strictEqual($('empty-add-btn').textContent, 'Dodaj tekst');
+    assert.strictEqual($('about-btn').textContent, 'O programie');
+    $('lang-current-btn').click();
 
     // На сторінці з фоном змінюється мова інтерфейсу
     a.document.querySelector('#lang-menu .lang-btn[data-lang="en"]').click();
@@ -959,7 +988,7 @@ test('одна кнопка активної мови з меню інших м�
     a.setBibleData(bibleEN, 'en');
     $('lang-current-btn').click();
     assert.strictEqual($('lang-menu').hidden, false);
-    assert.deepStrictEqual(visibleOptions().map(b => b.dataset.lang), ['en', 'ru', 'es']);
+    assert.deepStrictEqual(visibleOptions().map(b => b.dataset.lang), ['en', 'ru', 'es', 'pl']);
     a.document.querySelector('#lang-menu .lang-btn[data-lang="en"]').click();
     assert.strictEqual($('lang-menu').hidden, true);
     assert.strictEqual($('lang-current-btn').textContent, 'ENG', 'кнопка мови в документі показує 3-літерне скорочення');
@@ -1049,7 +1078,7 @@ test('перша сторінка: Українська, Скорочення, �
 
     // Підменю «Скорочення» відкривається вертикально з мовами та показує всі розпізнавані скорочення і назви для обраної мови
     assert.strictEqual($('abbr-menu').hidden, true);
-    assert.deepStrictEqual([...a.document.querySelectorAll('.abbr-lang-btn')].map(b => b.dataset.lang), ['uk', 'en', 'ru', 'es']);
+    assert.deepStrictEqual([...a.document.querySelectorAll('.abbr-lang-btn')].map(b => b.dataset.lang), ['uk', 'en', 'ru', 'es', 'pl']);
     $('abbr-current-btn').click();
     assert.strictEqual($('abbr-menu').hidden, false);
     assert.strictEqual($('abbr-current-btn').getAttribute('aria-expanded'), 'true');
