@@ -63,6 +63,9 @@ const I18N = {
         aboutBtn: 'Про програму',
         aboutTitle: 'Про програму',
         aboutUpdateBtn: 'Оновити версію',
+        abbrBtn: 'Скорочення',
+        abbrBtnTitle: 'Скорочення книг Біблії',
+        abbrDialogTitle: (langName) => `Скорочення (${langName})`,
         offlineUpdateError: 'Немає підключення до інтернету. Оновлення можливе лише онлайн; поточна версія збережена для роботи офлайн.',
         aboutDescription: 'BibleLink — це зручний інструмент для читання текстів і проповідей із біблійними посиланнями. Програма автоматично розпізнає посилання на Біблію, показує текст віршів при наведенні курсора, дозволяє завантажувати файли (Word, PDF, TXT) та відстежувати час виступу за допомогою зворотного таймера.\nАвтор: Олег Лозінський'
     },
@@ -118,6 +121,9 @@ const I18N = {
         aboutBtn: 'About',
         aboutTitle: 'About',
         aboutUpdateBtn: 'Update version',
+        abbrBtn: 'Abbreviations',
+        abbrBtnTitle: 'Bible book abbreviations',
+        abbrDialogTitle: (langName) => `Abbreviations (${langName})`,
         offlineUpdateError: 'No internet connection. Updates require internet access; the current version remains saved for offline use.',
         aboutDescription: 'BibleLink is a convenient tool for reading texts and sermons with Bible references. The app automatically detects scripture references, displays verse text on hover, supports importing files (Word, PDF, TXT), and tracks speaking time with a countdown timer.\nAuthor: Oleh Lozinskyi.'
     },
@@ -173,6 +179,9 @@ const I18N = {
         aboutBtn: 'О программе',
         aboutTitle: 'О программе',
         aboutUpdateBtn: 'Обновить версию',
+        abbrBtn: 'Сокращения',
+        abbrBtnTitle: 'Сокращения книг Библии',
+        abbrDialogTitle: (langName) => `Сокращения (${langName})`,
         offlineUpdateError: 'Нет подключения к интернету. Обновление возможно только онлайн; текущая версия сохранена для работы офлайн.',
         aboutDescription: 'BibleLink — это удобный инструмент для чтения текстов и проповедей с библейскими ссылками. Программа автоматически распознаёт ссылки на Библию, показывает текст стихов при наведении курсора, позволяет загружать файлы (Word, PDF, TXT) и отслеживать время выступления с помощью обратного таймера.\nАвтор: Олег Лозинский'
     },
@@ -228,6 +237,9 @@ const I18N = {
         aboutBtn: 'Acerca de',
         aboutTitle: 'Acerca de',
         aboutUpdateBtn: 'Actualizar versión',
+        abbrBtn: 'Abreviaturas',
+        abbrBtnTitle: 'Abreviaturas bíblicas',
+        abbrDialogTitle: (langName) => `Abreviaturas (${langName})`,
         offlineUpdateError: 'Sin conexión a internet. La actualización requiere conexión; la versión actual sigue guardada para uso sin conexión.',
         aboutDescription: 'BibleLink es una herramienta práctica para leer textos y sermones con referencias bíblicas. La aplicación detecta automáticamente las citas bíblicas, muestra el texto de los versículos al pasar el cursor, permite cargar archivos (Word, PDF, TXT) y controlar el tiempo con un temporizador regresivo.\nAutor: Oleh Lozinskyi.'
     }
@@ -666,6 +678,46 @@ const ES_BOOK_ALIASES = {
     "judas": "Юди", "jud": "Юди",
     "revelación": "Об'явлення", "revelacion": "Об'явлення", "apocalipsis": "Об'явлення", "apoc": "Об'явлення", "ap": "Об'явлення", "rev": "Об'явлення"
 };
+
+const BOOK_ALIASES_BY_LANG = {
+    uk: UK_BOOK_ALIASES,
+    en: EN_BOOK_ALIASES,
+    ru: RU_BOOK_ALIASES,
+    es: ES_BOOK_ALIASES
+};
+
+const LANG_DISPLAY_NAMES = {
+    uk: 'Українська',
+    en: 'English',
+    ru: 'Русский',
+    es: 'Español'
+};
+
+function getBookAbbreviations(lang = currentLang) {
+    const targetLang = SUPPORTED_LANGS.includes(lang) ? lang : DEFAULT_LANG;
+    const aliasesMap = BOOK_ALIASES_BY_LANG[targetLang] || UK_BOOK_ALIASES;
+    const byUkBook = new Map();
+    for (const [alias, ukBook] of Object.entries(aliasesMap)) {
+        if (!byUkBook.has(ukBook)) byUkBook.set(ukBook, []);
+        byUkBook.get(ukBook).push(alias);
+    }
+    return BIBLE_BOOKS.map((entry) => {
+        const bookName = entry[targetLang] || entry[DEFAULT_LANG];
+        const rawList = byUkBook.get(entry.uk) || [];
+        const seen = new Set();
+        const unique = [];
+        for (const a of rawList) {
+            const lower = a.toLowerCase();
+            if (seen.has(lower)) continue;
+            seen.add(lower);
+            unique.push(a);
+        }
+        return {
+            book: bookName,
+            aliases: unique
+        };
+    });
+}
 
 /* ---------- Розпізнавання посилань ---------- */
 function normKey(s) {
@@ -2185,10 +2237,13 @@ function updateTimerVisibility() {
     if (menuBtn) menuBtn.hidden = hide;
     const emptyAddBtn = $('empty-add-btn');
     if (emptyAddBtn) emptyAddBtn.hidden = !hide;
+    const abbrSwitcher = $('abbr-switcher');
+    if (abbrSwitcher) abbrSwitcher.hidden = !hide;
     const aboutBtn = $('about-btn');
     if (aboutBtn) aboutBtn.hidden = !hide;
     updateEmptyActionButton();
     if (hide) closeLimitEditor();
+    else closeAbbrMenu();
 }
 
 /* ---------- Закладки й кнопка «+» ховаються під час прокрутки вниз і з'являються при підведенні курсора до лівого краю ---------- */
@@ -2377,12 +2432,70 @@ function closeIosInstallDialog() {
 
 function openAboutDialog() {
     closeLangMenu();
+    closeAbbrMenu();
     const dialog = $('aboutDialog');
     if (dialog) dialog.style.display = 'flex';
 }
 
 function closeAboutDialog() {
     const dialog = $('aboutDialog');
+    if (dialog) dialog.style.display = 'none';
+}
+
+let abbrDialogLang = DEFAULT_LANG;
+
+function closeAbbrMenu() {
+    const menu = $('abbr-menu');
+    const curBtn = $('abbr-current-btn');
+    if (menu) menu.hidden = true;
+    if (curBtn) curBtn.setAttribute('aria-expanded', 'false');
+}
+
+function toggleAbbrMenu() {
+    const menu = $('abbr-menu');
+    const curBtn = $('abbr-current-btn');
+    if (!menu || !curBtn) return;
+    const opening = menu.hidden;
+    if (opening) {
+        closeLangMenu();
+        closeLimitEditor();
+    }
+    menu.hidden = !opening;
+    curBtn.setAttribute('aria-expanded', opening ? 'true' : 'false');
+}
+
+function openAbbrDialog(lang) {
+    abbrDialogLang = SUPPORTED_LANGS.includes(lang) ? lang : DEFAULT_LANG;
+    closeLangMenu();
+    closeAbbrMenu();
+    const dialog = $('abbrDialog');
+    const titleEl = $('abbr-dialog-title');
+    const listEl = $('abbr-list');
+    const closeBtn = $('abbr-close');
+    if (titleEl) titleEl.textContent = t('abbrDialogTitle', LANG_DISPLAY_NAMES[abbrDialogLang] || abbrDialogLang);
+    if (closeBtn) closeBtn.textContent = t('iosInstallClose');
+    if (listEl) {
+        const frag = document.createDocumentFragment();
+        for (const item of getBookAbbreviations(abbrDialogLang)) {
+            const row = document.createElement('div');
+            row.className = 'abbr-row';
+            const bookEl = document.createElement('div');
+            bookEl.className = 'abbr-book';
+            bookEl.textContent = item.book;
+            const aliasesEl = document.createElement('div');
+            aliasesEl.className = 'abbr-aliases';
+            aliasesEl.textContent = item.aliases.join(', ');
+            row.append(bookEl, aliasesEl);
+            frag.appendChild(row);
+        }
+        listEl.replaceChildren(frag);
+        listEl.scrollTop = 0;
+    }
+    if (dialog) dialog.style.display = 'flex';
+}
+
+function closeAbbrDialog() {
+    const dialog = $('abbrDialog');
     if (dialog) dialog.style.display = 'none';
 }
 
@@ -2445,7 +2558,10 @@ function toggleLangMenu() {
     const curBtn = $('lang-current-btn');
     if (!menu || !curBtn) return;
     const opening = menu.hidden;
-    if (opening) closeLimitEditor();
+    if (opening) {
+        closeLimitEditor();
+        closeAbbrMenu();
+    }
     menu.hidden = !opening;
     curBtn.setAttribute('aria-expanded', opening ? 'true' : 'false');
 }
@@ -2580,6 +2696,21 @@ function applyLanguage(lang, opts) {
     const aboutClose = $('about-close');
     if (aboutClose) aboutClose.textContent = t('iosInstallClose');
 
+    const abbrSwitcher = $('abbr-switcher');
+    if (abbrSwitcher) abbrSwitcher.setAttribute('aria-label', t('abbrBtn'));
+    const abbrCurrentBtn = $('abbr-current-btn');
+    if (abbrCurrentBtn) {
+        abbrCurrentBtn.textContent = t('abbrBtn');
+        abbrCurrentBtn.title = t('abbrBtnTitle');
+    }
+    const abbrClose = $('abbr-close');
+    if (abbrClose) abbrClose.textContent = t('iosInstallClose');
+    const abbrDialog = $('abbrDialog');
+    if (abbrDialog && abbrDialog.style.display === 'flex') {
+        const abbrTitle = $('abbr-dialog-title');
+        if (abbrTitle) abbrTitle.textContent = t('abbrDialogTitle', LANG_DISPLAY_NAMES[abbrDialogLang] || abbrDialogLang);
+    }
+
     if (currentPageIndex === null && $('textcontent')) {
         $('textcontent').innerHTML = t('welcomeHtml') || defaultContentHtml;
     } else if (currentPageIndex !== null && (!opts || !opts.skipPageReload)) {
@@ -2647,6 +2778,32 @@ function init() {
             if (e.target === aboutDialog) closeAboutDialog();
         });
     }
+
+    const abbrSwitcher = $('abbr-switcher');
+    if (abbrSwitcher) {
+        abbrSwitcher.addEventListener('click', (e) => {
+            if (e.target.closest('#abbr-current-btn')) {
+                toggleAbbrMenu();
+                return;
+            }
+            const btn = e.target.closest('.abbr-lang-btn');
+            if (btn && btn.dataset.lang) {
+                openAbbrDialog(btn.dataset.lang);
+            }
+        });
+        document.addEventListener('click', (e) => {
+            const menu = $('abbr-menu');
+            if (menu && !menu.hidden && !e.target.closest('#abbr-switcher')) closeAbbrMenu();
+        });
+    }
+    on('abbr-close', 'click', closeAbbrDialog);
+    const abbrDialogEl = $('abbrDialog');
+    if (abbrDialogEl) {
+        abbrDialogEl.addEventListener('click', (e) => {
+            if (e.target === abbrDialogEl) closeAbbrDialog();
+        });
+    }
+
     on('saveBtn', 'click', saveNewPage);
     on('cancelBtn', 'click', closeAddDialog);
     on('confirmOkBtn', 'click', () => {
@@ -2676,8 +2833,10 @@ function init() {
         if (e.key === 'Escape' && $('addDialog').style.display === 'flex') closeAddDialog();
         if (e.key === 'Escape' && $('iosInstallDialog') && $('iosInstallDialog').style.display === 'flex') closeIosInstallDialog();
         if (e.key === 'Escape' && $('aboutDialog') && $('aboutDialog').style.display === 'flex') closeAboutDialog();
+        if (e.key === 'Escape' && $('abbrDialog') && $('abbrDialog').style.display === 'flex') closeAbbrDialog();
         if (e.key === 'Escape' && $('confirmDialog') && $('confirmDialog').style.display === 'flex') closeConfirmDialog();
         if (e.key === 'Escape' && $('lang-menu') && !$('lang-menu').hidden) closeLangMenu();
+        if (e.key === 'Escape' && $('abbr-menu') && !$('abbr-menu').hidden) closeAbbrMenu();
     });
 
     const tabs = $('side-tabs');

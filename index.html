@@ -30,6 +30,15 @@
                         <button type="button" class="lang-btn" data-lang="es" aria-pressed="false" data-full="Español" data-short="ESP">Español</button>
                     </div>
                 </div>
+                <div id="abbr-switcher" class="abbr-switcher" role="group" aria-label="Скорочення">
+                    <button type="button" id="abbr-current-btn" class="empty-top-action abbr-current-btn" aria-haspopup="menu" aria-expanded="false" title="Скорочення книг Біблії">Скорочення</button>
+                    <div id="abbr-menu" class="abbr-menu" role="menu" hidden>
+                        <button type="button" class="abbr-lang-btn" role="menuitem" data-lang="uk">Українська</button>
+                        <button type="button" class="abbr-lang-btn" role="menuitem" data-lang="en">English</button>
+                        <button type="button" class="abbr-lang-btn" role="menuitem" data-lang="ru">Русский</button>
+                        <button type="button" class="abbr-lang-btn" role="menuitem" data-lang="es">Español</button>
+                    </div>
+                </div>
                 <button type="button" id="empty-add-btn" class="empty-top-action empty-add-btn" title="Додати текст або завантажити файл">Додати текст</button>
                 <button type="button" id="about-btn" class="empty-top-action about-btn">Про програму</button>
             </div>
@@ -61,6 +70,16 @@
             <div class="modal-buttons about-buttons">
                 <button type="button" id="about-update-btn" class="save-btn">Оновити версію</button>
                 <button type="button" id="about-close" class="cancel-btn">Закрити</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="abbrDialog" class="modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="abbr-dialog-title">
+        <div class="modal-content abbr-modal">
+            <h3 id="abbr-dialog-title">Скорочення</h3>
+            <div id="abbr-list" class="abbr-list"></div>
+            <div class="modal-buttons abbr-buttons">
+                <button type="button" id="abbr-close" class="cancel-btn">Закрити</button>
             </div>
         </div>
     </div>
