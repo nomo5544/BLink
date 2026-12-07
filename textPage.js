@@ -1339,7 +1339,7 @@ function openAppDB() {
                 };
                 req.onsuccess = () => resolve(req.result);
                 req.onerror = () => { idbPromise = null; resolve(null); };
-                req.onblocked = () => resolve(null);
+                req.onblocked = () => { idbPromise = null; resolve(null); };
             } catch (_) {
                 idbPromise = null;
                 resolve(null);
@@ -1470,7 +1470,7 @@ function loadPageScrolls(count) {
     return result;
 }
 
-function savePageScrolls() {
+function savePageScrolls(opts) {
     if (scrollSaveTimer) {
         clearTimeout(scrollSaveTimer);
         scrollSaveTimer = null;
@@ -1478,10 +1478,14 @@ function savePageScrolls() {
     try {
         localStorage.setItem(SCROLLS_STORAGE_KEY, JSON.stringify(pageScrolls));
     } catch (_) { /* немає місця */ }
-    if (idbSyncDone && hasIndexedDB()) {
+    if ((!opts || !opts.skipIdb) && idbSyncDone && hasIndexedDB() && pages.length > 0) {
         let ts = 0;
         try { ts = Number(localStorage.getItem(PAGES_UPDATED_AT_KEY) || 0); } catch (_) { /* ignore */ }
-        idbSavePagesState(pages, pageScrolls, ts || Date.now());
+        if (!ts) {
+            ts = Date.now();
+            try { localStorage.setItem(PAGES_UPDATED_AT_KEY, String(ts)); } catch (_) { /* ignore */ }
+        }
+        idbSavePagesState(pages, pageScrolls, ts);
     }
 }
 
@@ -1549,8 +1553,8 @@ async function syncWithIDB() {
             : 0;
 
         const shouldRestore = !!idbPages && (
-            ((lsRaw === null || lsIdbOnly) && idbPages.length > 0) ||
-            (idbTs > lsTs)
+            (lsRaw === null && idbPages.length > 0) ||
+            (lsIdbOnly && (idbPages.length > 0 || idbTs >= lsTs))
         );
 
         if (shouldRestore) {
@@ -1566,12 +1570,12 @@ async function syncWithIDB() {
                 localStorage.setItem(PAGES_UPDATED_AT_KEY, String(idbTs || Date.now()));
             } catch (_) {
                 try {
-                    localStorage.removeItem(STORAGE_KEY);
                     localStorage.setItem(PAGES_IDB_ONLY_KEY, '1');
+                    localStorage.setItem(PAGES_UPDATED_AT_KEY, String(idbTs || Date.now()));
                 } catch (__) { /* ignore */ }
             }
             idbSyncDone = true;
-            savePageScrolls();
+            savePageScrolls({ skipIdb: true });
             if (pages.length) {
                 if (currentPageIndex === null) loadPage(0);
                 else loadPage(Math.min(currentPageIndex, pages.length - 1));
@@ -1581,8 +1585,12 @@ async function syncWithIDB() {
             return;
         }
 
-        if (pages.length > 0 && (!idbPages || lsTs > idbTs || idbPages.length === 0)) {
-            await idbSavePagesState(pages, pageScrolls, lsTs || Date.now());
+        if (pages.length > 0 && (!idbPages || lsTs > idbTs || idbPages.length !== pages.length)) {
+            const syncTs = lsTs || Date.now();
+            if (!lsTs) {
+                try { localStorage.setItem(PAGES_UPDATED_AT_KEY, String(syncTs)); } catch (_) { /* ignore */ }
+            }
+            await idbSavePagesState(pages, pageScrolls, syncTs);
         }
     } catch (e) {
         console.warn('Не вдалося синхронізувати IndexedDB:', e);
@@ -1768,10 +1776,15 @@ function performDeletePage(index) {
             idbSavePagesState(pages, pageScrolls, now).then((ok) => {
                 if (ok) {
                     try {
-                        localStorage.removeItem(STORAGE_KEY);
                         localStorage.setItem(PAGES_IDB_ONLY_KEY, '1');
                         localStorage.setItem(PAGES_UPDATED_AT_KEY, String(now));
-                    } catch (_) { /* ignore */ }
+                    } catch (_) {
+                        try {
+                            localStorage.removeItem(STORAGE_KEY);
+                            localStorage.setItem(PAGES_IDB_ONLY_KEY, '1');
+                            localStorage.setItem(PAGES_UPDATED_AT_KEY, String(now));
+                        } catch (__) { /* ignore */ }
+                    }
                 } else {
                     showNoticeDialog(t('deleteSaveFail'));
                 }
@@ -1780,7 +1793,7 @@ function performDeletePage(index) {
             showNoticeDialog(t('deleteSaveFail'));
         }
     }
-    savePageScrolls();
+    savePageScrolls({ skipIdb: true });
     if (pages.length === 0) showEmptyState();
     else if (index === currentPageIndex) {
         currentPageIndex = null;
@@ -1816,14 +1829,17 @@ function closeAddDialog() { $('addDialog').style.display = 'none'; }
 async function saveNewPage() {
     const clean = sanitizeHtml($('inputArea').innerHTML);
     if (!hasVisibleText(clean)) return; // порожній текст не зберігаємо
-    saveCurrentPageScroll();
     const title = $('pageTitle').value.trim().slice(0, 60) || t('defaultLesson', pages.length + 1);
+    if (!idbSyncDone && window.__idbSyncPromise) {
+        try { await window.__idbSyncPromise; } catch (_) { /* ignore */ }
+    }
+    saveCurrentPageScroll();
     const now = Date.now();
     pages.push({ title, content: clean.innerHTML });
     pageScrolls.push(0);
     pagesDirtySinceInit = true;
     if (savePages(now)) {
-        savePageScrolls();
+        savePageScrolls({ skipIdb: true });
         closeAddDialog();
         loadPage(pages.length - 1);
         return;
@@ -1832,12 +1848,17 @@ async function saveNewPage() {
         const ok = await idbSavePagesState(pages, pageScrolls, now);
         if (ok) {
             try {
-                localStorage.removeItem(STORAGE_KEY);
                 localStorage.setItem(PAGES_IDB_ONLY_KEY, '1');
                 localStorage.setItem(PAGES_UPDATED_AT_KEY, String(now));
-            } catch (_) { /* ignore */ }
+            } catch (_) {
+                try {
+                    localStorage.removeItem(STORAGE_KEY);
+                    localStorage.setItem(PAGES_IDB_ONLY_KEY, '1');
+                    localStorage.setItem(PAGES_UPDATED_AT_KEY, String(now));
+                } catch (__) { /* ignore */ }
+            }
             requestPersistentStorage();
-            savePageScrolls();
+            savePageScrolls({ skipIdb: true });
             closeAddDialog();
             loadPage(pages.length - 1);
             return;
