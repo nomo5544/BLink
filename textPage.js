@@ -1502,119 +1502,13 @@ function setupEventListeners(container) {
     });
 }
 
-/* ---------- Збереження (localStorage + резервне сховище IndexedDB) ---------- */
-const IDB_NAME = 'biblelink_storage';
-const IDB_VERSION = 1;
-const IDB_STORE = 'app_state';
-const IDB_PAGES_KEY = 'pages_state';
-const IDB_PREFS_KEY = 'prefs_state';
-const PAGES_UPDATED_AT_KEY = 'bible_pages_updated_at';
-const PAGES_IDB_ONLY_KEY = 'bible_pages_idb_only';
-let idbPromise = null;
-let idbSyncDone = false;
-let pagesDirtySinceInit = false;
-
-function hasIndexedDB() {
-    return typeof indexedDB !== 'undefined' && indexedDB !== null;
-}
-
-function requestPersistentStorage() {
-    if (typeof navigator !== 'undefined' && navigator.storage && typeof navigator.storage.persist === 'function') {
-        navigator.storage.persist().catch(() => {});
-    }
-}
-
-function openAppDB() {
-    if (!hasIndexedDB()) return Promise.resolve(null);
-    if (!idbPromise) {
-        idbPromise = new Promise((resolve) => {
-            try {
-                const req = indexedDB.open(IDB_NAME, IDB_VERSION);
-                req.onupgradeneeded = () => {
-                    const db = req.result;
-                    if (db && db.objectStoreNames && !db.objectStoreNames.contains(IDB_STORE)) {
-                        db.createObjectStore(IDB_STORE);
-                    }
-                };
-                req.onsuccess = () => resolve(req.result);
-                req.onerror = () => { idbPromise = null; resolve(null); };
-                req.onblocked = () => { idbPromise = null; resolve(null); };
-            } catch (_) {
-                idbPromise = null;
-                resolve(null);
-            }
-        });
-    }
-    return idbPromise;
-}
-
-async function idbGet(key) {
-    const db = await openAppDB();
-    if (!db) return null;
-    return new Promise((resolve) => {
-        try {
-            const tx = db.transaction(IDB_STORE, 'readonly');
-            const req = tx.objectStore(IDB_STORE).get(key);
-            req.onsuccess = () => resolve(req.result === undefined ? null : req.result);
-            req.onerror = () => resolve(null);
-        } catch (_) {
-            resolve(null);
-        }
-    });
-}
-
-async function idbSet(key, value) {
-    const db = await openAppDB();
-    if (!db) return false;
-    return new Promise((resolve) => {
-        try {
-            const tx = db.transaction(IDB_STORE, 'readwrite');
-            tx.oncomplete = () => resolve(true);
-            tx.onerror = () => resolve(false);
-            tx.onabort = () => resolve(false);
-            tx.objectStore(IDB_STORE).put(value, key);
-        } catch (_) {
-            resolve(false);
-        }
-    });
-}
-
-function normalizePagesList(list) {
-    if (!Array.isArray(list)) return [];
-    return list
-        .filter(p => p && typeof p.content === 'string')
-        .map(p => ({ title: String(p.title || t('untitled')).slice(0, 100), content: p.content }));
-}
-
-function idbSavePagesState(pagesList, scrollsList, updatedAt) {
-    if (!hasIndexedDB()) return Promise.resolve(false);
-    const snapshot = {
-        pages: pagesList.map(p => ({ title: p.title, content: p.content })),
-        pageScrolls: Array.isArray(scrollsList) ? scrollsList.slice(0, pagesList.length) : [],
-        updatedAt: updatedAt || Date.now()
-    };
-    return idbSet(IDB_PAGES_KEY, snapshot);
-}
-
+/* ---------- Збереження (localStorage) ---------- */
 function hasSeenWelcome() {
     try { return localStorage.getItem(WELCOME_SEEN_KEY) === '1'; } catch (_) { return false; }
 }
 
-function markWelcomeSeen(opts) {
+function markWelcomeSeen() {
     try { localStorage.setItem(WELCOME_SEEN_KEY, '1'); } catch (_) { /* ignore */ }
-    if (!opts || !opts.skipIdbSync) idbSavePrefs();
-}
-
-function idbSavePrefs() {
-    if (!hasIndexedDB()) return Promise.resolve(false);
-    let hasCustomBible = false;
-    try { hasCustomBible = hasCustomBibleLang(); } catch (_) { /* ignore */ }
-    return idbSet(IDB_PREFS_KEY, {
-        uiLang: currentLang,
-        bibleLang: hasCustomBible ? bibleLang : null,
-        plannedMinutes: plannedMinutes(),
-        welcomeSeen: hasSeenWelcome()
-    });
 }
 
 function loadPages() {
@@ -1624,7 +1518,9 @@ function loadPages() {
     try {
         const parsed = JSON.parse(raw);
         if (!Array.isArray(parsed)) throw new Error('очікувався масив');
-        return normalizePagesList(parsed);
+        return parsed
+            .filter(p => p && typeof p.content === 'string')
+            .map(p => ({ title: String(p.title || t('untitled')).slice(0, 100), content: p.content }));
     } catch (e) {
         console.error('Пошкоджені дані, зроблено резервну копію:', e);
         try { localStorage.setItem(STORAGE_KEY + '_corrupt_backup', raw); } catch (_) { /* немає місця */ }
@@ -1632,16 +1528,9 @@ function loadPages() {
     }
 }
 
-function savePages(updatedAt) {
-    const now = updatedAt || Date.now();
+function savePages() {
     try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(pages));
-        try {
-            localStorage.removeItem(PAGES_IDB_ONLY_KEY);
-            localStorage.setItem(PAGES_UPDATED_AT_KEY, String(now));
-        } catch (_) { /* ignore */ }
-        requestPersistentStorage();
-        idbSavePagesState(pages, pageScrolls, now);
         return true;
     } catch (e) {
         console.error('Не вдалося зберегти:', e);
@@ -1679,7 +1568,7 @@ function loadPageScrolls(count) {
     return result;
 }
 
-function savePageScrolls(opts) {
+function savePageScrolls() {
     if (scrollSaveTimer) {
         clearTimeout(scrollSaveTimer);
         scrollSaveTimer = null;
@@ -1687,15 +1576,6 @@ function savePageScrolls(opts) {
     try {
         localStorage.setItem(SCROLLS_STORAGE_KEY, JSON.stringify(pageScrolls));
     } catch (_) { /* немає місця */ }
-    if ((!opts || !opts.skipIdb) && idbSyncDone && hasIndexedDB() && pages.length > 0) {
-        let ts = 0;
-        try { ts = Number(localStorage.getItem(PAGES_UPDATED_AT_KEY) || 0); } catch (_) { /* ignore */ }
-        if (!ts) {
-            ts = Date.now();
-            try { localStorage.setItem(PAGES_UPDATED_AT_KEY, String(ts)); } catch (_) { /* ignore */ }
-        }
-        idbSavePagesState(pages, pageScrolls, ts);
-    }
 }
 
 function scheduleSavePageScrolls() {
@@ -1708,108 +1588,6 @@ function saveCurrentPageScroll() {
         pageScrolls[currentPageIndex] = getScrollY();
         savePageScrolls();
     }
-}
-
-async function syncWithIDB() {
-    if (!hasIndexedDB()) { idbSyncDone = true; return; }
-    try {
-        const [idbPagesState, idbPrefs] = await Promise.all([
-            idbGet(IDB_PAGES_KEY),
-            idbGet(IDB_PREFS_KEY)
-        ]);
-        if (idbPrefs && typeof idbPrefs === 'object') {
-            let prefsChanged = false;
-            try {
-                if (!localStorage.getItem(LANG_STORAGE_KEY) && SUPPORTED_LANGS.includes(idbPrefs.uiLang)) {
-                    currentLang = idbPrefs.uiLang;
-                    localStorage.setItem(LANG_STORAGE_KEY, currentLang);
-                    prefsChanged = true;
-                }
-                if (!localStorage.getItem(BIBLE_LANG_STORAGE_KEY) && SUPPORTED_LANGS.includes(idbPrefs.bibleLang)) {
-                    bibleLang = idbPrefs.bibleLang;
-                    localStorage.setItem(BIBLE_LANG_STORAGE_KEY, bibleLang);
-                    prefsChanged = true;
-                }
-                if (!localStorage.getItem(PLANNED_MINUTES_KEY) && idbPrefs.plannedMinutes >= PLANNED_MIN && idbPrefs.plannedMinutes <= PLANNED_MAX) {
-                    localStorage.setItem(PLANNED_MINUTES_KEY, String(idbPrefs.plannedMinutes));
-                    prefsChanged = true;
-                }
-                if (idbPrefs.welcomeSeen && !hasSeenWelcome()) {
-                    markWelcomeSeen({ skipIdbSync: true });
-                    closeWelcomeDialog({ markSeen: false });
-                }
-            } catch (_) { /* ignore */ }
-            if (prefsChanged) {
-                applyLanguage(currentLang, { skipPageReload: true, skipIdbSync: true });
-                loadBibleForLang(bibleLang);
-            }
-        } else {
-            idbSavePrefs();
-        }
-
-        if (pagesDirtySinceInit) { idbSyncDone = true; return; }
-
-        let lsRaw = null;
-        let lsIdbOnly = false;
-        let lsTs = 0;
-        try {
-            lsRaw = localStorage.getItem(STORAGE_KEY);
-            lsIdbOnly = localStorage.getItem(PAGES_IDB_ONLY_KEY) === '1';
-            lsTs = Number(localStorage.getItem(PAGES_UPDATED_AT_KEY) || 0);
-        } catch (_) { /* ignore */ }
-
-        const idbPages = idbPagesState && Array.isArray(idbPagesState.pages)
-            ? normalizePagesList(idbPagesState.pages)
-            : null;
-        const idbTs = idbPagesState && Number.isFinite(Number(idbPagesState.updatedAt))
-            ? Number(idbPagesState.updatedAt)
-            : 0;
-
-        const shouldRestore = !!idbPages && (
-            (lsRaw === null && idbPages.length > 0) ||
-            (lsIdbOnly && (idbPages.length > 0 || idbTs >= lsTs))
-        );
-
-        if (shouldRestore) {
-            pages = idbPages;
-            const rawScrolls = Array.isArray(idbPagesState.pageScrolls) ? idbPagesState.pageScrolls : [];
-            pageScrolls = pages.map((_, i) => {
-                const v = Number(rawScrolls[i]);
-                return Number.isFinite(v) && v > 0 ? Math.round(v) : 0;
-            });
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(pages));
-                localStorage.removeItem(PAGES_IDB_ONLY_KEY);
-                localStorage.setItem(PAGES_UPDATED_AT_KEY, String(idbTs || Date.now()));
-            } catch (_) {
-                try {
-                    localStorage.setItem(PAGES_IDB_ONLY_KEY, '1');
-                    localStorage.setItem(PAGES_UPDATED_AT_KEY, String(idbTs || Date.now()));
-                } catch (__) { /* ignore */ }
-            }
-            idbSyncDone = true;
-            savePageScrolls({ skipIdb: true });
-            if (pages.length) {
-                closeWelcomeDialog({ markSeen: false });
-                if (currentPageIndex === null) loadPage(0);
-                else loadPage(Math.min(currentPageIndex, pages.length - 1));
-            } else {
-                showEmptyState();
-            }
-            return;
-        }
-
-        if (pages.length > 0 && (!idbPages || lsTs > idbTs || idbPages.length !== pages.length)) {
-            const syncTs = lsTs || Date.now();
-            if (!lsTs) {
-                try { localStorage.setItem(PAGES_UPDATED_AT_KEY, String(syncTs)); } catch (_) { /* ignore */ }
-            }
-            await idbSavePagesState(pages, pageScrolls, syncTs);
-        }
-    } catch (e) {
-        console.warn('Не вдалося синхронізувати IndexedDB:', e);
-    }
-    idbSyncDone = true;
 }
 
 /* ---------- Вкладки та сторінки ---------- */
@@ -2001,34 +1779,12 @@ function showNoticeDialog(message) {
 
 function performDeletePage(index) {
     if (!pages[index]) return;
-    const now = Date.now();
     pages.splice(index, 1);
     pageScrolls.splice(index, 1);
-    pagesDirtySinceInit = true;
-    const savedLs = savePages(now);
-    if (!savedLs) {
-        if (hasIndexedDB()) {
-            idbSavePagesState(pages, pageScrolls, now).then((ok) => {
-                if (ok) {
-                    try {
-                        localStorage.setItem(PAGES_IDB_ONLY_KEY, '1');
-                        localStorage.setItem(PAGES_UPDATED_AT_KEY, String(now));
-                    } catch (_) {
-                        try {
-                            localStorage.removeItem(STORAGE_KEY);
-                            localStorage.setItem(PAGES_IDB_ONLY_KEY, '1');
-                            localStorage.setItem(PAGES_UPDATED_AT_KEY, String(now));
-                        } catch (__) { /* ignore */ }
-                    }
-                } else {
-                    showNoticeDialog(t('deleteSaveFail'));
-                }
-            });
-        } else {
-            showNoticeDialog(t('deleteSaveFail'));
-        }
+    if (!savePages()) {
+        showNoticeDialog(t('deleteSaveFail'));
     }
-    savePageScrolls({ skipIdb: true });
+    savePageScrolls();
     if (pages.length === 0) showEmptyState();
     else if (index === currentPageIndex) {
         currentPageIndex = null;
@@ -2062,47 +1818,22 @@ function openAddDialog() {
 
 function closeAddDialog() { $('addDialog').style.display = 'none'; }
 
-async function saveNewPage() {
+function saveNewPage() {
     const clean = sanitizeHtml($('inputArea').innerHTML);
     if (!hasVisibleText(clean)) return; // порожній текст не зберігаємо
     const title = $('pageTitle').value.trim().slice(0, 60) || t('defaultLesson', pages.length + 1);
-    if (!idbSyncDone && window.__idbSyncPromise) {
-        try { await window.__idbSyncPromise; } catch (_) { /* ignore */ }
-    }
     saveCurrentPageScroll();
-    const now = Date.now();
     pages.push({ title, content: clean.innerHTML });
     pageScrolls.push(0);
-    pagesDirtySinceInit = true;
-    if (savePages(now)) {
-        savePageScrolls({ skipIdb: true });
-        closeAddDialog();
-        loadPage(pages.length - 1);
+    if (!savePages()) {
+        pages.pop();
+        pageScrolls.pop();
+        showNoticeDialog(t('saveQuotaFail'));
         return;
     }
-    if (hasIndexedDB()) {
-        const ok = await idbSavePagesState(pages, pageScrolls, now);
-        if (ok) {
-            try {
-                localStorage.setItem(PAGES_IDB_ONLY_KEY, '1');
-                localStorage.setItem(PAGES_UPDATED_AT_KEY, String(now));
-            } catch (_) {
-                try {
-                    localStorage.removeItem(STORAGE_KEY);
-                    localStorage.setItem(PAGES_IDB_ONLY_KEY, '1');
-                    localStorage.setItem(PAGES_UPDATED_AT_KEY, String(now));
-                } catch (__) { /* ignore */ }
-            }
-            requestPersistentStorage();
-            savePageScrolls({ skipIdb: true });
-            closeAddDialog();
-            loadPage(pages.length - 1);
-            return;
-        }
-    }
-    pages.pop();
-    pageScrolls.pop();
-    showNoticeDialog(t('saveQuotaFail'));
+    savePageScrolls();
+    closeAddDialog();
+    loadPage(pages.length - 1);
 }
 
 /* ---------- Завантаження файлу в діалозі (Word .docx, PDF, TXT) ---------- */
@@ -2296,7 +2027,6 @@ function refreshLimitLabel() {
 function setPlannedMinutes(n) {
     if (!(n >= PLANNED_MIN && n <= PLANNED_MAX)) return false;
     try { localStorage.setItem(PLANNED_MINUTES_KEY, String(n)); } catch (e) { /* ignore */ }
-    idbSavePrefs();
     refreshLimitLabel();
     updateTimerDisplay();
     return true;
@@ -2698,7 +2428,7 @@ function closeWelcomeDialog(opts) {
     const dialog = $('welcomeDialog');
     if (dialog) dialog.style.display = 'none';
     if (!opts || opts.markSeen !== false) {
-        markWelcomeSeen(opts);
+        markWelcomeSeen();
     }
 }
 
@@ -2920,7 +2650,6 @@ function applyBibleLanguage(lang, opts) {
     if (!SUPPORTED_LANGS.includes(lang)) lang = DEFAULT_LANG;
     bibleLang = lang;
     try { localStorage.setItem(BIBLE_LANG_STORAGE_KEY, lang); } catch (e) { /* ignore */ }
-    if (!opts || !opts.skipIdbSync) idbSavePrefs();
     loadBibleForLang(lang);
     updateLangSwitcher();
     if (currentPageIndex !== null && (!opts || !opts.skipPageReload)) {
@@ -2938,7 +2667,6 @@ function applyLanguage(lang, opts) {
         bibleLang = lang;
         loadBibleForLang(lang);
     }
-    if (!opts || !opts.skipIdbSync) idbSavePrefs();
     updateLangSwitcher();
 
     const verLabel = $('app-version-label');
@@ -3232,11 +2960,10 @@ function init() {
     setupPwaInstall();
 
     resetTimer();
-    applyLanguage(currentLang, { skipPageReload: true, skipIdbSync: true });
+    applyLanguage(currentLang, { skipPageReload: true });
     loadBibleForLang(bibleLang);
     if (pages.length) loadPage(0); else showEmptyState();
     if (pages.length === 0 && !hasSeenWelcome()) openWelcomeDialog();
-    window.__idbSyncPromise = syncWithIDB();
 
     if ('serviceWorker' in navigator) {
         const hadController = !!navigator.serviceWorker.controller;
@@ -3275,7 +3002,6 @@ function init() {
     if (typeof window.caches !== 'undefined') {
         setTimeout(preloadOfflineFileSupport, 800);
     }
-    requestPersistentStorage();
     if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(syncSidebarWidth).catch(() => {});
     }

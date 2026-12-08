@@ -1201,116 +1201,47 @@ test('відсутня сторінка з фоном, кнопка «додат
     assert.ok(a.document.body.classList.contains('no-pages'));
     assert.strictEqual(a.document.querySelector('.empty-folder'), null);
 });
-test('завантажені файли зберігаються в IndexedDB, відновлюються після очищення localStorage і не губляться при квоті', async () => {
-    const idbBacking = new Map();
-    const createMockIdb = () => ({
-        open: () => {
-            const req = {};
-            setTimeout(() => {
-                const db = {
-                    objectStoreNames: { contains: () => idbBacking.has('__store__') },
-                    createObjectStore: () => { idbBacking.set('__store__', true); },
-                    transaction: () => {
-                        const tx = {};
-                        const store = {
-                            get: (k) => {
-                                const r = {};
-                                setTimeout(() => { r.result = idbBacking.get(k); if (r.onsuccess) r.onsuccess(); }, 0);
-                                return r;
-                            },
-                            put: (v, k) => {
-                                idbBacking.set(k, v);
-                                setTimeout(() => { if (tx.oncomplete) tx.oncomplete(); }, 0);
-                                return {};
-                            }
-                        };
-                        tx.objectStore = () => store;
-                        return tx;
-                    }
-                };
-                req.result = db;
-                if (!idbBacking.has('__store__') && req.onupgradeneeded) req.onupgradeneeded();
-                if (req.onsuccess) req.onsuccess();
-            }, 0);
-            return req;
-        }
-    });
-
-    async function makeAppWithIdb(store, failLsSet) {
-        const dom = new JSDOM(html, { runScripts: 'outside-only', url: 'http://localhost/' });
-        await new Promise(r => dom.window.addEventListener('load', r));
-        for (const k in (store || {})) dom.window.localStorage.setItem(k, store[k]);
-        dom.window.indexedDB = createMockIdb();
-        dom.window.scrollTo = (x, y) => {
-            const top = typeof x === 'object' && x !== null ? (x.top || 0) : (y || 0);
-            dom.window.scrollY = top;
-            dom.window.document.documentElement.scrollTop = top;
-        };
-        if (failLsSet) {
-            const origSet = dom.window.localStorage.setItem.bind(dom.window.localStorage);
-            dom.window.localStorage.setItem = (k, v) => {
-                if (k === 'bible_pages') throw new Error('QuotaExceededError');
-                return origSet(k, v);
-            };
-        }
-        dom.window.eval(script);
-        await dom.window.__idbSyncPromise;
-        return dom.window;
-    }
-
-    // 1. Зберігаємо файл — він потрапляє і в localStorage, і в IndexedDB
-    const a = await makeAppWithIdb();
+test('сторінки зберігаються синхронно в localStorage (як у початковій версії) і не затираються при помилці квоти', async () => {
+    // 1. Збереження відбувається одразу синхронно в localStorage без проміжного IndexedDB
+    const a = await makeApp();
     a.document.getElementById('add-tab-btn').click();
     a.document.getElementById('pageTitle').value = 'Проповідь PDF';
     a.document.getElementById('inputArea').innerHTML = '<p>Ів 3:16 текст</p>';
-    await a.saveNewPage();
-    await new Promise(r => setTimeout(r, 15));
-    assert.ok(idbBacking.get('pages_state').pages.length === 1);
+    a.saveNewPage();
+    const savedRaw = a.localStorage.getItem('bible_pages');
+    assert.ok(savedRaw);
+    assert.strictEqual(JSON.parse(savedRaw).length, 1);
+    assert.strictEqual(a.localStorage.getItem('bible_pages_idb_only'), null);
+    assert.strictEqual(a.localStorage.getItem('bible_pages_updated_at'), null);
 
-    // 2. Наступний запуск із порожнім localStorage (очищено браузером) відновлює файл із IndexedDB
-    const b = await makeAppWithIdb({});
+    // 2. Повторний запуск відновлює збережені файли з localStorage
+    const b = await makeApp({ bible_pages: savedRaw });
     assert.strictEqual(b.document.querySelectorAll('#side-tabs .side-tab').length, 1);
     assert.ok(b.document.getElementById('textcontent').textContent.includes('Ів 3:16 текст'));
     assert.ok(!b.document.body.classList.contains('no-pages'));
 
-    // 3. Якщо localStorage переповнений (великий Word/PDF), збереження все одно працює через IndexedDB і не стирає наявний резерв у localStorage
-    const c = await makeAppWithIdb({ bible_pages: b.localStorage.getItem('bible_pages') }, true);
-    c.document.getElementById('add-tab-btn').click();
-    c.document.getElementById('pageTitle').value = 'Великий Word';
-    c.document.getElementById('inputArea').innerHTML = '<p>Другий великий документ</p>';
-    await c.saveNewPage();
-    assert.strictEqual(c.document.querySelectorAll('#side-tabs .side-tab').length, 2);
-    assert.ok(c.localStorage.getItem('bible_pages'), 'резервна копія в localStorage не видаляється при переповненні');
+    // 3. Якщо localStorage переповнений при додаванні нової сторінки, попередні дані не стираються
+    const origSet = b.Storage.prototype.setItem;
+    b.Storage.prototype.setItem = function (k, v) {
+        if (k === 'bible_pages') throw new Error('QuotaExceededError');
+        return origSet.call(this, k, v);
+    };
+    b.document.getElementById('add-tab-btn').click();
+    b.document.getElementById('pageTitle').value = 'Великий Word';
+    b.document.getElementById('inputArea').innerHTML = '<p>Другий великий документ</p>';
+    b.saveNewPage();
+    assert.strictEqual(b.document.querySelectorAll('#side-tabs .side-tab').length, 1);
+    assert.strictEqual(b.localStorage.getItem('bible_pages'), savedRaw, 'попередні збережені сторінки не зникають');
+    assert.strictEqual(b.document.getElementById('confirmDialog').style.display, 'flex');
+    b.document.getElementById('confirmOkBtn').click();
 
-    // 4. Видалення сторінки оновлює і IndexedDB — видалена сторінка не повертається після перезапуску
-    c.document.querySelectorAll('#side-tabs .delete-tab')[0].click();
-    c.document.getElementById('confirmOkBtn').click();
-    await new Promise(r => setTimeout(r, 15));
-    const d = await makeAppWithIdb({});
-    assert.strictEqual(d.document.querySelectorAll('#side-tabs .side-tab').length, 1);
-    assert.strictEqual(d.document.querySelector('#side-tabs .tab-title-primary').textContent, 'Великий Word');
-
-    // 5. Наявні сторінки в localStorage без мітки часу (як у початковій версії) не затираються старим чи порожнім IndexedDB
-    idbBacking.set('pages_state', { pages: [], pageScrolls: [], updatedAt: Date.now() + 999999 });
-    const e = await makeAppWithIdb({
-        bible_pages: JSON.stringify([
-            { title: 'Стартова 1', content: '<p>Один</p>' },
-            { title: 'Стартова 2', content: '<p>Два</p>' }
-        ])
-    });
-    assert.strictEqual(e.document.querySelectorAll('#side-tabs .side-tab').length, 2);
-    assert.strictEqual(idbBacking.get('pages_state').pages.length, 2);
-
-    // 6. Збереження нової сторінки до завершення syncWithIDB не стирає раніше збережені файли з IndexedDB
-    const domRace = new JSDOM(html, { runScripts: 'outside-only', url: 'http://localhost/' });
-    await new Promise(r => domRace.window.addEventListener('load', r));
-    domRace.window.indexedDB = createMockIdb();
-    domRace.window.scrollTo = () => {};
-    domRace.window.eval(script);
-    domRace.window.document.getElementById('pageTitle').value = 'Нова 3';
-    domRace.window.document.getElementById('inputArea').innerHTML = '<p>Три</p>';
-    await domRace.window.saveNewPage();
-    assert.strictEqual(domRace.window.document.querySelectorAll('#side-tabs .side-tab').length, 3);
+    // 4. Видалення сторінки синхронно оновлює localStorage
+    b.Storage.prototype.setItem = origSet;
+    b.document.querySelectorAll('#side-tabs .delete-tab')[0].click();
+    b.document.getElementById('confirmOkBtn').click();
+    assert.strictEqual(JSON.parse(b.localStorage.getItem('bible_pages')).length, 0);
+    const c = await makeApp({ bible_pages: b.localStorage.getItem('bible_pages') });
+    assert.strictEqual(c.document.querySelectorAll('#side-tabs .side-tab').length, 0);
 });
 test('офлайн: sw.js кешує оболонку й дані у роздільних кешах, а resetAppCache не стирає кеш офлайн', async () => {
     const swCode = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
