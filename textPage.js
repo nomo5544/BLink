@@ -5,6 +5,7 @@ const STORAGE_KEY = 'bible_pages';
 const SCROLLS_STORAGE_KEY = 'bible_page_scrolls';
 const LANG_STORAGE_KEY = 'bible_ui_lang';
 const BIBLE_LANG_STORAGE_KEY = 'bible_text_lang';
+const WELCOME_SEEN_KEY = 'bible_welcome_seen';
 const SUPPORTED_LANGS = ['uk', 'en', 'ru', 'es', 'pl'];
 const DEFAULT_LANG = 'uk';
 const MAX_VERSES = 40;        // максимум віршів у підказці для діапазону
@@ -71,6 +72,14 @@ const I18N = {
         abbrBtnTitle: 'Скорочення книг Біблії',
         abbrDialogTitle: (langName) => `Скорочення (${langName})`,
         offlineUpdateError: 'Немає підключення до інтернету. Оновлення можливе лише онлайн; поточна версія збережена для роботи офлайн.',
+        welcomeDialogTitle: 'Вітаємо у BibleLink',
+        welcomeDialogDesc: 'BibleLink допомагає читати конспекти й проповіді з біблійними посиланнями: програма автоматично розпізнає посилання, показує текст віршів при наведенні або натисканні та містить таймер виступу.',
+        welcomeLangHint: 'Оберіть мову інтерфейсу й біблійних підказок (пізніше її можна змінити через кнопку «☰» або у верхньому правому куті):',
+        welcomeAddTitle: 'Як додати перший текст',
+        welcomeAddHint: 'Натисніть кнопку «додати текст» ліворуч, вставте текст або завантажте файл Word (.docx), PDF чи TXT — і збережіть вкладку.',
+        welcomeInstallTitle: 'Як встановити програму',
+        welcomeInstallHint: 'На комп’ютері або Android натисніть «Встановити додаток» угорі сторінки (або значок встановлення в адресному рядку браузера), щоб користуватися програмою офлайн. На iPhone / iPad відкрийте «Поділитися» в Safari та виберіть «На початковий екран».',
+        welcomeStartBtn: 'Почати',
         aboutDescription: 'BibleLink — це зручний інструмент для читання текстів і проповідей із біблійними посиланнями. Програма автоматично розпізнає посилання на Біблію, показує текст віршів при наведенні курсора, дозволяє завантажувати файли (Word, PDF, TXT) та відстежувати час виступу за допомогою зворотного таймера.\nАвтор: Олег Лозінський'
     },
     en: {
@@ -133,6 +142,14 @@ const I18N = {
         abbrBtnTitle: 'Bible book abbreviations',
         abbrDialogTitle: (langName) => `Abbreviations (${langName})`,
         offlineUpdateError: 'No internet connection. Updates require internet access; the current version remains saved for offline use.',
+        welcomeDialogTitle: 'Welcome to BibleLink',
+        welcomeDialogDesc: 'BibleLink helps you read notes and sermons with Bible references: the app automatically detects scripture links, shows verse text on hover or tap, and includes a speaking timer.',
+        welcomeLangHint: 'Choose your interface and Bible tooltip language (you can change it later via «☰» or in the top-right corner):',
+        welcomeAddTitle: 'How to add your first text',
+        welcomeAddHint: 'Click the “add text” button on the left, paste your text or upload a Word (.docx), PDF, or TXT file, and save the tab.',
+        welcomeInstallTitle: 'How to install the app',
+        welcomeInstallHint: 'On desktop or Android, click “Install app” at the top of the page (or the install icon in your browser address bar) to use the app offline. On iPhone / iPad, tap Share in Safari and choose “Add to Home Screen”.',
+        welcomeStartBtn: 'Get started',
         aboutDescription: 'BibleLink is a convenient tool for reading texts and sermons with Bible references. The app automatically detects scripture references, displays verse text on hover, supports importing files (Word, PDF, TXT), and tracks speaking time with a countdown timer.\nAuthor: Oleh Lozinskyi.'
     },
     ru: {
@@ -195,6 +212,14 @@ const I18N = {
         abbrBtnTitle: 'Сокращения книг Библии',
         abbrDialogTitle: (langName) => `Сокращения (${langName})`,
         offlineUpdateError: 'Нет подключения к интернету. Обновление возможно только онлайн; текущая версия сохранена для работы офлайн.',
+        welcomeDialogTitle: 'Добро пожаловать в BibleLink',
+        welcomeDialogDesc: 'BibleLink помогает читать конспекты и проповеди с библейскими ссылками: программа автоматически распознаёт ссылки, показывает текст стихов при наведении или нажатии и содержит таймер выступления.',
+        welcomeLangHint: 'Выберите язык интерфейса и библейских подсказок (позже его можно изменить через кнопку «☰» или в правом верхнем углу):',
+        welcomeAddTitle: 'Как добавить первый текст',
+        welcomeAddHint: 'Нажмите кнопку «добавить текст» слева, вставьте текст или загрузите файл Word (.docx), PDF или TXT и сохраните вкладку.',
+        welcomeInstallTitle: 'Как установить приложение',
+        welcomeInstallHint: 'На компьютере или Android нажмите «Установить приложение» вверху страницы (или значок установки в адресной строке браузера) для работы офлайн. На iPhone / iPad нажмите «Поделиться» в Safari и выберите «На экран „Домой“».',
+        welcomeStartBtn: 'Начать',
         aboutDescription: 'BibleLink — это удобный инструмент для чтения текстов и проповедей с библейскими ссылками. Программа автоматически распознаёт ссылки на Библию, показывает текст стихов при наведении курсора, позволяет загружать файлы (Word, PDF, TXT) и отслеживать время выступления с помощью обратного таймера.\nАвтор: Олег Лозинский'
     },
     es: {
@@ -257,6 +282,14 @@ const I18N = {
         abbrBtnTitle: 'Abreviaturas bíblicas',
         abbrDialogTitle: (langName) => `Abreviaturas (${langName})`,
         offlineUpdateError: 'Sin conexión a internet. La actualización requiere conexión; la versión actual sigue guardada para uso sin conexión.',
+        welcomeDialogTitle: 'Bienvenido a BibleLink',
+        welcomeDialogDesc: 'BibleLink te ayuda a leer notas y sermones con citas bíblicas: detecta automáticamente las referencias, muestra los versículos al pasar el cursor o tocarlos e incluye un temporizador.',
+        welcomeLangHint: 'Elige el idioma de la interfaz y de las citas bíblicas (puedes cambiarlo después con «☰» o en la esquina superior derecha):',
+        welcomeAddTitle: 'Cómo añadir tu primer texto',
+        welcomeAddHint: 'Pulsa el botón «añadir texto» a la izquierda, pega tu texto o sube un archivo Word (.docx), PDF o TXT y guarda la pestaña.',
+        welcomeInstallTitle: 'Cómo instalar la aplicación',
+        welcomeInstallHint: 'En ordenador o Android, pulsa «Instalar aplicación» arriba en la página (o el icono de instalar en la barra del navegador) para usarla sin conexión. En iPhone / iPad, toca Compartir en Safari y elige «Añadir a pantalla de inicio».',
+        welcomeStartBtn: 'Empezar',
         aboutDescription: 'BibleLink es una herramienta práctica para leer textos y sermones con referencias bíblicas. La aplicación detecta automáticamente las citas bíblicas, muestra el texto de los versículos al pasar el cursor, permite cargar archivos (Word, PDF, TXT) y controlar el tiempo con un temporizador regresivo.\nAutor: Oleh Lozinskyi.'
     },
     pl: {
@@ -319,6 +352,14 @@ const I18N = {
         abbrBtnTitle: 'Skróty ksiąg biblijnych',
         abbrDialogTitle: (langName) => `Skróty (${langName})`,
         offlineUpdateError: 'Brak połączenia z internetem. Aktualizacja wymaga połączenia; bieżąca wersja pozostaje zapisana do pracy offline.',
+        welcomeDialogTitle: 'Witamy w BibleLink',
+        welcomeDialogDesc: 'BibleLink pomaga czytać notatki i kazania z odniesieniami biblijnymi: aplikacja automatycznie rozpoznaje odsyłacze, wyświetla treść wersetów po najechaniu lub dotknięciu oraz zawiera minutnik.',
+        welcomeLangHint: 'Wybierz język interfejsu i podpowiedzi biblijnych (później możesz go zmienić przez «☰» lub w prawym górnym rogu):',
+        welcomeAddTitle: 'Jak dodać pierwszy tekst',
+        welcomeAddHint: 'Kliknij przycisk „dodaj tekst” po lewej, wklej tekst lub prześlij plik Word (.docx), PDF albo TXT i zapisz kartę.',
+        welcomeInstallTitle: 'Jak zainstalować aplikację',
+        welcomeInstallHint: 'Na komputerze lub Androidzie kliknij „Zainstaluj aplikację” u góry strony (lub ikonę instalacji na pasku adresu przeglądarki), aby korzystać z aplikacji offline. Na iPhone / iPad stuknij Udostępnij w Safari i wybierz „Do ekranu początkowego”.',
+        welcomeStartBtn: 'Rozpocznij',
         aboutDescription: 'BibleLink to wygodne narzędzie do czytania tekstów i kazań z odnośnikami biblijnymi. Aplikacja automatycznie rozpoznaje odsyłacze biblijne, wyświetla treść wersetów po najechaniu kursorem, obsługuje import plików (Word, PDF, TXT) oraz odlicza czas wystąpienia za pomocą minutnika.\nAutor: Oleh Lozinskyi.'
     }
 };
@@ -1550,6 +1591,15 @@ function idbSavePagesState(pagesList, scrollsList, updatedAt) {
     return idbSet(IDB_PAGES_KEY, snapshot);
 }
 
+function hasSeenWelcome() {
+    try { return localStorage.getItem(WELCOME_SEEN_KEY) === '1'; } catch (_) { return false; }
+}
+
+function markWelcomeSeen(opts) {
+    try { localStorage.setItem(WELCOME_SEEN_KEY, '1'); } catch (_) { /* ignore */ }
+    if (!opts || !opts.skipIdbSync) idbSavePrefs();
+}
+
 function idbSavePrefs() {
     if (!hasIndexedDB()) return Promise.resolve(false);
     let hasCustomBible = false;
@@ -1557,7 +1607,8 @@ function idbSavePrefs() {
     return idbSet(IDB_PREFS_KEY, {
         uiLang: currentLang,
         bibleLang: hasCustomBible ? bibleLang : null,
-        plannedMinutes: plannedMinutes()
+        plannedMinutes: plannedMinutes(),
+        welcomeSeen: hasSeenWelcome()
     });
 }
 
@@ -1678,6 +1729,10 @@ async function syncWithIDB() {
                     localStorage.setItem(PLANNED_MINUTES_KEY, String(idbPrefs.plannedMinutes));
                     prefsChanged = true;
                 }
+                if (idbPrefs.welcomeSeen && !hasSeenWelcome()) {
+                    markWelcomeSeen({ skipIdbSync: true });
+                    closeWelcomeDialog({ markSeen: false });
+                }
             } catch (_) { /* ignore */ }
             if (prefsChanged) {
                 applyLanguage(currentLang, { skipPageReload: true, skipIdbSync: true });
@@ -1730,6 +1785,7 @@ async function syncWithIDB() {
             idbSyncDone = true;
             savePageScrolls({ skipIdb: true });
             if (pages.length) {
+                closeWelcomeDialog({ markSeen: false });
                 if (currentPageIndex === null) loadPage(0);
                 else loadPage(Math.min(currentPageIndex, pages.length - 1));
             } else {
@@ -1990,6 +2046,7 @@ function deletePage(index) {
 
 /* ---------- Діалог додавання ---------- */
 function openAddDialog() {
+    closeWelcomeDialog();
     setFileStatus('');
     $('addDialog').style.display = 'flex';
     $('pageTitle').value = '';
@@ -2603,14 +2660,13 @@ function isIOSDevice() {
 }
 
 function updateInstallButton() {
-    const btn = $('install-app-btn');
-    if (!btn) return;
-    if (isStandaloneMode()) {
-        btn.hidden = true;
-        return;
-    }
+    const standalone = isStandaloneMode();
     const isSafari = /^((?!chrome|android).)*safari/i.test(window.navigator.userAgent || '');
-    btn.hidden = !(deferredInstallPrompt || (isIOSDevice() && isSafari));
+    const visible = !standalone && !!(deferredInstallPrompt || (isIOSDevice() && isSafari));
+    const btn = $('install-app-btn');
+    if (btn) btn.hidden = !visible;
+    const welcomeBtn = $('welcome-install-btn');
+    if (welcomeBtn) welcomeBtn.hidden = !visible;
 }
 
 function openIosInstallDialog() {
@@ -2623,7 +2679,23 @@ function closeIosInstallDialog() {
     if (dialog) dialog.style.display = 'none';
 }
 
+function openWelcomeDialog() {
+    closeLangMenu();
+    closeLimitEditor();
+    const dialog = $('welcomeDialog');
+    if (dialog) dialog.style.display = 'flex';
+}
+
+function closeWelcomeDialog(opts) {
+    const dialog = $('welcomeDialog');
+    if (dialog) dialog.style.display = 'none';
+    if (!opts || opts.markSeen !== false) {
+        markWelcomeSeen(opts);
+    }
+}
+
 function openMenuDialog() {
+    closeWelcomeDialog();
     closeLangMenu();
     closeLimitEditor();
     closeAbbrMenu();
@@ -2822,6 +2894,14 @@ function updateLangSwitcher() {
             btn.setAttribute('aria-pressed', active ? 'true' : 'false');
         });
     }
+    const welcomeLangList = $('welcome-lang-list');
+    if (welcomeLangList) {
+        welcomeLangList.querySelectorAll('.welcome-lang-btn').forEach((btn) => {
+            const active = btn.dataset.lang === currentLang;
+            btn.classList.toggle('active', active);
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+    }
 }
 
 function applyBibleLanguage(lang, opts) {
@@ -2899,6 +2979,28 @@ function applyLanguage(lang, opts) {
 
     const installBtn = $('install-app-btn');
     if (installBtn) installBtn.textContent = t('installBtn');
+    const welcomeInstallBtn = $('welcome-install-btn');
+    if (welcomeInstallBtn) welcomeInstallBtn.textContent = t('installBtn');
+    const welcomeTitle = $('welcome-title');
+    if (welcomeTitle) welcomeTitle.textContent = t('welcomeDialogTitle');
+    const welcomeDesc = $('welcome-desc');
+    if (welcomeDesc) welcomeDesc.textContent = t('welcomeDialogDesc');
+    const welcomeLangTitle = $('welcome-lang-title');
+    if (welcomeLangTitle) welcomeLangTitle.textContent = t('menuLangBtn');
+    const welcomeLangHint = $('welcome-lang-hint');
+    if (welcomeLangHint) welcomeLangHint.textContent = t('welcomeLangHint');
+    const welcomeAddTitle = $('welcome-add-title');
+    if (welcomeAddTitle) welcomeAddTitle.textContent = t('welcomeAddTitle');
+    const welcomeAddHint = $('welcome-add-hint');
+    if (welcomeAddHint) welcomeAddHint.textContent = t('welcomeAddHint');
+    const welcomeInstallTitle = $('welcome-install-title');
+    if (welcomeInstallTitle) welcomeInstallTitle.textContent = t('welcomeInstallTitle');
+    const welcomeInstallHint = $('welcome-install-hint');
+    if (welcomeInstallHint) welcomeInstallHint.textContent = t('welcomeInstallHint');
+    const welcomeAddBtn = $('welcome-add-btn');
+    if (welcomeAddBtn) welcomeAddBtn.textContent = t('emptyAddBtn');
+    const welcomeCloseBtn = $('welcome-close-btn');
+    if (welcomeCloseBtn) welcomeCloseBtn.textContent = t('welcomeStartBtn');
     const iosTitle = $('ios-install-title');
     if (iosTitle) iosTitle.textContent = t('iosInstallTitle');
     const iosSteps = $('ios-install-steps');
@@ -3030,6 +3132,25 @@ function init() {
         });
     }
 
+    on('welcome-install-btn', 'click', handleInstallClick);
+    on('welcome-add-btn', 'click', () => { closeWelcomeDialog(); openAddDialog(); });
+    on('welcome-close-btn', 'click', () => closeWelcomeDialog());
+    const welcomeDialog = $('welcomeDialog');
+    if (welcomeDialog) {
+        welcomeDialog.addEventListener('click', (e) => {
+            if (e.target === welcomeDialog) closeWelcomeDialog();
+        });
+    }
+    const welcomeLangList = $('welcome-lang-list');
+    if (welcomeLangList) {
+        welcomeLangList.addEventListener('click', (e) => {
+            const btn = e.target.closest('.welcome-lang-btn');
+            if (btn && btn.dataset.lang) {
+                applyLanguage(btn.dataset.lang);
+            }
+        });
+    }
+
     on('saveBtn', 'click', saveNewPage);
     on('cancelBtn', 'click', closeAddDialog);
     on('confirmOkBtn', 'click', () => {
@@ -3057,6 +3178,7 @@ function init() {
     });
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && $('addDialog').style.display === 'flex') closeAddDialog();
+        if (e.key === 'Escape' && $('welcomeDialog') && $('welcomeDialog').style.display === 'flex') closeWelcomeDialog();
         if (e.key === 'Escape' && $('menuDialog') && $('menuDialog').style.display === 'flex') closeMenuDialog();
         if (e.key === 'Escape' && $('iosInstallDialog') && $('iosInstallDialog').style.display === 'flex') closeIosInstallDialog();
         if (e.key === 'Escape' && $('aboutDialog') && $('aboutDialog').style.display === 'flex') closeAboutDialog();
@@ -3098,6 +3220,7 @@ function init() {
     applyLanguage(currentLang, { skipPageReload: true, skipIdbSync: true });
     loadBibleForLang(bibleLang);
     if (pages.length) loadPage(0); else showEmptyState();
+    if (pages.length === 0 && !hasSeenWelcome()) openWelcomeDialog();
     window.__idbSyncPromise = syncWithIDB();
 
     if ('serviceWorker' in navigator) {

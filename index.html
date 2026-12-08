@@ -68,6 +68,37 @@
         </div>
     </div>
 
+    <div id="welcomeDialog" class="modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+        <div class="modal-content welcome-modal">
+            <h3 id="welcome-title">Вітаємо у BibleLink</h3>
+            <p id="welcome-desc" class="welcome-desc">BibleLink допомагає читати конспекти й проповіді з біблійними посиланнями: програма автоматично розпізнає посилання, показує текст віршів при наведенні або натисканні та містить таймер виступу.</p>
+            <div class="welcome-block">
+                <div id="welcome-lang-title" class="welcome-block-title">Вибір мови</div>
+                <p id="welcome-lang-hint" class="welcome-note">Оберіть мову інтерфейсу й біблійних підказок (пізніше її можна змінити через кнопку «☰» або у верхньому правому куті):</p>
+                <div id="welcome-lang-list" class="welcome-lang-list" role="group" aria-labelledby="welcome-lang-title">
+                    <button type="button" class="welcome-lang-btn active" data-lang="uk" aria-pressed="true">Українська</button>
+                    <button type="button" class="welcome-lang-btn" data-lang="en" aria-pressed="false">English</button>
+                    <button type="button" class="welcome-lang-btn" data-lang="ru" aria-pressed="false">Русский</button>
+                    <button type="button" class="welcome-lang-btn" data-lang="es" aria-pressed="false">Español</button>
+                    <button type="button" class="welcome-lang-btn" data-lang="pl" aria-pressed="false">Polski</button>
+                </div>
+            </div>
+            <div class="welcome-block">
+                <div id="welcome-add-title" class="welcome-block-title">Як додати перший текст</div>
+                <p id="welcome-add-hint" class="welcome-note">Натисніть кнопку «додати текст» ліворуч, вставте текст або завантажте файл Word (.docx), PDF чи TXT — і збережіть вкладку.</p>
+            </div>
+            <div class="welcome-block">
+                <div id="welcome-install-title" class="welcome-block-title">Як встановити програму</div>
+                <p id="welcome-install-hint" class="welcome-note">На комп’ютері або Android натисніть «Встановити додаток» угорі сторінки (або значок встановлення в адресному рядку браузера), щоб користуватися програмою офлайн. На iPhone / iPad відкрийте «Поділитися» в Safari та виберіть «На початковий екран».</p>
+                <button type="button" id="welcome-install-btn" class="install-app-btn welcome-install-btn" hidden>Встановити додаток</button>
+            </div>
+            <div class="modal-buttons welcome-buttons">
+                <button type="button" id="welcome-add-btn" class="save-btn">Додати текст</button>
+                <button type="button" id="welcome-close-btn" class="cancel-btn">Почати</button>
+            </div>
+        </div>
+    </div>
+
     <div id="iosInstallDialog" class="modal" style="display:none;">
         <div class="modal-content ios-install-modal">
             <h3 id="ios-install-title">Встановлення на iPhone / iPad</h3>

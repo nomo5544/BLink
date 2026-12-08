@@ -1475,6 +1475,47 @@ test('офлайн: завантаження TXT, DOCX та PDF працює б�
     assert.deepStrictEqual(fetchedUrls, ['./vendor/fflate.min.js', './vendor/pdf.min.js', './vendor/pdf.worker.min.js']);
     assert.strictEqual(stored.every(([c]) => c === 'bible-data-v1'), true);
 });
+test('перше відкриття: вітальне діалогове вікно з описом, вибором мови, підказкою про текст і встановленням', async () => {
+    // 1. Перше відкриття без збережених сторінок і без мітки перегляду показує діалог
+    const a = await makeApp();
+    const $ = (id) => a.document.getElementById(id);
+    assert.strictEqual($('welcomeDialog').style.display, 'flex');
+    assert.ok($('welcome-title').textContent.includes('BibleLink'));
+    assert.ok($('welcome-desc').textContent.length > 20);
+    assert.deepStrictEqual([...a.document.querySelectorAll('#welcome-lang-list .welcome-lang-btn')].map(b => b.dataset.lang), ['uk', 'en', 'ru', 'es', 'pl']);
+    assert.ok($('welcome-add-hint').textContent.includes('додати текст'));
+    assert.ok($('welcome-install-hint').textContent.includes('Встановити додаток'));
+    assert.strictEqual($('welcome-install-btn').hidden, true);
+
+    // 2. Поява beforeinstallprompt показує кнопку встановлення і всередині першого вікна
+    const promptEvent = new a.Event('beforeinstallprompt', { cancelable: true });
+    promptEvent.prompt = async () => {};
+    promptEvent.userChoice = Promise.resolve({ outcome: 'accepted' });
+    a.window.dispatchEvent(promptEvent);
+    assert.strictEqual($('welcome-install-btn').hidden, false);
+
+    // 3. Перемикання мови у вітальному вікні оновлює і сам діалог, і інтерфейс застосунку
+    a.document.querySelector('#welcome-lang-list .welcome-lang-btn[data-lang="en"]').click();
+    assert.strictEqual($('welcome-title').textContent, 'Welcome to BibleLink');
+    assert.strictEqual($('welcome-add-btn').textContent, 'Add text');
+    assert.strictEqual($('welcome-close-btn').textContent, 'Get started');
+    assert.strictEqual($('welcome-install-btn').textContent, 'Install app');
+    assert.strictEqual(a.document.querySelector('#add-tab-btn .add-btn-top').textContent, 'add');
+
+    // 4. Клік на «Додати текст» закриває вітальне вікно, позначає перегляд і відкриває форму додавання
+    $('welcome-add-btn').click();
+    assert.strictEqual($('welcomeDialog').style.display, 'none');
+    assert.strictEqual($('addDialog').style.display, 'flex');
+    assert.strictEqual(a.localStorage.getItem('bible_welcome_seen'), '1');
+
+    // 5. Наступне відкриття програми вже не показує вітальне вікно
+    const b = await makeApp({ bible_welcome_seen: '1' });
+    assert.strictEqual(b.document.getElementById('welcomeDialog').style.display, 'none');
+
+    // 6. Якщо вже є збережені сторінки (навіть без мітки), вітальне вікно також не заважає роботі
+    const c = await makeApp({ bible_pages: JSON.stringify([{ title: 'Урок', content: '<p>Ів 3:16</p>' }]) });
+    assert.strictEqual(c.document.getElementById('welcomeDialog').style.display, 'none');
+});
 
 (async () => {
     w = await makeApp();
