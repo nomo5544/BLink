@@ -1100,10 +1100,12 @@ test('відсутня сторінка з фоном, кнопка «додат
 
     $('menu-btn').click();
     assert.strictEqual($('menuDialog').style.display, 'flex');
-    assert.deepStrictEqual([...a.document.querySelectorAll('#menuDialog .menu-item-btn')].map(el => el.id), ['menu-abbr-toggle', 'menu-lang-toggle', 'about-btn']);
+    assert.deepStrictEqual([...a.document.querySelectorAll('#menuDialog .menu-item-btn')].map(el => el.id), ['menu-abbr-toggle', 'menu-lang-toggle', 'menu-install-btn', 'about-btn']);
     assert.deepStrictEqual([...a.document.querySelectorAll('#menu-lang-list .menu-lang-btn')].map(b => b.dataset.lang), ['uk', 'en', 'ru', 'es', 'pl']);
     assert.strictEqual($('menu-abbr-toggle').textContent, 'Скорочення');
     assert.strictEqual($('menu-lang-toggle').textContent, 'Вибір мови');
+    assert.strictEqual($('menu-install-btn').textContent, 'Встановити програму');
+    assert.strictEqual($('menu-install-btn').hidden, false);
     assert.strictEqual($('about-btn').textContent, 'Про програму');
 
     // Підменю «Скорочення» і «Вибір мови» спочатку згорнуті й відкривають відповідний список
@@ -1144,6 +1146,7 @@ test('відсутня сторінка з фоном, кнопка «додат
     assert.strictEqual($('menuDialog').style.display, 'none');
     assert.strictEqual($('aboutDialog').style.display, 'flex');
     assert.ok($('about-description').textContent.includes('BibleLink'));
+    assert.ok($('about-description').textContent.includes('віршів однією з обраних мов'));
     assert.ok($('about-description').textContent.includes('\nАвтор: Олег Лозінський'));
     assert.ok($('aboutDialog').querySelector('#app-version'));
     const aboutBtns = a.document.querySelector('.about-buttons');
@@ -1481,38 +1484,62 @@ test('перше відкриття: вітальне діалогове вік�
     const $ = (id) => a.document.getElementById(id);
     assert.strictEqual($('welcomeDialog').style.display, 'flex');
     assert.ok($('welcome-title').textContent.includes('BibleLink'));
-    assert.ok($('welcome-desc').textContent.length > 20);
+    assert.ok($('welcome-desc').textContent.includes('віршів однією з обраних мов'));
     assert.deepStrictEqual([...a.document.querySelectorAll('#welcome-lang-list .welcome-lang-btn')].map(b => b.dataset.lang), ['uk', 'en', 'ru', 'es', 'pl']);
     assert.ok($('welcome-add-hint').textContent.includes('додати текст'));
     assert.ok($('welcome-install-hint').textContent.includes('Встановити додаток'));
-    assert.strictEqual($('welcome-install-btn').hidden, true);
-
-    // 2. Поява beforeinstallprompt показує кнопку встановлення і всередині першого вікна
-    const promptEvent = new a.Event('beforeinstallprompt', { cancelable: true });
-    promptEvent.prompt = async () => {};
-    promptEvent.userChoice = Promise.resolve({ outcome: 'accepted' });
-    a.window.dispatchEvent(promptEvent);
+    assert.strictEqual($('welcome-close-btn'), null);
+    assert.ok($('welcome-x-btn'));
+    assert.deepStrictEqual(
+        [...a.document.querySelectorAll('.welcome-buttons > button')].map(b => b.id),
+        ['welcome-add-btn', 'welcome-install-btn']
+    );
+    assert.ok($('welcome-add-btn').classList.contains('welcome-action-btn'));
+    assert.ok($('welcome-install-btn').classList.contains('welcome-action-btn'));
     assert.strictEqual($('welcome-install-btn').hidden, false);
+    assert.strictEqual($('menu-install-btn').hidden, false);
+
+    // 2. Прозорі кнопки у вітальному вікні та посилене затемнення для .modal
+    const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
+    const modalCss = /(?:^|\n)\.modal\s*\{([^}]*)\}/.exec(css)[1];
+    assert.match(modalCss, /background-color:\s*rgba\(0,\s*0,\s*0,\s*0\.8\)/);
+    const welcomeActionCss = /(?:^|\n)\.welcome-action-btn\s*\{([^}]*)\}/.exec(css)[1];
+    assert.match(welcomeActionCss, /background:\s*transparent/);
 
     // 3. Перемикання мови у вітальному вікні оновлює і сам діалог, і інтерфейс застосунку
     a.document.querySelector('#welcome-lang-list .welcome-lang-btn[data-lang="en"]').click();
     assert.strictEqual($('welcome-title').textContent, 'Welcome to BibleLink');
+    assert.ok($('welcome-desc').textContent.includes('in one of the selected languages'));
     assert.strictEqual($('welcome-add-btn').textContent, 'Add text');
-    assert.strictEqual($('welcome-close-btn').textContent, 'Get started');
     assert.strictEqual($('welcome-install-btn').textContent, 'Install app');
+    assert.strictEqual($('menu-install-btn').textContent, 'Install app');
     assert.strictEqual(a.document.querySelector('#add-tab-btn .add-btn-top').textContent, 'add');
 
-    // 4. Клік на «Додати текст» закриває вітальне вікно, позначає перегляд і відкриває форму додавання
+    // 4. Клік на ✕ закриває вітальне вікно, а кнопка в меню «Встановити програму» відкриває його знову
+    $('welcome-x-btn').click();
+    assert.strictEqual($('welcomeDialog').style.display, 'none');
+    assert.strictEqual(a.localStorage.getItem('bible_welcome_seen'), '1');
+    $('menu-btn').click();
+    assert.strictEqual($('menuDialog').style.display, 'flex');
+    $('menu-install-btn').click();
+    assert.strictEqual($('menuDialog').style.display, 'none');
+    assert.strictEqual($('welcomeDialog').style.display, 'flex');
+
+    // 5. Після встановлення (подія appinstalled) кнопки встановлення у вікні й у меню зникають
+    a.window.dispatchEvent(new a.Event('appinstalled'));
+    assert.strictEqual($('welcome-install-btn').hidden, true);
+    assert.strictEqual($('menu-install-btn').hidden, true);
+
+    // 6. Клік на «Додати текст» закриває вітальне вікно і відкриває форму додавання
     $('welcome-add-btn').click();
     assert.strictEqual($('welcomeDialog').style.display, 'none');
     assert.strictEqual($('addDialog').style.display, 'flex');
-    assert.strictEqual(a.localStorage.getItem('bible_welcome_seen'), '1');
 
-    // 5. Наступне відкриття програми вже не показує вітальне вікно
+    // 7. Наступне відкриття програми вже не показує вітальне вікно
     const b = await makeApp({ bible_welcome_seen: '1' });
     assert.strictEqual(b.document.getElementById('welcomeDialog').style.display, 'none');
 
-    // 6. Якщо вже є збережені сторінки (навіть без мітки), вітальне вікно також не заважає роботі
+    // 8. Якщо вже є збережені сторінки (навіть без мітки), вітальне вікно також не заважає роботі
     const c = await makeApp({ bible_pages: JSON.stringify([{ title: 'Урок', content: '<p>Ів 3:16</p>' }]) });
     assert.strictEqual(c.document.getElementById('welcomeDialog').style.display, 'none');
 });

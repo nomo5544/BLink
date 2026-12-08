@@ -230,7 +230,7 @@ body {
     top: 0; 
     width: 100%; 
     height: 100%;
-    background-color: rgba(0,0,0,0.6);
+    background-color: rgba(0,0,0,0.8);
     display: flex; 
     justify-content: center;
     align-items: flex-start; /* Притискаємо до верху, щоб заголовок не тікав */
@@ -496,14 +496,36 @@ body {
     display: none;
 }
 .welcome-modal {
+    position: relative;
     max-width: 520px;
     gap: 12px;
     font-size: 15px;
     line-height: 1.45;
     color: #3b1c04;
 }
+.welcome-x-btn {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    width: 28px;
+    height: 28px;
+    border: none;
+    background: transparent;
+    color: #5d2e0a;
+    font-size: 18px;
+    line-height: 1;
+    border-radius: 6px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.welcome-x-btn:hover {
+    background: rgba(247, 231, 206, 0.55);
+}
 .welcome-modal h3 {
     margin: 0;
+    padding: 0 28px;
     text-align: center;
     color: #5d2e0a;
 }
@@ -552,15 +574,37 @@ body {
     color: #3b1c04;
     font-weight: 600;
 }
-.welcome-install-btn {
-    align-self: flex-start;
-    margin: 4px 0 0;
+.welcome-buttons {
+    gap: 10px;
 }
-.welcome-buttons .save-btn,
-.welcome-buttons .cancel-btn {
+.welcome-action-btn {
+    flex: 1 1 0;
     min-width: 0;
-    font-size: 17px;
+    height: 42px;
     padding: 7px 14px;
+    box-sizing: border-box;
+    border: 1px solid #8b4513;
+    border-radius: 8px;
+    background: transparent;
+    color: #5d2e0a;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+.welcome-action-btn:hover {
+    background: rgba(247, 231, 206, 0.45);
+}
+.welcome-action-btn:active {
+    background: #F7E7CE;
+    color: #3b1c04;
+}
+.welcome-action-btn[hidden] {
+    display: none;
 }
 .ios-install-modal {
     max-width: 420px;
@@ -1023,6 +1067,9 @@ body.scrolled-down:not(.edge-reveal) .menu-btn {
 .menu-item-btn[aria-expanded="true"] {
     background: #F7E7CE;
     color: #3b1c04;
+}
+.menu-item-btn[hidden] {
+    display: none;
 }
 .menu-sub-list {
     display: flex;

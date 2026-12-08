@@ -59,6 +59,7 @@ const I18N = {
         menuBtn: 'Меню',
         menuLangLabel: 'Мова інтерфейсу',
         menuLangBtn: 'Вибір мови',
+        menuInstallBtn: 'Встановити програму',
         langBtnTitle: 'Змінити мову',
         addBtnTitle: 'Додати текст або завантажити файл',
         menuBtnTitle: 'Меню',
@@ -73,14 +74,14 @@ const I18N = {
         abbrDialogTitle: (langName) => `Скорочення (${langName})`,
         offlineUpdateError: 'Немає підключення до інтернету. Оновлення можливе лише онлайн; поточна версія збережена для роботи офлайн.',
         welcomeDialogTitle: 'Вітаємо у BibleLink',
-        welcomeDialogDesc: 'BibleLink допомагає читати конспекти й проповіді з біблійними посиланнями: програма автоматично розпізнає посилання, показує текст віршів при наведенні або натисканні та містить таймер виступу.',
+        welcomeDialogDesc: 'BibleLink допомагає читати конспекти й проповіді з біблійними посиланнями: програма автоматично розпізнає посилання, показує текст віршів однією з обраних мов при наведенні або натисканні та містить таймер виступу.',
         welcomeLangHint: 'Оберіть мову інтерфейсу й біблійних підказок (пізніше її можна змінити через кнопку «☰» або у верхньому правому куті):',
         welcomeAddTitle: 'Як додати перший текст',
         welcomeAddHint: 'Натисніть кнопку «додати текст» ліворуч, вставте текст або завантажте файл Word (.docx), PDF чи TXT — і збережіть вкладку.',
         welcomeInstallTitle: 'Як встановити програму',
         welcomeInstallHint: 'На комп’ютері або Android натисніть «Встановити додаток» угорі сторінки (або значок встановлення в адресному рядку браузера), щоб користуватися програмою офлайн. На iPhone / iPad відкрийте «Поділитися» в Safari та виберіть «На початковий екран».',
         welcomeStartBtn: 'Почати',
-        aboutDescription: 'BibleLink — це зручний інструмент для читання текстів і проповідей із біблійними посиланнями. Програма автоматично розпізнає посилання на Біблію, показує текст віршів при наведенні курсора, дозволяє завантажувати файли (Word, PDF, TXT) та відстежувати час виступу за допомогою зворотного таймера.\nАвтор: Олег Лозінський'
+        aboutDescription: 'BibleLink — це зручний інструмент для читання текстів і проповідей із біблійними посиланнями. Програма автоматично розпізнає посилання на Біблію, показує текст віршів однією з обраних мов при наведенні курсора, дозволяє завантажувати файли (Word, PDF, TXT) та відстежувати час виступу за допомогою зворотного таймера.\nАвтор: Олег Лозінський'
     },
     en: {
         langLabel: 'Language',
@@ -129,6 +130,7 @@ const I18N = {
         menuBtn: 'Menu',
         menuLangLabel: 'Interface language',
         menuLangBtn: 'Language',
+        menuInstallBtn: 'Install app',
         langBtnTitle: 'Change language',
         addBtnTitle: 'Add text or upload a file',
         menuBtnTitle: 'Menu',
@@ -143,14 +145,14 @@ const I18N = {
         abbrDialogTitle: (langName) => `Abbreviations (${langName})`,
         offlineUpdateError: 'No internet connection. Updates require internet access; the current version remains saved for offline use.',
         welcomeDialogTitle: 'Welcome to BibleLink',
-        welcomeDialogDesc: 'BibleLink helps you read notes and sermons with Bible references: the app automatically detects scripture links, shows verse text on hover or tap, and includes a speaking timer.',
+        welcomeDialogDesc: 'BibleLink helps you read notes and sermons with Bible references: the app automatically detects scripture links, shows verse text in one of the selected languages on hover or tap, and includes a speaking timer.',
         welcomeLangHint: 'Choose your interface and Bible tooltip language (you can change it later via «☰» or in the top-right corner):',
         welcomeAddTitle: 'How to add your first text',
         welcomeAddHint: 'Click the “add text” button on the left, paste your text or upload a Word (.docx), PDF, or TXT file, and save the tab.',
         welcomeInstallTitle: 'How to install the app',
         welcomeInstallHint: 'On desktop or Android, click “Install app” at the top of the page (or the install icon in your browser address bar) to use the app offline. On iPhone / iPad, tap Share in Safari and choose “Add to Home Screen”.',
         welcomeStartBtn: 'Get started',
-        aboutDescription: 'BibleLink is a convenient tool for reading texts and sermons with Bible references. The app automatically detects scripture references, displays verse text on hover, supports importing files (Word, PDF, TXT), and tracks speaking time with a countdown timer.\nAuthor: Oleh Lozinskyi.'
+        aboutDescription: 'BibleLink is a convenient tool for reading texts and sermons with Bible references. The app automatically detects scripture references, displays verse text in one of the selected languages on hover, supports importing files (Word, PDF, TXT), and tracks speaking time with a countdown timer.\nAuthor: Oleh Lozinskyi.'
     },
     ru: {
         langLabel: 'Выбор языка',
@@ -199,6 +201,7 @@ const I18N = {
         menuBtn: 'Меню',
         menuLangLabel: 'Язык интерфейса',
         menuLangBtn: 'Выбор языка',
+        menuInstallBtn: 'Установить приложение',
         langBtnTitle: 'Изменить язык',
         addBtnTitle: 'Добавить текст или загрузить файл',
         menuBtnTitle: 'Меню',
@@ -213,14 +216,14 @@ const I18N = {
         abbrDialogTitle: (langName) => `Сокращения (${langName})`,
         offlineUpdateError: 'Нет подключения к интернету. Обновление возможно только онлайн; текущая версия сохранена для работы офлайн.',
         welcomeDialogTitle: 'Добро пожаловать в BibleLink',
-        welcomeDialogDesc: 'BibleLink помогает читать конспекты и проповеди с библейскими ссылками: программа автоматически распознаёт ссылки, показывает текст стихов при наведении или нажатии и содержит таймер выступления.',
+        welcomeDialogDesc: 'BibleLink помогает читать конспекты и проповеди с библейскими ссылками: программа автоматически распознаёт ссылки, показывает текст стихов на одном из выбранных языков при наведении или нажатии и содержит таймер выступления.',
         welcomeLangHint: 'Выберите язык интерфейса и библейских подсказок (позже его можно изменить через кнопку «☰» или в правом верхнем углу):',
         welcomeAddTitle: 'Как добавить первый текст',
         welcomeAddHint: 'Нажмите кнопку «добавить текст» слева, вставьте текст или загрузите файл Word (.docx), PDF или TXT и сохраните вкладку.',
         welcomeInstallTitle: 'Как установить приложение',
         welcomeInstallHint: 'На компьютере или Android нажмите «Установить приложение» вверху страницы (или значок установки в адресной строке браузера) для работы офлайн. На iPhone / iPad нажмите «Поделиться» в Safari и выберите «На экран „Домой“».',
         welcomeStartBtn: 'Начать',
-        aboutDescription: 'BibleLink — это удобный инструмент для чтения текстов и проповедей с библейскими ссылками. Программа автоматически распознаёт ссылки на Библию, показывает текст стихов при наведении курсора, позволяет загружать файлы (Word, PDF, TXT) и отслеживать время выступления с помощью обратного таймера.\nАвтор: Олег Лозинский'
+        aboutDescription: 'BibleLink — это удобный инструмент для чтения текстов и проповедей с библейскими ссылками. Программа автоматически распознаёт ссылки на Библию, показывает текст стихов на одном из выбранных языков при наведении курсора, позволяет загружать файлы (Word, PDF, TXT) и отслеживать время выступления с помощью обратного таймера.\nАвтор: Олег Лозинский'
     },
     es: {
         langLabel: 'Idioma',
@@ -269,6 +272,7 @@ const I18N = {
         menuBtn: 'Menú',
         menuLangLabel: 'Idioma de la interfaz',
         menuLangBtn: 'Idioma',
+        menuInstallBtn: 'Instalar aplicación',
         langBtnTitle: 'Cambiar idioma',
         addBtnTitle: 'Añadir texto o subir un archivo',
         menuBtnTitle: 'Menú',
@@ -283,14 +287,14 @@ const I18N = {
         abbrDialogTitle: (langName) => `Abreviaturas (${langName})`,
         offlineUpdateError: 'Sin conexión a internet. La actualización requiere conexión; la versión actual sigue guardada para uso sin conexión.',
         welcomeDialogTitle: 'Bienvenido a BibleLink',
-        welcomeDialogDesc: 'BibleLink te ayuda a leer notas y sermones con citas bíblicas: detecta automáticamente las referencias, muestra los versículos al pasar el cursor o tocarlos e incluye un temporizador.',
+        welcomeDialogDesc: 'BibleLink te ayuda a leer notas y sermones con citas bíblicas: detecta automáticamente las referencias, muestra los versículos en uno de los idiomas elegidos al pasar el cursor o tocarlos e incluye un temporizador.',
         welcomeLangHint: 'Elige el idioma de la interfaz y de las citas bíblicas (puedes cambiarlo después con «☰» o en la esquina superior derecha):',
         welcomeAddTitle: 'Cómo añadir tu primer texto',
         welcomeAddHint: 'Pulsa el botón «añadir texto» a la izquierda, pega tu texto o sube un archivo Word (.docx), PDF o TXT y guarda la pestaña.',
         welcomeInstallTitle: 'Cómo instalar la aplicación',
         welcomeInstallHint: 'En ordenador o Android, pulsa «Instalar aplicación» arriba en la página (o el icono de instalar en la barra del navegador) para usarla sin conexión. En iPhone / iPad, toca Compartir en Safari y elige «Añadir a pantalla de inicio».',
         welcomeStartBtn: 'Empezar',
-        aboutDescription: 'BibleLink es una herramienta práctica para leer textos y sermones con referencias bíblicas. La aplicación detecta automáticamente las citas bíblicas, muestra el texto de los versículos al pasar el cursor, permite cargar archivos (Word, PDF, TXT) y controlar el tiempo con un temporizador regresivo.\nAutor: Oleh Lozinskyi.'
+        aboutDescription: 'BibleLink es una herramienta práctica para leer textos y sermones con referencias bíblicas. La aplicación detecta automáticamente las citas bíblicas, muestra el texto de los versículos en uno de los idiomas elegidos al pasar el cursor, permite cargar archivos (Word, PDF, TXT) y controlar el tiempo con un temporizador regresivo.\nAutor: Oleh Lozinskyi.'
     },
     pl: {
         langLabel: 'Język',
@@ -339,6 +343,7 @@ const I18N = {
         menuBtn: 'Menu',
         menuLangLabel: 'Język interfejsu',
         menuLangBtn: 'Wybór języka',
+        menuInstallBtn: 'Zainstaluj aplikację',
         langBtnTitle: 'Zmień język',
         addBtnTitle: 'Dodaj tekst lub prześlij plik',
         menuBtnTitle: 'Menu',
@@ -353,14 +358,14 @@ const I18N = {
         abbrDialogTitle: (langName) => `Skróty (${langName})`,
         offlineUpdateError: 'Brak połączenia z internetem. Aktualizacja wymaga połączenia; bieżąca wersja pozostaje zapisana do pracy offline.',
         welcomeDialogTitle: 'Witamy w BibleLink',
-        welcomeDialogDesc: 'BibleLink pomaga czytać notatki i kazania z odniesieniami biblijnymi: aplikacja automatycznie rozpoznaje odsyłacze, wyświetla treść wersetów po najechaniu lub dotknięciu oraz zawiera minutnik.',
+        welcomeDialogDesc: 'BibleLink pomaga czytać notatki i kazania z odniesieniami biblijnymi: aplikacja automatycznie rozpoznaje odsyłacze, wyświetla treść wersetów w jednym z wybranych języków po najechaniu lub dotknięciu oraz zawiera minutnik.',
         welcomeLangHint: 'Wybierz język interfejsu i podpowiedzi biblijnych (później możesz go zmienić przez «☰» lub w prawym górnym rogu):',
         welcomeAddTitle: 'Jak dodać pierwszy tekst',
         welcomeAddHint: 'Kliknij przycisk „dodaj tekst” po lewej, wklej tekst lub prześlij plik Word (.docx), PDF albo TXT i zapisz kartę.',
         welcomeInstallTitle: 'Jak zainstalować aplikację',
         welcomeInstallHint: 'Na komputerze lub Androidzie kliknij „Zainstaluj aplikację” u góry strony (lub ikonę instalacji na pasku adresu przeglądarki), aby korzystać z aplikacji offline. Na iPhone / iPad stuknij Udostępnij w Safari i wybierz „Do ekranu początkowego”.',
         welcomeStartBtn: 'Rozpocznij',
-        aboutDescription: 'BibleLink to wygodne narzędzie do czytania tekstów i kazań z odnośnikami biblijnymi. Aplikacja automatycznie rozpoznaje odsyłacze biblijne, wyświetla treść wersetów po najechaniu kursorem, obsługuje import plików (Word, PDF, TXT) oraz odlicza czas wystąpienia za pomocą minutnika.\nAutor: Oleh Lozinskyi.'
+        aboutDescription: 'BibleLink to wygodne narzędzie do czytania tekstów i kazań z odnośnikami biblijnymi. Aplikacja automatycznie rozpoznaje odsyłacze biblijne, wyświetla treść wersetów w jednym z wybranych języków po najechaniu kursorem, obsługuje import plików (Word, PDF, TXT) oraz odlicza czas wystąpienia za pomocą minutnika.\nAutor: Oleh Lozinskyi.'
     }
 };
 
@@ -2646,6 +2651,7 @@ async function resetAppCache() {
 
 /* ---------- Встановлення PWA ---------- */
 let deferredInstallPrompt = null;
+let appInstalledSession = false;
 
 function isStandaloneMode() {
     return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
@@ -2660,13 +2666,15 @@ function isIOSDevice() {
 }
 
 function updateInstallButton() {
-    const standalone = isStandaloneMode();
+    const installed = isStandaloneMode() || appInstalledSession;
     const isSafari = /^((?!chrome|android).)*safari/i.test(window.navigator.userAgent || '');
-    const visible = !standalone && !!(deferredInstallPrompt || (isIOSDevice() && isSafari));
+    const promptVisible = !installed && !!(deferredInstallPrompt || (isIOSDevice() && isSafari));
     const btn = $('install-app-btn');
-    if (btn) btn.hidden = !visible;
+    if (btn) btn.hidden = !promptVisible;
     const welcomeBtn = $('welcome-install-btn');
-    if (welcomeBtn) welcomeBtn.hidden = !visible;
+    if (welcomeBtn) welcomeBtn.hidden = installed;
+    const menuInstallBtn = $('menu-install-btn');
+    if (menuInstallBtn) menuInstallBtn.hidden = installed;
 }
 
 function openIosInstallDialog() {
@@ -2800,11 +2808,14 @@ async function handleInstallClick() {
         deferredInstallPrompt = null;
         try {
             await promptEvent.prompt();
-            await promptEvent.userChoice;
+            const choice = await promptEvent.userChoice;
+            if (choice && choice.outcome === 'accepted') appInstalledSession = true;
         } catch (e) { /* ignore */ }
         updateInstallButton();
     } else if (isIOSDevice()) {
         openIosInstallDialog();
+    } else {
+        showNoticeDialog(t('welcomeInstallHint'));
     }
 }
 
@@ -2816,6 +2827,7 @@ function setupPwaInstall() {
     });
 
     window.addEventListener('appinstalled', () => {
+        appInstalledSession = true;
         deferredInstallPrompt = null;
         closeIosInstallDialog();
         updateInstallButton();
@@ -2999,8 +3011,8 @@ function applyLanguage(lang, opts) {
     if (welcomeInstallHint) welcomeInstallHint.textContent = t('welcomeInstallHint');
     const welcomeAddBtn = $('welcome-add-btn');
     if (welcomeAddBtn) welcomeAddBtn.textContent = t('emptyAddBtn');
-    const welcomeCloseBtn = $('welcome-close-btn');
-    if (welcomeCloseBtn) welcomeCloseBtn.textContent = t('welcomeStartBtn');
+    const welcomeXBtn = $('welcome-x-btn');
+    if (welcomeXBtn) welcomeXBtn.setAttribute('aria-label', t('iosInstallClose'));
     const iosTitle = $('ios-install-title');
     if (iosTitle) iosTitle.textContent = t('iosInstallTitle');
     const iosSteps = $('ios-install-steps');
@@ -3018,6 +3030,8 @@ function applyLanguage(lang, opts) {
     if (menuTitle) menuTitle.textContent = t('menuBtn');
     const menuLangToggle = $('menu-lang-toggle');
     if (menuLangToggle) menuLangToggle.textContent = t('menuLangBtn');
+    const menuInstallBtn = $('menu-install-btn');
+    if (menuInstallBtn) menuInstallBtn.textContent = t('menuInstallBtn');
     const menuClose = $('menu-close');
     if (menuClose) menuClose.textContent = t('iosInstallClose');
     const menuAbbrToggle = $('menu-abbr-toggle');
@@ -3115,6 +3129,7 @@ function init() {
             }
         });
     }
+    on('menu-install-btn', 'click', () => { closeMenuDialog(); openWelcomeDialog(); });
     on('about-btn', 'click', openAboutDialog);
     on('about-update-btn', 'click', () => { closeAboutDialog(); resetAppCache(); });
     on('about-close', 'click', closeAboutDialog);
@@ -3134,7 +3149,7 @@ function init() {
 
     on('welcome-install-btn', 'click', handleInstallClick);
     on('welcome-add-btn', 'click', () => { closeWelcomeDialog(); openAddDialog(); });
-    on('welcome-close-btn', 'click', () => closeWelcomeDialog());
+    on('welcome-x-btn', 'click', () => closeWelcomeDialog());
     const welcomeDialog = $('welcomeDialog');
     if (welcomeDialog) {
         welcomeDialog.addEventListener('click', (e) => {
