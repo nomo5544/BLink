@@ -1155,7 +1155,8 @@ test('відсутня сторінка з фоном, кнопка «додат
     assert.match(addCss, /top:\s*130px/);
     assert.match(addCss, /height:\s*46px/);
     assert.match(addCss, /font-size:\s*16px/);
-    assert.match(addCss, /flex-direction:\s*column/);
+    assert.match(addCss, /flex-direction:\s*row/);
+    assert.match(addCss, /flex-wrap:\s*wrap/);
     const menuOverlayCss = /(?:^|\n)#menuDialog\s*\{([^}]*)\}/.exec(css)[1];
     assert.match(menuOverlayCss, /background-color:\s*transparent/);
     assert.match(menuOverlayCss, /justify-content:\s*flex-end/);

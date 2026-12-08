@@ -1815,6 +1815,8 @@ function syncSidebarWidth() {
         const prevHidden = addBtn.hidden;
         const prevVis = addBtn.style.visibility;
         const prevWidth = addBtn.style.width;
+        const prevDir = addBtn.style.flexDirection;
+        const prevWrap = addBtn.style.flexWrap;
         const topEl = addBtn.querySelector('.add-btn-top');
         const bottomEl = addBtn.querySelector('.add-btn-bottom');
         const prevTop = topEl ? topEl.textContent : addBtn.textContent;
@@ -1822,6 +1824,8 @@ function syncSidebarWidth() {
         addBtn.style.visibility = 'hidden';
         addBtn.hidden = false;
         addBtn.style.width = 'max-content';
+        addBtn.style.flexDirection = 'column';
+        addBtn.style.flexWrap = 'nowrap';
         for (const lang of SUPPORTED_LANGS) {
             const dict = I18N[lang];
             if (!dict) continue;
@@ -1833,6 +1837,8 @@ function syncSidebarWidth() {
         addBtn.hidden = prevHidden;
         addBtn.style.visibility = prevVis;
         addBtn.style.width = prevWidth;
+        addBtn.style.flexDirection = prevDir;
+        addBtn.style.flexWrap = prevWrap;
     }
     if (document.documentElement) {
         document.documentElement.style.setProperty('--sidebar-width', maxW + 'px');

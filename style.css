@@ -57,10 +57,13 @@ body {
     line-height: 1.1;
     color: #5d2e0a;
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
+    flex-wrap: wrap;
     justify-content: center;
     align-items: center;
-    gap: 1px;
+    align-content: center;
+    column-gap: 4px;
+    row-gap: 1px;
     margin-bottom: 0px;
     flex-shrink: 0;
 }
