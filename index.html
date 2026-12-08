@@ -15,42 +15,57 @@
     <link rel="icon" type="image/png" sizes="512x512" href="icon512.png">
     <link rel="apple-touch-icon" href="icon192.png">
 </head>
-<body>
-    <div class="folder-container empty-folder" id="folder-container">
-        <div id="side-tabs" class="tabs-container"></div>
+<body class="no-pages">
+    <div class="folder-container" id="folder-container">
+        <div id="side-tabs" class="tabs-container" hidden></div>
 
         <main class="paper-page">
-            <div class="empty-top-bar">
-                <div id="lang-switcher" class="lang-switcher" role="group" aria-label="Вибір мови">
-                    <button type="button" id="lang-current-btn" class="lang-current-btn" aria-haspopup="listbox" aria-expanded="false" data-lang="uk" title="Змінити мову">Українська</button>
-                    <div id="lang-menu" class="lang-menu" role="listbox" hidden>
-                        <button type="button" class="lang-btn active" data-lang="uk" aria-pressed="true" data-full="Українська" data-short="УКР" hidden>Українська</button>
-                        <button type="button" class="lang-btn" data-lang="en" aria-pressed="false" data-full="English" data-short="ENG">English</button>
-                        <button type="button" class="lang-btn" data-lang="ru" aria-pressed="false" data-full="Русский" data-short="РУС">Русский</button>
-                        <button type="button" class="lang-btn" data-lang="es" aria-pressed="false" data-full="Español" data-short="ESP">Español</button>
-                        <button type="button" class="lang-btn" data-lang="pl" aria-pressed="false" data-full="Polski" data-short="POL">Polski</button>
-                    </div>
-                </div>
-                <div id="abbr-switcher" class="abbr-switcher" role="group" aria-label="Скорочення">
-                    <button type="button" id="abbr-current-btn" class="empty-top-action abbr-current-btn" aria-haspopup="menu" aria-expanded="false" title="Скорочення книг Біблії">Скорочення</button>
-                    <div id="abbr-menu" class="abbr-menu" role="menu" hidden>
-                        <button type="button" class="abbr-lang-btn" role="menuitem" data-lang="uk">Українська</button>
-                        <button type="button" class="abbr-lang-btn" role="menuitem" data-lang="en">English</button>
-                        <button type="button" class="abbr-lang-btn" role="menuitem" data-lang="ru">Русский</button>
-                        <button type="button" class="abbr-lang-btn" role="menuitem" data-lang="es">Español</button>
-                        <button type="button" class="abbr-lang-btn" role="menuitem" data-lang="pl">Polski</button>
-                    </div>
-                </div>
-                <button type="button" id="empty-add-btn" class="empty-top-action empty-add-btn" title="Додати текст або завантажити файл">Додати текст</button>
-                <button type="button" id="about-btn" class="empty-top-action about-btn">Про програму</button>
-            </div>
-            <div id="textcontent">
-                <p>«Коли хто говорить, говори, як Божі слова. Коли хто служить, то служи, як від сили, яку дає Бог, щоб Бог прославлявся в усьому Ісусом Христом, що Йому слава та влада на віки вічні, амінь.» (1 Петра 4:11)</p>
-            </div>
-            <div class="app-footer">
+            <div class="doc-install-bar">
                 <button type="button" id="install-app-btn" class="install-app-btn" hidden>Встановити додаток</button>
             </div>
+            <div id="textcontent"></div>
         </main>
+    </div>
+
+    <div id="lang-switcher" class="lang-switcher" role="group" aria-label="Вибір мови">
+        <button type="button" id="lang-current-btn" class="lang-current-btn" aria-haspopup="listbox" aria-expanded="false" data-lang="uk" title="Змінити мову">УКР</button>
+        <div id="lang-menu" class="lang-menu" role="listbox" hidden>
+            <button type="button" class="lang-btn active" data-lang="uk" aria-pressed="true" data-full="Українська" data-short="УКР" hidden>Українська</button>
+            <button type="button" class="lang-btn" data-lang="en" aria-pressed="false" data-full="English" data-short="ENG">English</button>
+            <button type="button" class="lang-btn" data-lang="ru" aria-pressed="false" data-full="Русский" data-short="РУС">Русский</button>
+            <button type="button" class="lang-btn" data-lang="es" aria-pressed="false" data-full="Español" data-short="ESP">Español</button>
+            <button type="button" class="lang-btn" data-lang="pl" aria-pressed="false" data-full="Polski" data-short="POL">Polski</button>
+        </div>
+    </div>
+
+    <div id="menuDialog" class="modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="menu-dialog-title">
+        <div class="modal-content menu-modal">
+            <h3 id="menu-dialog-title">Меню</h3>
+            <div class="menu-section">
+                <button type="button" id="menu-abbr-toggle" class="menu-item-btn" aria-expanded="false">Скорочення</button>
+                <div id="abbr-menu" class="menu-sub-list" role="menu" hidden>
+                    <button type="button" class="abbr-lang-btn" role="menuitem" data-lang="uk">Українська</button>
+                    <button type="button" class="abbr-lang-btn" role="menuitem" data-lang="en">English</button>
+                    <button type="button" class="abbr-lang-btn" role="menuitem" data-lang="ru">Русский</button>
+                    <button type="button" class="abbr-lang-btn" role="menuitem" data-lang="es">Español</button>
+                    <button type="button" class="abbr-lang-btn" role="menuitem" data-lang="pl">Polski</button>
+                </div>
+            </div>
+            <div class="menu-section">
+                <button type="button" id="menu-lang-toggle" class="menu-item-btn" aria-expanded="false">Вибір мови</button>
+                <div id="menu-lang-list" class="menu-sub-list" role="group" aria-labelledby="menu-lang-toggle" hidden>
+                    <button type="button" class="menu-lang-btn active" data-lang="uk" aria-pressed="true">Українська</button>
+                    <button type="button" class="menu-lang-btn" data-lang="en" aria-pressed="false">English</button>
+                    <button type="button" class="menu-lang-btn" data-lang="ru" aria-pressed="false">Русский</button>
+                    <button type="button" class="menu-lang-btn" data-lang="es" aria-pressed="false">Español</button>
+                    <button type="button" class="menu-lang-btn" data-lang="pl" aria-pressed="false">Polski</button>
+                </div>
+            </div>
+            <button type="button" id="about-btn" class="menu-item-btn">Про програму</button>
+            <div class="modal-buttons menu-buttons">
+                <button type="button" id="menu-close" class="cancel-btn">Закрити</button>
+            </div>
+        </div>
     </div>
 
     <div id="iosInstallDialog" class="modal" style="display:none;">
@@ -109,8 +124,11 @@
         </div>
     </div>
 
-    <button type="button" id="add-tab-btn" class="add-tab-btn" aria-label="Додати сторінку" title="Додати текст або завантажити файл" hidden>додати</button>
-    <button type="button" id="menu-btn" class="menu-btn" aria-label="Меню" title="Меню" hidden>☰</button>
+    <button type="button" id="add-tab-btn" class="add-tab-btn" aria-label="Додати сторінку" title="Додати текст або завантажити файл">
+        <span class="add-btn-line add-btn-top">додати</span>
+        <span class="add-btn-line add-btn-bottom">текст</span>
+    </button>
+    <button type="button" id="menu-btn" class="menu-btn" aria-label="Меню" title="Меню">☰</button>
 
     <!-- Таймер прихований, доки не відкрито жодної сторінки з текстом -->
     <div id="pwa-timer" class="timer-container" hidden>

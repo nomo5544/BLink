@@ -16,6 +16,8 @@ const I18N = {
         welcomeHtml: '<p>«Коли хто говорить, говори, як Божі слова. Коли хто служить, то служи, як від сили, яку дає Бог, щоб Бог прославлявся в усьому Ісусом Христом, що Йому слава та влада на віки вічні, амінь.» (1 Петра 4:11)</p>',
         versionLabel: 'Версія:',
         addBtn: 'додати',
+        addBtnTop: 'додати',
+        addBtnBottom: 'текст',
         addBtnAria: 'Додати сторінку',
         pageTitlePlaceholder: 'Назва вкладки (напр. Частина 1)',
         inputPlaceholder: 'Вставте або напишіть текст тут...',
@@ -54,6 +56,8 @@ const I18N = {
         emptyAddBtn: 'Додати текст',
         toNotesBtn: 'До конспекту',
         menuBtn: 'Меню',
+        menuLangLabel: 'Мова інтерфейсу',
+        menuLangBtn: 'Вибір мови',
         langBtnTitle: 'Змінити мову',
         addBtnTitle: 'Додати текст або завантажити файл',
         menuBtnTitle: 'Меню',
@@ -74,6 +78,8 @@ const I18N = {
         welcomeHtml: '<p>“If anyone speaks, let him speak as the oracles of God. If anyone ministers, let him do it as with the ability which God supplies, that in all things God may be glorified through Jesus Christ, to whom belong the glory and the dominion forever and ever. Amen.” (1 Peter 4:11)</p>',
         versionLabel: 'Version:',
         addBtn: 'add',
+        addBtnTop: 'add',
+        addBtnBottom: 'text',
         addBtnAria: 'Add page',
         pageTitlePlaceholder: 'Tab title (e.g. Part 1)',
         inputPlaceholder: 'Paste or write text here...',
@@ -112,6 +118,8 @@ const I18N = {
         emptyAddBtn: 'Add text',
         toNotesBtn: 'To notes',
         menuBtn: 'Menu',
+        menuLangLabel: 'Interface language',
+        menuLangBtn: 'Language',
         langBtnTitle: 'Change language',
         addBtnTitle: 'Add text or upload a file',
         menuBtnTitle: 'Menu',
@@ -132,6 +140,8 @@ const I18N = {
         welcomeHtml: '<p>«Говорит ли кто, говори как слова Божии; служит ли кто, служи по силе, какую дает Бог, дабы во всем прославлялся Бог через Иисуса Христа, Которому слава и держава во веки веков. Аминь.» (1 Петра 4:11)</p>',
         versionLabel: 'Версия:',
         addBtn: 'добавить',
+        addBtnTop: 'добавить',
+        addBtnBottom: 'текст',
         addBtnAria: 'Добавить страницу',
         pageTitlePlaceholder: 'Название вкладки (напр. Часть 1)',
         inputPlaceholder: 'Вставьте или напишите текст здесь...',
@@ -170,6 +180,8 @@ const I18N = {
         emptyAddBtn: 'Добавить текст',
         toNotesBtn: 'К конспекту',
         menuBtn: 'Меню',
+        menuLangLabel: 'Язык интерфейса',
+        menuLangBtn: 'Выбор языка',
         langBtnTitle: 'Изменить язык',
         addBtnTitle: 'Добавить текст или загрузить файл',
         menuBtnTitle: 'Меню',
@@ -190,6 +202,8 @@ const I18N = {
         welcomeHtml: '<p>«Si alguno habla, hable conforme a la palabra de Dios; si alguno ministra, ministre conforme al poder que Dios da; para que en todo sea Dios glorificado por Jesucristo, al cual sea gloria e imperio para siempre jamás. Amén.» (1 Pedro 4:11)</p>',
         versionLabel: 'Versión:',
         addBtn: 'añadir',
+        addBtnTop: 'añadir',
+        addBtnBottom: 'texto',
         addBtnAria: 'Añadir página',
         pageTitlePlaceholder: 'Título de la pestaña (ej. Parte 1)',
         inputPlaceholder: 'Pegue o escriba el texto aquí...',
@@ -228,6 +242,8 @@ const I18N = {
         emptyAddBtn: 'Añadir texto',
         toNotesBtn: 'Al resumen',
         menuBtn: 'Menú',
+        menuLangLabel: 'Idioma de la interfaz',
+        menuLangBtn: 'Idioma',
         langBtnTitle: 'Cambiar idioma',
         addBtnTitle: 'Añadir texto o subir un archivo',
         menuBtnTitle: 'Menú',
@@ -248,6 +264,8 @@ const I18N = {
         welcomeHtml: '<p>«Jeśli ktoś mówi, niech mówi jak słowa Boże; jeśli ktoś służy, niech służy jak z mocy, której Bóg udziela, aby we wszystkim Bóg był uwielbiony przez Jezusa Chrystusa, któremu chwała i panowanie na wieki wieków. Amen.» (1. Piotra 4:11)</p>',
         versionLabel: 'Wersja:',
         addBtn: 'dodaj',
+        addBtnTop: 'dodaj',
+        addBtnBottom: 'tekst',
         addBtnAria: 'Dodaj stronę',
         pageTitlePlaceholder: 'Nazwa karty (np. Część 1)',
         inputPlaceholder: 'Wklej lub napisz tekst tutaj...',
@@ -286,6 +304,8 @@ const I18N = {
         emptyAddBtn: 'Dodaj tekst',
         toNotesBtn: 'Do notatek',
         menuBtn: 'Menu',
+        menuLangLabel: 'Język interfejsu',
+        menuLangBtn: 'Wybór języka',
         langBtnTitle: 'Zmień język',
         addBtnTitle: 'Dodaj tekst lub prześlij plik',
         menuBtnTitle: 'Menu',
@@ -1754,6 +1774,18 @@ function syncTabMarquees() {
     });
 }
 
+function setAddButtonLabel(btn, topText, bottomText) {
+    if (!btn) return;
+    const topEl = btn.querySelector('.add-btn-top');
+    const bottomEl = btn.querySelector('.add-btn-bottom');
+    if (topEl && bottomEl) {
+        topEl.textContent = topText || '';
+        bottomEl.textContent = bottomText || '';
+    } else {
+        btn.textContent = bottomText ? (topText + '\n' + bottomText) : topText;
+    }
+}
+
 function syncSidebarWidth() {
     const limitBtn = $('timer-limit-btn');
     const addBtn = $('add-tab-btn');
@@ -1783,18 +1815,21 @@ function syncSidebarWidth() {
         const prevHidden = addBtn.hidden;
         const prevVis = addBtn.style.visibility;
         const prevWidth = addBtn.style.width;
-        const prevText = addBtn.textContent;
+        const topEl = addBtn.querySelector('.add-btn-top');
+        const bottomEl = addBtn.querySelector('.add-btn-bottom');
+        const prevTop = topEl ? topEl.textContent : addBtn.textContent;
+        const prevBottom = bottomEl ? bottomEl.textContent : '';
         addBtn.style.visibility = 'hidden';
         addBtn.hidden = false;
         addBtn.style.width = 'max-content';
         for (const lang of SUPPORTED_LANGS) {
             const dict = I18N[lang];
             if (!dict) continue;
-            addBtn.textContent = dict.addBtn;
+            setAddButtonLabel(addBtn, dict.addBtnTop || dict.addBtn, dict.addBtnBottom || '');
             const w = Math.ceil(addBtn.getBoundingClientRect().width);
             if (w > maxW) maxW = w;
         }
-        addBtn.textContent = prevText;
+        setAddButtonLabel(addBtn, prevTop, prevBottom);
         addBtn.hidden = prevHidden;
         addBtn.style.visibility = prevVis;
         addBtn.style.width = prevWidth;
@@ -1834,18 +1869,18 @@ function renderTabs() {
         tab.append(del, viewport);
         container.appendChild(tab);
     });
-    const folder = document.querySelector('.folder-container');
-    if (folder) folder.classList.toggle('empty-folder', currentPageIndex === null);
-    container.hidden = currentPageIndex === null;
+    if (document.body) {
+        document.body.classList.toggle('no-pages', pages.length === 0 || currentPageIndex === null);
+    }
+    container.hidden = currentPageIndex === null || pages.length === 0;
     updateLangSwitcher();
-    updateEmptyActionButton();
     syncSidebarWidth();
 }
 
 function showEmptyState() {
     hideTooltip();
     currentPageIndex = null;
-    $('textcontent').innerHTML = t('welcomeHtml') || defaultContentHtml; // власна статична розмітка
+    $('textcontent').innerHTML = '';
     resetTimer();
     renderTabs();
     updateTimerVisibility();
@@ -2368,15 +2403,7 @@ function resetTimer() {
     updateTimerDisplay();
 }
 
-function updateEmptyActionButton() {
-    const emptyAddBtn = $('empty-add-btn');
-    if (!emptyAddBtn) return;
-    const hasPages = pages.length > 0;
-    emptyAddBtn.textContent = hasPages ? t('toNotesBtn') : t('emptyAddBtn');
-    emptyAddBtn.title = hasPages ? t('toNotesBtn') : t('addBtnTitle');
-}
-
-// Таймер і бічна кнопка «додати» видно лише тоді, коли відкрито сторінку з текстом
+// Таймер видно лише тоді, коли відкрито сторінку з текстом; кнопка «додати текст» і «Меню» видно завжди
 function updateTimerVisibility() {
     const hide = currentPageIndex === null;
     const box = $('pwa-timer');
@@ -2386,18 +2413,10 @@ function updateTimerVisibility() {
     const limitBtn = $('timer-limit-btn');
     if (limitBtn) limitBtn.hidden = hide;
     const addBtn = $('add-tab-btn');
-    if (addBtn) addBtn.hidden = hide;
+    if (addBtn) addBtn.hidden = false;
     const menuBtn = $('menu-btn');
-    if (menuBtn) menuBtn.hidden = hide;
-    const emptyAddBtn = $('empty-add-btn');
-    if (emptyAddBtn) emptyAddBtn.hidden = !hide;
-    const abbrSwitcher = $('abbr-switcher');
-    if (abbrSwitcher) abbrSwitcher.hidden = !hide;
-    const aboutBtn = $('about-btn');
-    if (aboutBtn) aboutBtn.hidden = !hide;
-    updateEmptyActionButton();
+    if (menuBtn) menuBtn.hidden = false;
     if (hide) closeLimitEditor();
-    else closeAbbrMenu();
 }
 
 /* ---------- Закладки й кнопка «+» ховаються під час прокрутки вниз і з'являються при підведенні курсора до лівого краю ---------- */
@@ -2598,9 +2617,25 @@ function closeIosInstallDialog() {
     if (dialog) dialog.style.display = 'none';
 }
 
-function openAboutDialog() {
+function openMenuDialog() {
     closeLangMenu();
+    closeLimitEditor();
     closeAbbrMenu();
+    closeMenuLangList();
+    const dialog = $('menuDialog');
+    if (dialog) dialog.style.display = 'flex';
+}
+
+function closeMenuDialog() {
+    closeAbbrMenu();
+    closeMenuLangList();
+    const dialog = $('menuDialog');
+    if (dialog) dialog.style.display = 'none';
+}
+
+function openAboutDialog() {
+    closeMenuDialog();
+    closeLangMenu();
     const dialog = $('aboutDialog');
     if (dialog) dialog.style.display = 'flex';
 }
@@ -2614,28 +2649,42 @@ let abbrDialogLang = DEFAULT_LANG;
 
 function closeAbbrMenu() {
     const menu = $('abbr-menu');
-    const curBtn = $('abbr-current-btn');
+    const toggleBtn = $('menu-abbr-toggle');
     if (menu) menu.hidden = true;
-    if (curBtn) curBtn.setAttribute('aria-expanded', 'false');
+    if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
+}
+
+function closeMenuLangList() {
+    const list = $('menu-lang-list');
+    const toggleBtn = $('menu-lang-toggle');
+    if (list) list.hidden = true;
+    if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
 }
 
 function toggleAbbrMenu() {
     const menu = $('abbr-menu');
-    const curBtn = $('abbr-current-btn');
-    if (!menu || !curBtn) return;
+    const toggleBtn = $('menu-abbr-toggle');
+    if (!menu || !toggleBtn) return;
     const opening = menu.hidden;
-    if (opening) {
-        closeLangMenu();
-        closeLimitEditor();
-    }
+    if (opening) closeMenuLangList();
     menu.hidden = !opening;
-    curBtn.setAttribute('aria-expanded', opening ? 'true' : 'false');
+    toggleBtn.setAttribute('aria-expanded', opening ? 'true' : 'false');
+}
+
+function toggleMenuLangList() {
+    const list = $('menu-lang-list');
+    const toggleBtn = $('menu-lang-toggle');
+    if (!list || !toggleBtn) return;
+    const opening = list.hidden;
+    if (opening) closeAbbrMenu();
+    list.hidden = !opening;
+    toggleBtn.setAttribute('aria-expanded', opening ? 'true' : 'false');
 }
 
 function openAbbrDialog(lang) {
     abbrDialogLang = SUPPORTED_LANGS.includes(lang) ? lang : DEFAULT_LANG;
     closeLangMenu();
-    closeAbbrMenu();
+    closeMenuDialog();
     const dialog = $('abbrDialog');
     const titleEl = $('abbr-dialog-title');
     const listEl = $('abbr-list');
@@ -2736,31 +2785,36 @@ function toggleLangMenu() {
 
 function updateLangSwitcher() {
     const switcher = $('lang-switcher');
-    if (!switcher) return;
-    const folder = $('folder-container');
-    const isEmpty = !folder || folder.classList.contains('empty-folder');
-    const activeLang = isEmpty ? currentLang : bibleLang;
-    switcher.setAttribute('aria-label', t('langLabel'));
-    const curBtn = $('lang-current-btn');
-    let activeShort = '';
-    let activeFull = '';
-    switcher.querySelectorAll('.lang-btn').forEach((btn) => {
-        const active = btn.dataset.lang === activeLang;
-        btn.classList.toggle('active', active);
-        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-        btn.hidden = active;
-        const full = btn.dataset.full || btn.textContent;
-        btn.textContent = full;
-        if (active) {
-            activeFull = full;
-            activeShort = btn.dataset.short || full;
+    if (switcher) {
+        switcher.setAttribute('aria-label', t('langLabel'));
+        const curBtn = $('lang-current-btn');
+        let activeShort = '';
+        let activeFull = '';
+        switcher.querySelectorAll('.lang-btn').forEach((btn) => {
+            const active = btn.dataset.lang === bibleLang;
+            btn.classList.toggle('active', active);
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+            btn.hidden = active;
+            const full = btn.dataset.full || btn.textContent;
+            btn.textContent = full;
+            if (active) {
+                activeFull = full;
+                activeShort = btn.dataset.short || full;
+            }
+        });
+        if (curBtn) {
+            curBtn.dataset.lang = bibleLang;
+            if (activeShort) curBtn.textContent = activeShort;
+            if (activeFull) curBtn.setAttribute('aria-label', activeFull);
         }
-    });
-    if (curBtn) {
-        curBtn.dataset.lang = activeLang;
-        if (isEmpty && activeFull) curBtn.textContent = activeFull;
-        else if (activeShort) curBtn.textContent = activeShort;
-        if (activeFull) curBtn.setAttribute('aria-label', activeFull);
+    }
+    const menuLangList = $('menu-lang-list');
+    if (menuLangList) {
+        menuLangList.querySelectorAll('.menu-lang-btn').forEach((btn) => {
+            const active = btn.dataset.lang === currentLang;
+            btn.classList.toggle('active', active);
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
     }
 }
 
@@ -2797,7 +2851,7 @@ function applyLanguage(lang, opts) {
 
     const addBtn = $('add-tab-btn');
     if (addBtn) {
-        addBtn.textContent = t('addBtn');
+        setAddButtonLabel(addBtn, t('addBtnTop'), t('addBtnBottom'));
         addBtn.setAttribute('aria-label', t('addBtnAria'));
         addBtn.title = t('addBtnTitle');
     }
@@ -2846,12 +2900,22 @@ function applyLanguage(lang, opts) {
     const iosClose = $('ios-install-close');
     if (iosClose) iosClose.textContent = t('iosInstallClose');
 
-    updateEmptyActionButton();
     const menuBtn = $('menu-btn');
     if (menuBtn) {
         menuBtn.textContent = '☰';
         menuBtn.setAttribute('aria-label', t('menuBtn'));
         menuBtn.title = t('menuBtnTitle');
+    }
+    const menuTitle = $('menu-dialog-title');
+    if (menuTitle) menuTitle.textContent = t('menuBtn');
+    const menuLangToggle = $('menu-lang-toggle');
+    if (menuLangToggle) menuLangToggle.textContent = t('menuLangBtn');
+    const menuClose = $('menu-close');
+    if (menuClose) menuClose.textContent = t('iosInstallClose');
+    const menuAbbrToggle = $('menu-abbr-toggle');
+    if (menuAbbrToggle) {
+        menuAbbrToggle.textContent = t('abbrBtn');
+        menuAbbrToggle.title = t('abbrBtnTitle');
     }
     const aboutBtn = $('about-btn');
     if (aboutBtn) aboutBtn.textContent = t('aboutBtn');
@@ -2864,13 +2928,6 @@ function applyLanguage(lang, opts) {
     const aboutClose = $('about-close');
     if (aboutClose) aboutClose.textContent = t('iosInstallClose');
 
-    const abbrSwitcher = $('abbr-switcher');
-    if (abbrSwitcher) abbrSwitcher.setAttribute('aria-label', t('abbrBtn'));
-    const abbrCurrentBtn = $('abbr-current-btn');
-    if (abbrCurrentBtn) {
-        abbrCurrentBtn.textContent = t('abbrBtn');
-        abbrCurrentBtn.title = t('abbrBtnTitle');
-    }
     const abbrClose = $('abbr-close');
     if (abbrClose) abbrClose.textContent = t('iosInstallClose');
     const abbrDialog = $('abbrDialog');
@@ -2880,7 +2937,7 @@ function applyLanguage(lang, opts) {
     }
 
     if (currentPageIndex === null && $('textcontent')) {
-        $('textcontent').innerHTML = t('welcomeHtml') || defaultContentHtml;
+        $('textcontent').innerHTML = '';
     } else if (currentPageIndex !== null && (!opts || !opts.skipPageReload)) {
         loadPage(currentPageIndex);
     }
@@ -2893,7 +2950,7 @@ function applyLanguage(lang, opts) {
 
 /* ---------- Ініціалізація ---------- */
 function init() {
-    defaultContentHtml = $('textcontent').innerHTML;
+    defaultContentHtml = '';
     currentLang = loadLang();
     bibleLang = loadBibleLang();
     pages = loadPages();
@@ -2910,10 +2967,7 @@ function init() {
             }
             const btn = e.target.closest('.lang-btn');
             if (btn && btn.dataset.lang) {
-                const folder = $('folder-container');
-                const isEmpty = !folder || folder.classList.contains('empty-folder');
-                if (isEmpty) applyLanguage(btn.dataset.lang);
-                else applyBibleLanguage(btn.dataset.lang);
+                applyBibleLanguage(btn.dataset.lang);
                 closeLangMenu();
             }
         });
@@ -2924,19 +2978,35 @@ function init() {
     }
 
     on('add-tab-btn', 'click', openAddDialog);
-    on('empty-add-btn', 'click', () => {
-        if (pages.length > 0) {
-            const target = pages[lastPageIndex] ? lastPageIndex : 0;
-            loadPage(target);
-        } else {
-            openAddDialog();
-        }
-    });
-    on('menu-btn', 'click', () => {
-        saveCurrentPageScroll();
-        if (currentPageIndex !== null) lastPageIndex = currentPageIndex;
-        showEmptyState();
-    });
+    on('menu-btn', 'click', openMenuDialog);
+    on('menu-close', 'click', closeMenuDialog);
+    const menuDialog = $('menuDialog');
+    if (menuDialog) {
+        menuDialog.addEventListener('click', (e) => {
+            if (e.target === menuDialog) closeMenuDialog();
+        });
+    }
+    on('menu-lang-toggle', 'click', toggleMenuLangList);
+    const menuLangList = $('menu-lang-list');
+    if (menuLangList) {
+        menuLangList.addEventListener('click', (e) => {
+            const btn = e.target.closest('.menu-lang-btn');
+            if (btn && btn.dataset.lang) {
+                applyLanguage(btn.dataset.lang);
+                closeMenuLangList();
+            }
+        });
+    }
+    on('menu-abbr-toggle', 'click', toggleAbbrMenu);
+    const abbrMenu = $('abbr-menu');
+    if (abbrMenu) {
+        abbrMenu.addEventListener('click', (e) => {
+            const btn = e.target.closest('.abbr-lang-btn');
+            if (btn && btn.dataset.lang) {
+                openAbbrDialog(btn.dataset.lang);
+            }
+        });
+    }
     on('about-btn', 'click', openAboutDialog);
     on('about-update-btn', 'click', () => { closeAboutDialog(); resetAppCache(); });
     on('about-close', 'click', closeAboutDialog);
@@ -2944,24 +3014,6 @@ function init() {
     if (aboutDialog) {
         aboutDialog.addEventListener('click', (e) => {
             if (e.target === aboutDialog) closeAboutDialog();
-        });
-    }
-
-    const abbrSwitcher = $('abbr-switcher');
-    if (abbrSwitcher) {
-        abbrSwitcher.addEventListener('click', (e) => {
-            if (e.target.closest('#abbr-current-btn')) {
-                toggleAbbrMenu();
-                return;
-            }
-            const btn = e.target.closest('.abbr-lang-btn');
-            if (btn && btn.dataset.lang) {
-                openAbbrDialog(btn.dataset.lang);
-            }
-        });
-        document.addEventListener('click', (e) => {
-            const menu = $('abbr-menu');
-            if (menu && !menu.hidden && !e.target.closest('#abbr-switcher')) closeAbbrMenu();
         });
     }
     on('abbr-close', 'click', closeAbbrDialog);
@@ -2999,12 +3051,12 @@ function init() {
     });
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && $('addDialog').style.display === 'flex') closeAddDialog();
+        if (e.key === 'Escape' && $('menuDialog') && $('menuDialog').style.display === 'flex') closeMenuDialog();
         if (e.key === 'Escape' && $('iosInstallDialog') && $('iosInstallDialog').style.display === 'flex') closeIosInstallDialog();
         if (e.key === 'Escape' && $('aboutDialog') && $('aboutDialog').style.display === 'flex') closeAboutDialog();
         if (e.key === 'Escape' && $('abbrDialog') && $('abbrDialog').style.display === 'flex') closeAbbrDialog();
         if (e.key === 'Escape' && $('confirmDialog') && $('confirmDialog').style.display === 'flex') closeConfirmDialog();
         if (e.key === 'Escape' && $('lang-menu') && !$('lang-menu').hidden) closeLangMenu();
-        if (e.key === 'Escape' && $('abbr-menu') && !$('abbr-menu').hidden) closeAbbrMenu();
     });
 
     const tabs = $('side-tabs');

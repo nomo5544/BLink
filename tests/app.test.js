@@ -553,7 +553,7 @@ test('розпізнавання та підказка залежать від �
     a.document.querySelector('.lang-btn[data-lang="en"]').click();
     await new Promise(r => setTimeout(r, 20));
     assert.ok(fetched.includes('bibleTextEN.json'));
-    assert.strictEqual(a.document.getElementById('add-tab-btn').textContent, 'додати', 'мова інтерфейсу не змінюється на сторінці документа');
+    assert.deepStrictEqual([...a.document.querySelectorAll('#add-tab-btn .add-btn-line')].map(el => el.textContent), ['додати', 'текст'], 'мова інтерфейсу не змінюється на сторінці документа');
     const linksEn = [...a.document.querySelectorAll('.bible-link')];
     assert.strictEqual(linksEn[0].dataset.book, 'John');
     linksEn[0].dispatchEvent(new a.MouseEvent('mouseover', { bubbles: true }));
@@ -631,21 +631,19 @@ test('перемикач мов не ховається при прокрутц�
     const scrolledBlock = css.match(/body\.scrolled-down[\s\S]*?\{[\s\S]*?\}/);
     assert.ok(scrolledBlock, 'має бути правило body.scrolled-down');
     assert.ok(!scrolledBlock[0].includes('.lang-switcher'), '.lang-switcher не повинен ховатися при прокрутці');
-    const stickyMatch = css.match(/\.folder-container\.empty-folder\s+\.empty-top-bar\s*\{[\s\S]*?\}/);
-    assert.ok(stickyMatch && /position:\s*sticky/.test(stickyMatch[0]));
-    const compactMatch = css.match(/\.folder-container:not\(\.empty-folder\)\s+\.lang-switcher\s*\{[\s\S]*?\}/);
-    assert.ok(compactMatch);
-    const compactW = +/width:\s*(\d+)px/.exec(compactMatch[0])[1];
+    assert.ok(!/empty-folder/.test(css), 'у CSS не має бути класу .empty-folder');
+    assert.ok(!/fone\.jpg/.test(css), 'у CSS не має бути фонового зображення fone.jpg');
+    const switcherMatch = css.match(/(?:^|\n)\.lang-switcher\s*\{[\s\S]*?\}/);
+    assert.ok(switcherMatch);
+    const compactW = +/width:\s*(\d+)px/.exec(switcherMatch[0])[1];
     assert.ok(compactW >= 40 && compactW <= 56, 'кнопка мови вузька під 3 літери');
     const limitH = /\.timer-limit-btn\s*\{[^}]*(?:^|[;\s])height:\s*(\d+)px/.exec(css)[1];
-    assert.strictEqual(/height:\s*(\d+)px/.exec(compactMatch[0])[1], limitH);
+    assert.strictEqual(/height:\s*(\d+)px/.exec(switcherMatch[0])[1], limitH);
     const curBtnMatch = css.match(/(?:^|\n)\.lang-current-btn\s*\{[\s\S]*?\}/);
     assert.ok(curBtnMatch && /font-weight:\s*normal/.test(curBtnMatch[0]), 'на кнопці мови звичайний нежирний шрифт');
     assert.ok(/background:\s*#fff/i.test(curBtnMatch[0]), 'кнопка мови без кольорової заливки як кнопка ліміту');
+    assert.ok(/font-size:\s*14px/.test(curBtnMatch[0]), 'шрифт на кнопці активної мови 14px');
     assert.strictEqual(/(?:^|[;\s])height:\s*(\d+)px/.exec(curBtnMatch[0])[1], limitH, 'висота кнопки мови відповідає висоті кнопки ліміту');
-    const compactBtnMatch = css.match(/\.folder-container:not\(\.empty-folder\)\s+\.lang-current-btn\s*\{[\s\S]*?\}/);
-    assert.ok(compactBtnMatch && /font-size:\s*14px/.test(compactBtnMatch[0]), 'збільшений шрифт на кнопці активної мови');
-    assert.strictEqual(/(?:^|[;\s])height:\s*(\d+)px/.exec(compactBtnMatch[0])[1], limitH);
 });
 test('кнопка встановлення PWA реагує на beforeinstallprompt / appinstalled і ховається в standalone', async () => {
     const a = await makeApp();
@@ -661,8 +659,8 @@ test('кнопка встановлення PWA реагує на beforeinstallp
     assert.strictEqual(promptEvent.defaultPrevented, true);
     assert.strictEqual(btn.hidden, false);
 
-    a.document.getElementById('lang-current-btn').click();
-    a.document.querySelector('.lang-btn[data-lang="en"]').click();
+    a.document.getElementById('menu-btn').click();
+    a.document.querySelector('#menu-lang-list .menu-lang-btn[data-lang="en"]').click();
     assert.strictEqual(btn.textContent, 'Install app');
 
     btn.click();
@@ -875,7 +873,10 @@ test('кнопки таймера над дисплеєм, рівні висот
     const tabsTop = +/\btop:\s*(\d+)px/.exec(tabsRule)[1];
     const tabsGap = +/\bgap:\s*(\d+)px/.exec(tabsRule)[1];
 
-    assert.strictEqual(addH, tabH, 'висота кнопки «додати» має дорівнювати висоті вкладки');
+    const addFont = +/\bfont-size:\s*(\d+)px/.exec(addRule)[1];
+    const limitFont = +/\bfont-size:\s*(\d+)px/.exec(limitRule)[1];
+    assert.strictEqual(addFont, limitFont, 'розмір шрифту кнопки «додати текст» відповідає кнопці ліміту');
+    assert.strictEqual(addH, 46, 'кнопка «додати текст» компактна по висоті зі збереженням відступів');
     assert.strictEqual(limitTimerGap, 4);
     assert.strictEqual(addTop, 122 + 2 * limitTimerGap, 'кнопка «додати» зміщена вниз на дві відстані між лімітом і таймером');
     assert.strictEqual(tabsTop - (addTop + addH), 6, 'відступ між «додати» і першою вкладкою дорівнює 6px');
@@ -946,60 +947,69 @@ test('меню ліміту відкривається лише через кн�
     assert.ok(!/cursor:\s*pointer/.test(barCss), 'у .timer-progress немає cursor: pointer');
     assert.ok(!/\.timer-display\s*\{[^}]*cursor:\s*pointer/.test(css), 'у .timer-display немає cursor: pointer');
 });
-test('одна кнопка активної мови з меню інших мов; на фоні змінюється інтерфейс, у документі — мова біблійних підказок', async () => {
+test('мова інтерфейсу змінюється в діалоговому меню, а в документі перемикач вгорі змінює мову біблійних підказок', async () => {
     const a = await makeApp();
     const $ = (id) => a.document.getElementById(id);
     const visibleOptions = () => [...a.document.querySelectorAll('#lang-menu .lang-btn')].filter(b => !b.hidden);
+    const addBtnLines = () => [...a.document.querySelectorAll('#add-tab-btn .add-btn-line')].map(el => el.textContent);
 
-    assert.strictEqual($('lang-current-btn').textContent, 'Українська');
-    assert.strictEqual($('lang-menu').hidden, true);
-    $('lang-current-btn').click();
-    assert.strictEqual($('lang-menu').hidden, false, 'клік по активній кнопці відкриває меню');
-    assert.deepStrictEqual(visibleOptions().map(b => b.dataset.lang), ['en', 'ru', 'es', 'pl'], 'у меню показуються лише інші мови');
-    assert.deepStrictEqual(visibleOptions().map(b => b.textContent), ['English', 'Русский', 'Español', 'Polski'], 'у меню мови відображаються повністю');
+    assert.strictEqual($('lang-current-btn').textContent, 'УКР');
+    assert.deepStrictEqual(addBtnLines(), ['додати', 'текст']);
+    assert.strictEqual($('textcontent').innerHTML, '', 'початковий документ порожній без біблійного вірша');
 
-    // Перевірка польської мови інтерфейсу
-    a.document.querySelector('#lang-menu .lang-btn[data-lang="pl"]').click();
-    assert.strictEqual($('lang-current-btn').textContent, 'Polski');
-    assert.strictEqual($('abbr-current-btn').textContent, 'Skróty');
-    assert.strictEqual($('empty-add-btn').textContent, 'Dodaj tekst');
+    // У діалоговому меню через кнопку «Вибір мови» змінюємо мову інтерфейсу (наприклад, на польську)
+    $('menu-btn').click();
+    assert.strictEqual($('menuDialog').style.display, 'flex');
+    assert.strictEqual($('menu-lang-list').hidden, true);
+    $('menu-lang-toggle').click();
+    assert.strictEqual($('menu-lang-list').hidden, false);
+    a.document.querySelector('#menu-lang-list .menu-lang-btn[data-lang="pl"]').click();
+    assert.strictEqual($('menu-lang-list').hidden, true);
+    assert.strictEqual($('menu-dialog-title').textContent, 'Menu');
+    assert.strictEqual($('menu-abbr-toggle').textContent, 'Skróty');
+    assert.strictEqual($('menu-lang-toggle').textContent, 'Wybór języka');
     assert.strictEqual($('about-btn').textContent, 'O programie');
-    $('lang-current-btn').click();
+    assert.deepStrictEqual(addBtnLines(), ['dodaj', 'tekst']);
+    assert.strictEqual($('textcontent').innerHTML, '');
 
-    // На сторінці з фоном змінюється мова інтерфейсу
-    a.document.querySelector('#lang-menu .lang-btn[data-lang="en"]').click();
-    assert.strictEqual($('lang-menu').hidden, true, 'після вибору меню закривається');
-    assert.strictEqual($('lang-current-btn').textContent, 'English');
-    assert.strictEqual($('add-tab-btn').textContent, 'add');
-    assert.ok($('textcontent').textContent.includes('1 Peter 4:11'));
+    // Англійська мова інтерфейсу в діалоговому меню
+    $('menu-lang-toggle').click();
+    a.document.querySelector('#menu-lang-list .menu-lang-btn[data-lang="en"]').click();
+    assert.strictEqual($('menu-lang-toggle').textContent, 'Language');
+    assert.deepStrictEqual(addBtnLines(), ['add', 'text']);
+    assert.strictEqual($('textcontent').innerHTML, '');
 
-    // Повертаємо український інтерфейс і додаємо сторінку документа
-    $('lang-current-btn').click();
-    a.document.querySelector('#lang-menu .lang-btn[data-lang="uk"]').click();
-    assert.strictEqual($('add-tab-btn').textContent, 'додати');
-    $('empty-add-btn').click();
+    // Повертаємо український інтерфейс, закриваємо меню й додаємо сторінку документа
+    $('menu-lang-toggle').click();
+    a.document.querySelector('#menu-lang-list .menu-lang-btn[data-lang="uk"]').click();
+    $('menu-close').click();
+    assert.strictEqual($('menuDialog').style.display, 'none');
+    assert.deepStrictEqual(addBtnLines(), ['додати', 'текст']);
+
+    $('add-tab-btn').click();
     $('pageTitle').value = 'Урок';
     $('inputArea').innerHTML = '<p>Ів 3:16</p>';
     $('saveBtn').click();
 
-    // На сторінці документа меню змінює лише мову біблійного тексту під курсором
+    // Верхній перемикач мови змінює лише мову біблійних підказок без зміни мови інтерфейсу
     const bibleEN = JSON.parse(fs.readFileSync(path.join(root, 'bibleTextEN.json'), 'utf8'));
     a.setBibleData(bible, 'uk');
     a.setBibleData(bibleEN, 'en');
+    assert.strictEqual($('lang-menu').hidden, true);
     $('lang-current-btn').click();
     assert.strictEqual($('lang-menu').hidden, false);
     assert.deepStrictEqual(visibleOptions().map(b => b.dataset.lang), ['en', 'ru', 'es', 'pl']);
     a.document.querySelector('#lang-menu .lang-btn[data-lang="en"]').click();
     assert.strictEqual($('lang-menu').hidden, true);
-    assert.strictEqual($('lang-current-btn').textContent, 'ENG', 'кнопка мови в документі показує 3-літерне скорочення');
-    assert.strictEqual($('add-tab-btn').textContent, 'додати', 'інтерфейс лишається українським');
+    assert.strictEqual($('lang-current-btn').textContent, 'ENG', 'верхня кнопка показує 3-літерне скорочення мови Біблії');
+    assert.deepStrictEqual(addBtnLines(), ['додати', 'текст'], 'інтерфейс лишається українським');
     assert.strictEqual($('timer-limit-btn').textContent, 'сесія: 30 хв');
 
-    // Видаляємо вкладку — на сторінці з фоном лишається українська мова інтерфейсу
+    // Після видалення вкладки інтерфейс лишається українським на білому аркуші
     a.document.querySelector('#side-tabs .delete-tab').click();
     $('confirmOkBtn').click();
-    assert.strictEqual($('lang-current-btn').textContent, 'Українська');
-    assert.strictEqual($('add-tab-btn').textContent, 'додати');
+    assert.ok(a.document.body.classList.contains('no-pages'));
+    assert.deepStrictEqual(addBtnLines(), ['додати', 'текст']);
 });
 test('меню ліміту: кнопки хвилин 26x26 над полем вводу, висота поля і кнопки Так 32px, відступи 4px', async () => {
     const a = await makeApp({ bible_pages: JSON.stringify([{ title: 'A', content: '<p>x</p>' }]) });
@@ -1058,32 +1068,57 @@ test('зворотній відлік таймера: стартує з обра
     assert.ok(!$('timer-display').classList.contains('overtime'));
     a.Date.now = realNow;
 });
-test('перша сторінка: Українська, Скорочення, Додати текст/До конспекту, Про програму і кнопка Меню на вкладках', async () => {
+test('відсутня сторінка з фоном, кнопка «додати текст» у два рядки на 56px, меню в діалозі і встановлення на сторінці документа', async () => {
     const a = await makeApp();
     const $ = (id) => a.document.getElementById(id);
 
-    const topBar = a.document.querySelector('.empty-top-bar');
-    assert.ok(topBar, 'має бути верхня панель першої сторінки');
-    assert.deepStrictEqual([...topBar.children].map(el => el.id), ['lang-switcher', 'abbr-switcher', 'empty-add-btn', 'about-btn']);
-    assert.strictEqual($('lang-current-btn').textContent, 'Українська');
-    assert.strictEqual($('abbr-current-btn').textContent, 'Скорочення');
-    assert.strictEqual($('empty-add-btn').textContent, 'Додати текст');
-    assert.strictEqual($('about-btn').textContent, 'Про програму');
-    assert.strictEqual($('abbr-switcher').hidden, false);
-    assert.strictEqual($('empty-add-btn').hidden, false);
-    assert.strictEqual($('about-btn').hidden, false);
-    assert.strictEqual($('add-tab-btn').hidden, true, 'бічна кнопка додати прихована на початковому вікні');
-    assert.strictEqual($('menu-btn').hidden, true, 'кнопка Меню прихована на початковій сторінці');
-    assert.strictEqual(a.document.querySelector('.paper-page #app-version'), null, 'номер версії прибрано з першої сторінки');
+    // Сторінка з фоном повністю прибрана — одразу білий документ без .empty-folder
+    assert.strictEqual(a.document.querySelector('.empty-top-bar'), null);
+    assert.strictEqual(a.document.querySelector('.empty-folder'), null);
+    assert.strictEqual($('empty-add-btn'), null);
+    assert.ok(a.document.body.classList.contains('no-pages'));
+    assert.strictEqual(a.document.querySelector('.paper-page #app-version'), null, 'номер версії прибрано з документа');
 
-    // Підменю «Скорочення» відкривається вертикально з мовами та показує всі розпізнавані скорочення і назви для обраної мови
+    // Кнопка встановлення PWA розташована на сторінці документа (.paper-page)
+    assert.ok(a.document.querySelector('.paper-page .doc-install-bar #install-app-btn'), 'кнопка встановлення перенесена на сторінку з документом');
+
+    // Кнопка «додати текст» видима одразу, має 2 рядки («додати» зверху, «текст» знизу)
+    assert.strictEqual($('add-tab-btn').hidden, false);
+    assert.strictEqual($('add-tab-btn').title, 'Додати текст або завантажити файл');
+    const addLines = [...a.document.querySelectorAll('#add-tab-btn .add-btn-line')];
+    assert.strictEqual(addLines.length, 2);
+    assert.strictEqual(addLines[0].textContent, 'додати');
+    assert.strictEqual(addLines[1].textContent, 'текст');
+    assert.ok(addLines[0].classList.contains('add-btn-top'));
+    assert.ok(addLines[1].classList.contains('add-btn-bottom'));
+
+    // Кнопка Меню видима одразу та відкриває діалогове вікно меню
+    assert.strictEqual($('menu-btn').hidden, false);
+    assert.strictEqual($('menu-btn').textContent, '☰');
+    assert.strictEqual($('menu-btn').title, 'Меню');
+    assert.strictEqual($('menuDialog').style.display, 'none');
+
+    $('menu-btn').click();
+    assert.strictEqual($('menuDialog').style.display, 'flex');
+    assert.deepStrictEqual([...a.document.querySelectorAll('#menuDialog .menu-item-btn')].map(el => el.id), ['menu-abbr-toggle', 'menu-lang-toggle', 'about-btn']);
+    assert.deepStrictEqual([...a.document.querySelectorAll('#menu-lang-list .menu-lang-btn')].map(b => b.dataset.lang), ['uk', 'en', 'ru', 'es', 'pl']);
+    assert.strictEqual($('menu-abbr-toggle').textContent, 'Скорочення');
+    assert.strictEqual($('menu-lang-toggle').textContent, 'Вибір мови');
+    assert.strictEqual($('about-btn').textContent, 'Про програму');
+
+    // Підменю «Скорочення» і «Вибір мови» спочатку згорнуті й відкривають відповідний список
     assert.strictEqual($('abbr-menu').hidden, true);
+    assert.strictEqual($('menu-lang-list').hidden, true);
     assert.deepStrictEqual([...a.document.querySelectorAll('.abbr-lang-btn')].map(b => b.dataset.lang), ['uk', 'en', 'ru', 'es', 'pl']);
-    $('abbr-current-btn').click();
+    $('menu-lang-toggle').click();
+    assert.strictEqual($('menu-lang-list').hidden, false);
+    $('menu-abbr-toggle').click();
+    assert.strictEqual($('menu-lang-list').hidden, true);
     assert.strictEqual($('abbr-menu').hidden, false);
-    assert.strictEqual($('abbr-current-btn').getAttribute('aria-expanded'), 'true');
+    assert.strictEqual($('menu-abbr-toggle').getAttribute('aria-expanded'), 'true');
     a.document.querySelector('.abbr-lang-btn[data-lang="uk"]').click();
     assert.strictEqual($('abbr-menu').hidden, true);
+    assert.strictEqual($('menuDialog').style.display, 'none');
     assert.strictEqual($('abbrDialog').style.display, 'flex');
     assert.strictEqual($('abbr-dialog-title').textContent, 'Скорочення (Українська)');
     assert.strictEqual($('abbr-list').children.length, 66);
@@ -1092,7 +1127,8 @@ test('перша сторінка: Українська, Скорочення, �
     $('abbr-close').click();
     assert.strictEqual($('abbrDialog').style.display, 'none');
 
-    $('abbr-current-btn').click();
+    $('menu-btn').click();
+    $('menu-abbr-toggle').click();
     a.document.querySelector('.abbr-lang-btn[data-lang="en"]').click();
     assert.strictEqual($('abbr-dialog-title').textContent, 'Скорочення (English)');
     assert.strictEqual($('abbr-list').children.length, 66);
@@ -1101,9 +1137,11 @@ test('перша сторінка: Українська, Скорочення, �
     $('abbr-close').click();
     assert.strictEqual($('abbrDialog').style.display, 'none');
 
-    // Кнопка "Про програму" відкриває діалог з описом, версією по центру і кнопками Оновити версію + Закрити в один ряд
+    // Кнопка "Про програму" в діалозі меню відкриває діалог з описом, версією і кнопками
     assert.strictEqual($('aboutDialog').style.display, 'none');
+    $('menu-btn').click();
     $('about-btn').click();
+    assert.strictEqual($('menuDialog').style.display, 'none');
     assert.strictEqual($('aboutDialog').style.display, 'flex');
     assert.ok($('about-description').textContent.includes('BibleLink'));
     assert.ok($('about-description').textContent.includes('\nАвтор: Олег Лозінський'));
@@ -1111,15 +1149,19 @@ test('перша сторінка: Українська, Скорочення, �
     const aboutBtns = a.document.querySelector('.about-buttons');
     assert.deepStrictEqual([...aboutBtns.children].map(el => el.id), ['about-update-btn', 'about-close']);
     assert.strictEqual($('about-update-btn').textContent, 'Оновити версію');
+
     const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
-    const emptyBarRule = /\.folder-container\.empty-folder \.empty-top-bar\s*\{([^}]*)\}/.exec(css)[1];
-    assert.match(emptyBarRule, /grid-template-columns:\s*repeat\(4,\s*minmax\(0,\s*1fr\)\)/);
-    assert.match(emptyBarRule, /width:\s*min\(100%,\s*496px\)/);
-    assert.match(/\.abbr-menu\s*\{[^}]*flex-direction:\s*column/.exec(css)[0], /column/);
-    assert.match(/\.empty-top-action\s*\{[^}]*height:\s*31px/.exec(css)[0], /31px/);
-    assert.match(/\.abbr-switcher\s*\{[^}]*height:\s*31px/.exec(css)[0], /31px/);
-    assert.match(/\.folder-container\.empty-folder \.lang-switcher\s*\{[^}]*height:\s*31px/.exec(css)[0], /31px/);
-    assert.match(/\.folder-container\.empty-folder \.lang-current-btn\s*\{[^}]*height:\s*31px/.exec(css)[0], /31px/);
+    const addCss = /(?:^|\n)\.add-tab-btn\s*\{([^}]*)\}/.exec(css)[1];
+    assert.match(addCss, /top:\s*130px/);
+    assert.match(addCss, /height:\s*46px/);
+    assert.match(addCss, /font-size:\s*16px/);
+    assert.match(addCss, /flex-direction:\s*column/);
+    const menuOverlayCss = /(?:^|\n)#menuDialog\s*\{([^}]*)\}/.exec(css)[1];
+    assert.match(menuOverlayCss, /background-color:\s*transparent/);
+    assert.match(menuOverlayCss, /justify-content:\s*flex-end/);
+    const menuModalCss = /(?:^|\n)#menuDialog\s+\.menu-modal\s*\{([^}]*)\}/.exec(css)[1];
+    assert.match(menuModalCss, /width:\s*210px/);
+    assert.ok(!/body\.no-pages\s+\.add-tab-btn/.test(css), 'кнопка додати текст не повинна зміщуватися догори без вкладок');
     assert.match(/\.about-modal h3\s*\{[^}]*text-align:\s*center/.exec(css)[0], /center/);
     assert.match(/\.about-modal p\s*\{[^}]*white-space:\s*pre-line/.exec(css)[0], /pre-line/);
     assert.match(/\.about-version-row\s*\{[^}]*text-align:\s*center/.exec(css)[0], /center/);
@@ -1128,46 +1170,32 @@ test('перша сторінка: Українська, Скорочення, �
     assert.strictEqual($('aboutDialog').style.display, 'none');
     assert.strictEqual($('confirmDialog').style.display, 'none');
 
+    // Додавання тексту відкриває документ і знімає клас no-pages
     assert.strictEqual($('lang-current-btn').title, 'Змінити мову');
-    assert.strictEqual($('empty-add-btn').title, 'Додати текст або завантажити файл');
-    $('empty-add-btn').click();
+    $('add-tab-btn').click();
     assert.strictEqual($('addDialog').style.display, 'flex');
     $('pageTitle').value = 'Нотатка';
     $('inputArea').innerHTML = '<p>Текст</p>';
     $('saveBtn').click();
+    assert.ok(!a.document.body.classList.contains('no-pages'));
     assert.strictEqual($('add-tab-btn').hidden, false);
-    assert.strictEqual($('add-tab-btn').title, 'Додати текст або завантажити файл');
-    assert.strictEqual($('menu-btn').hidden, false, 'на сторінці з вкладками видно кнопку Меню');
-    assert.strictEqual($('menu-btn').textContent, '☰');
-    assert.strictEqual($('menu-btn').title, 'Меню');
+    assert.strictEqual($('menu-btn').hidden, false);
     assert.strictEqual($('resetTimerBtn').title, 'Скинути таймер');
     assert.strictEqual($('timer-toggle').title, 'Почати зворотний відлік часу');
-    assert.strictEqual($('abbr-switcher').hidden, true);
-    assert.strictEqual($('empty-add-btn').hidden, true);
-    assert.strictEqual($('about-btn').hidden, true);
     assert.strictEqual($('lang-current-btn').textContent, 'УКР');
 
-    // Натискання "Меню" повертає на першу сторінку, де кнопка тепер називається "До конспекту"
+    // Натискання "Меню" на сторінці з вкладками відкриває діалогове меню без перемикання на фонову сторінку
     $('menu-btn').click();
-    assert.ok($('folder-container').classList.contains('empty-folder'));
-    assert.strictEqual($('menu-btn').hidden, true);
-    assert.strictEqual($('side-tabs').hidden, true);
-    assert.strictEqual($('abbr-switcher').hidden, false);
-    assert.strictEqual($('empty-add-btn').hidden, false);
-    assert.strictEqual($('empty-add-btn').textContent, 'До конспекту');
-    assert.strictEqual($('lang-current-btn').textContent, 'Українська');
-
-    // Натискання "До конспекту" повертає до сторінки з вкладками
-    $('empty-add-btn').click();
-    assert.ok(!$('folder-container').classList.contains('empty-folder'));
+    assert.strictEqual($('menuDialog').style.display, 'flex');
     assert.strictEqual($('side-tabs').hidden, false);
-    assert.strictEqual($('menu-btn').hidden, false);
-    assert.strictEqual($('abbr-switcher').hidden, true);
+    $('menu-close').click();
+    assert.strictEqual($('menuDialog').style.display, 'none');
 
-    // Після видалення всіх текстів кнопка знову стає "Додати текст"
+    // Після видалення всіх текстів відображається білий аркуш без фону
     a.document.querySelector('#side-tabs .delete-tab').click();
     $('confirmOkBtn').click();
-    assert.strictEqual($('empty-add-btn').textContent, 'Додати текст');
+    assert.ok(a.document.body.classList.contains('no-pages'));
+    assert.strictEqual(a.document.querySelector('.empty-folder'), null);
 });
 test('завантажені файли зберігаються в IndexedDB, відновлюються після очищення localStorage і не губляться при квоті', async () => {
     const idbBacking = new Map();
@@ -1228,7 +1256,7 @@ test('завантажені файли зберігаються в IndexedDB, �
 
     // 1. Зберігаємо файл — він потрапляє і в localStorage, і в IndexedDB
     const a = await makeAppWithIdb();
-    a.document.getElementById('empty-add-btn').click();
+    a.document.getElementById('add-tab-btn').click();
     a.document.getElementById('pageTitle').value = 'Проповідь PDF';
     a.document.getElementById('inputArea').innerHTML = '<p>Ів 3:16 текст</p>';
     await a.saveNewPage();
@@ -1239,7 +1267,7 @@ test('завантажені файли зберігаються в IndexedDB, �
     const b = await makeAppWithIdb({});
     assert.strictEqual(b.document.querySelectorAll('#side-tabs .side-tab').length, 1);
     assert.ok(b.document.getElementById('textcontent').textContent.includes('Ів 3:16 текст'));
-    assert.ok(!b.document.querySelector('.folder-container').classList.contains('empty-folder'));
+    assert.ok(!b.document.body.classList.contains('no-pages'));
 
     // 3. Якщо localStorage переповнений (великий Word/PDF), збереження все одно працює через IndexedDB і не стирає наявний резерв у localStorage
     const c = await makeAppWithIdb({ bible_pages: b.localStorage.getItem('bible_pages') }, true);

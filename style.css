@@ -19,7 +19,7 @@ body {
 .tabs-container {
     position: fixed;
     left: 5px;
-    top: 164px;
+    top: 182px;
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -36,7 +36,7 @@ body {
     box-sizing: border-box;
 }
 
-/* 4. Кнопка "+" */
+/* 4. Кнопка «додати текст» */
 .add-tab-btn {
     position: fixed;
     top: 130px;
@@ -48,19 +48,25 @@ body {
     border-radius: 6px;
     box-shadow: 0 4px 10px rgba(0,0,0,0.1);
     width: var(--sidebar-width);
-    height: 28px;
+    height: 46px;
     text-align: center;
     box-sizing: border-box;
     cursor: pointer;
     font-family: inherit;
-    font-size: 14px;
-    line-height: 18px;
+    font-size: 16px;
+    line-height: 1.1;
     color: #5d2e0a;
     display: flex;
+    flex-direction: column;
     justify-content: center;
     align-items: center;
+    gap: 1px;
     margin-bottom: 0px;
     flex-shrink: 0;
+}
+.add-btn-line {
+    display: block;
+    white-space: nowrap;
 }
 .add-tab-btn[hidden] {
     display: none;
@@ -172,10 +178,6 @@ body {
     box-sizing: border-box;
     z-index: 1;
     min-width: 0; /* дозволяє стискати сторінку, коли в тексті є широка таблиця */
-}
-
-.folder-container.empty-folder .paper-page {
-    padding: 50px max(32px, 8vw);
 }
 
 /* --- ОСНОВНИЙ ТЕКСТ (Форматування) --- */
@@ -464,45 +466,15 @@ body {
     font-size: 19px; 
     cursor: pointer; 
 }
-/* Відображення фонової картинки, коли немає вкладок */
-/* Фонова картинка з легким затемненням */
-.folder-container.empty-folder .paper-page {
-    background-image: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.9)), url('fone.jpg');
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-color: transparent; /* Робимо сторінку прозорою, щоб бачити фото */
-}
-/* Текст цитати на фоні картинки */
-.folder-container.empty-folder #textcontent p {
-    color: #ffffff !important; /* Білий колір тексту */
-    text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.9); /* Густа тінь для читабельності */
+.doc-install-bar {
     text-align: center;
-    font-size: 30px;
-    max-width: 850px;
-    margin: 40px auto;
-}
-
-/* Додатково: колір версії додатка теж можна зробити світлішим на фоні */
-.app-footer {
-    text-align: center;
-    padding: 20px;
-    font-family: sans-serif;
-}
-.app-version-wrap {
-    opacity: 0.3;
-    font-size: 13px;
-}
-.folder-container.empty-folder #app-version,
-.folder-container.empty-folder .app-version-wrap {
-    color: #ffffff !important;
-    opacity: 0.7 !important;
+    margin: 0;
 }
 .install-app-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 12px;
+    margin: 0 auto 18px;
     padding: 8px 16px;
     font-family: inherit;
     font-size: 14px;
@@ -675,9 +647,6 @@ body {
         font-size: 20.5px;   /* 22.5 / 14.667 = 1.534;  22.5 / 16 = 1.406 */
         --k-pt: 1.534;
         --k-px: 1.406;
-    }
-    .folder-container.empty-folder .paper-page {
-        padding: 24px 14px 30px;
     }
     .modal {
         padding-top: 16px;
@@ -935,128 +904,113 @@ body.scrolled-down:not(.edge-reveal) .menu-btn {
     color: #3b1c04;
 }
 
-/* ===== Верхня панель першої сторінки та перемикач мови ===== */
-.folder-container.empty-folder .empty-top-bar {
-    position: sticky;
-    top: 14px;
-    z-index: 2900;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    align-items: center;
-    gap: 8px;
-    width: min(100%, 496px);
-    margin: 0 auto 24px;
+/* ===== Діалогове меню, кнопка «Меню» та перемикач мови ===== */
+#menuDialog {
+    background-color: transparent;
+    justify-content: flex-end;
+    align-items: flex-start;
+    padding: 44px 57px 16px 12px;
 }
-
-.folder-container:not(.empty-folder) .empty-top-bar {
-    height: 0;
-    margin: 0;
-    padding: 0;
-}
-
-.folder-container:not(.empty-folder) .empty-top-action,
-.folder-container:not(.empty-folder) .abbr-switcher {
-    display: none;
-}
-
-.empty-top-action {
-    height: 31px;
-    width: 100%;
-    min-width: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0 6px;
+#menuDialog .menu-modal {
+    width: 210px;
+    max-width: calc(100vw - 70px);
+    padding: 12px;
     border: 1px solid #8b4513;
+    border-radius: 10px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+    gap: 8px;
+    color: #3b1c04;
+}
+.menu-modal h3 {
+    margin: 0 0 2px;
+    font-size: 16px;
+    text-align: center;
+    color: #5d2e0a;
+}
+.menu-section {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.menu-item-btn {
+    width: 100%;
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid #8b4513;
+    border-radius: 6px;
     background: #fff;
     color: #5d2e0a;
     font-family: inherit;
-    font-size: 14px;
-    font-weight: normal;
-    line-height: 1;
-    border-radius: 6px;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    font-size: 15px;
     cursor: pointer;
-    white-space: nowrap;
     box-sizing: border-box;
     transition: background-color 0.2s ease, color 0.2s ease;
 }
-
-.empty-top-action:active {
-    background-color: #F7E7CE;
+.menu-item-btn:hover {
+    background: rgba(247, 231, 206, 0.45);
+}
+.menu-item-btn:active,
+.menu-item-btn[aria-expanded="true"] {
+    background: #F7E7CE;
     color: #3b1c04;
 }
-
-.empty-add-btn {
-    justify-self: stretch;
-}
-
-.about-btn {
-    justify-self: stretch;
-}
-
-.abbr-switcher {
-    position: relative;
-    display: flex;
-    align-items: center;
-    width: 100%;
-    min-width: 0;
-    height: 31px;
-    box-sizing: border-box;
-}
-
-.abbr-current-btn[aria-expanded="true"] {
-    background-color: #F7E7CE;
-    color: #3b1c04;
-}
-
-.abbr-menu {
-    position: absolute;
-    top: calc(100% + 4px);
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 3500;
+.menu-sub-list {
     display: flex;
     flex-direction: column;
     gap: 3px;
-    min-width: 100%;
-    width: max-content;
-    box-sizing: border-box;
-    padding: 3px;
-    background: #fff;
-    border: 1px solid #8b4513;
-    border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    padding: 4px;
+    border: 1px solid rgba(139, 69, 19, 0.25);
+    border-radius: 6px;
+    background: rgba(247, 231, 206, 0.22);
 }
-
-.abbr-menu[hidden] {
+.menu-sub-list[hidden] {
     display: none;
 }
+.menu-buttons {
+    justify-content: center;
+}
+.menu-buttons .cancel-btn {
+    min-width: 0;
+    height: 34px;
+    font-size: 15px;
+    padding: 0 14px;
+    border-radius: 6px;
+}
 
-.abbr-lang-btn {
+.abbr-lang-btn,
+.menu-lang-btn {
     width: 100%;
     text-align: center;
     border: 1px solid transparent;
     background: transparent;
     color: #5d2e0a;
     font-family: inherit;
-    font-size: 15px;
+    font-size: 14px;
     line-height: 1.2;
-    padding: 6px 9px;
-    border-radius: 6px;
+    padding: 5px 8px;
+    border-radius: 5px;
     cursor: pointer;
     white-space: nowrap;
     box-sizing: border-box;
-    transition: background-color 0.2s ease, color 0.2s ease;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
-.abbr-lang-btn:hover {
+.abbr-lang-btn:hover,
+.menu-lang-btn:hover:not(.active) {
     background: rgba(247, 231, 206, 0.55);
 }
 
-.abbr-lang-btn:active {
+.abbr-lang-btn:active,
+.menu-lang-btn:active {
     background: #F7E7CE;
     color: #3b1c04;
+}
+
+.menu-lang-btn.active {
+    background: #F7E7CE;
+    color: #3b1c04;
+    border-color: #8b4513;
+    font-weight: 600;
 }
 
 .menu-btn {
@@ -1093,11 +1047,14 @@ body.scrolled-down:not(.edge-reveal) .menu-btn {
 }
 
 .lang-switcher {
-    position: relative;
+    position: fixed;
+    top: 14px;
+    right: 5px;
+    z-index: 2900;
     display: flex;
     align-items: center;
-    width: fit-content;
-    max-width: 100%;
+    width: 48px;
+    min-width: 44px;
     height: 26px;
     box-sizing: border-box;
     background: transparent;
@@ -1105,34 +1062,8 @@ body.scrolled-down:not(.edge-reveal) .menu-btn {
     padding: 0;
 }
 
-.folder-container.empty-folder .lang-switcher {
-    position: relative;
-    top: auto;
-    justify-self: stretch;
-    width: 100%;
-    height: 31px;
-    margin: 0;
-}
-
-.folder-container.empty-folder .lang-current-btn {
-    width: 100%;
-    height: 31px;
-    min-width: 0;
-    padding: 0 6px;
-}
-
-.folder-container:not(.empty-folder) .lang-switcher {
-    position: fixed;
-    top: 14px;
-    right: 5px;
-    z-index: 2900;
-    width: 48px;
-    min-width: 44px;
-    height: 26px;
-}
-
 .lang-current-btn {
-    width: 48px;
+    width: 100%;
     min-width: 44px;
     height: 26px;
     display: inline-flex;
@@ -1164,8 +1095,9 @@ body.scrolled-down:not(.edge-reveal) .menu-btn {
 .lang-menu {
     position: absolute;
     top: calc(100% + 4px);
-    left: 50%;
-    transform: translateX(-50%);
+    left: auto;
+    right: 0;
+    transform: none;
     z-index: 3500;
     display: flex;
     flex-direction: column;
@@ -1191,10 +1123,10 @@ body.scrolled-down:not(.edge-reveal) .menu-btn {
     background: transparent;
     color: #5d2e0a;
     font-family: inherit;
-    font-size: 15px;
+    font-size: 14px;
     line-height: 1.2;
-    padding: 6px 9px;
-    border-radius: 6px;
+    padding: 4px 7px;
+    border-radius: 5px;
     cursor: pointer;
     white-space: nowrap;
     box-sizing: border-box;
@@ -1214,68 +1146,6 @@ body.scrolled-down:not(.edge-reveal) .menu-btn {
     color: #3b1c04;
     border-color: #8b4513;
     font-weight: normal;
-}
-
-.folder-container:not(.empty-folder) .lang-current-btn {
-    width: 100%;
-    height: 26px;
-    font-size: 14px;
-    line-height: 1;
-}
-
-.folder-container:not(.empty-folder) .lang-menu {
-    top: calc(100% + 4px);
-    left: auto;
-    right: 0;
-    transform: none;
-    gap: 3px;
-}
-
-.folder-container:not(.empty-folder) .lang-btn {
-    font-size: 14px;
-    line-height: 1.2;
-    padding: 4px 7px;
-    border-radius: 5px;
-}
-
-@media (max-width: 720px) {
-    .folder-container.empty-folder .empty-top-bar {
-        width: min(100%, 460px);
-        gap: 6px;
-    }
-    .folder-container.empty-folder .lang-current-btn,
-    .empty-top-action {
-        padding: 0 5px;
-        font-size: 13px;
-    }
-}
-@media (max-width: 600px) {
-    .folder-container.empty-folder .empty-top-bar {
-        width: min(100%, 280px);
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 6px;
-        margin-bottom: 16px;
-    }
-    .folder-container.empty-folder .lang-current-btn,
-    .empty-top-action {
-        padding: 0 6px;
-        font-size: 13px;
-    }
-    .folder-container.empty-folder .lang-btn,
-    .folder-container.empty-folder .abbr-lang-btn {
-        font-size: 14px;
-        padding: 5px 8px;
-    }
-}
-@media (max-width: 360px) {
-    .folder-container.empty-folder .empty-top-bar {
-        gap: 4px;
-    }
-    .folder-container.empty-folder .lang-current-btn,
-    .empty-top-action {
-        padding: 0 6px;
-        font-size: 12px;
-    }
 }
 
 @keyframes tab-marquee {
