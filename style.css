@@ -198,12 +198,12 @@ body {
     overflow-wrap: anywhere;
     /* РОЗМІР ТЕКСТУ. Звичайний текст Google Docs (11pt) показується як 27px (≈ 12,4pt):
        трохи більше за «по ширині екрана» в Docs, щоб зручніше читати.
-       Щоб змінити розмір, змініть три числа разом:
-       font-size = X px;  --k-pt = X / 14.667;  --k-px = X / 16  (приклад: 27 → 1.841 і 1.6875) */
-    font-size: 27px;
+       Масштабується через --font-scale (за замовчуванням 1). */
+    --font-scale: 1;
+    font-size: calc(27px * var(--font-scale));
     line-height: 1.6;
-    --k-pt: 1.841;
-    --k-px: 1.6875;
+    --k-pt: calc(1.841 * var(--font-scale));
+    --k-px: calc(1.6875 * var(--font-scale));
 }
 
 /* Окремо для посилань всередині тексту */
@@ -539,9 +539,6 @@ body {
     text-align: center;
     color: #5d2e0a;
 }
-.welcome-desc {
-    margin: 0;
-}
 .welcome-block {
     display: flex;
     flex-direction: column;
@@ -557,35 +554,6 @@ body {
 }
 .welcome-note {
     margin: 0;
-}
-.welcome-lang-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-}
-.welcome-lang-btn {
-    height: 32px;
-    padding: 0 10px;
-    border: 1px solid #8b4513;
-    border-radius: 6px;
-    background: #fff;
-    color: #5d2e0a;
-    font-family: inherit;
-    font-size: 14px;
-    cursor: pointer;
-    box-sizing: border-box;
-    transition: background-color 0.2s ease, color 0.2s ease;
-}
-.welcome-lang-btn:hover:not(.active) {
-    background: rgba(247, 231, 206, 0.55);
-}
-.welcome-lang-btn.active {
-    background: #F7E7CE;
-    color: #3b1c04;
-    font-weight: 600;
-}
-.welcome-buttons {
-    gap: 10px;
 }
 .welcome-action-btn {
     flex: 1 1 0;
@@ -631,14 +599,17 @@ body {
     white-space: pre-line;
 }
 .about-modal {
-    max-width: 460px;
+    position: relative;
+    max-width: 520px;
     gap: 12px;
-    font-size: 16px;
-    line-height: 1.5;
+    font-size: 15px;
+    line-height: 1.45;
     color: #3b1c04;
+    overflow-y: auto;
 }
 .about-modal h3 {
     margin: 0;
+    padding: 0 28px;
     text-align: center;
     color: #5d2e0a;
 }
@@ -647,19 +618,51 @@ body {
     white-space: pre-line;
 }
 .about-version-row {
-    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
     font-size: 14px;
     color: #6b5b4b;
+}
+.about-version-info {
+    text-align: left;
 }
 .about-version-link {
     cursor: pointer;
     text-decoration: none;
 }
-.about-buttons .save-btn,
-.about-buttons .cancel-btn {
-    min-width: 0;
-    font-size: 17px;
-    padding: 7px 10px;
+.about-update-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 36px;
+    padding: 6px 12px;
+    box-sizing: border-box;
+    border: 1px solid #8b4513;
+    border-radius: 8px;
+    background: transparent;
+    color: #5d2e0a;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+.about-update-btn:hover {
+    background: rgba(247, 231, 206, 0.45);
+}
+.about-update-btn:active {
+    background: #F7E7CE;
+    color: #3b1c04;
+}
+.about-update-icon {
+    flex-shrink: 0;
+}
+.about-install-buttons[hidden] {
+    display: none;
 }
 .abbr-modal {
     max-width: 560px;
@@ -768,9 +771,9 @@ body {
         padding: 90px 10px 30px 15px; /* зверху місце для таймера; зліва +5px */
     }
     #textcontent {
-        font-size: 20.5px;   /* 22.5 / 14.667 = 1.534;  22.5 / 16 = 1.406 */
-        --k-pt: 1.534;
-        --k-px: 1.406;
+        font-size: calc(20.5px * var(--font-scale));   /* 22.5 / 14.667 = 1.534;  22.5 / 16 = 1.406 */
+        --k-pt: calc(1.534 * var(--font-scale));
+        --k-px: calc(1.406 * var(--font-scale));
     }
     .modal {
         padding-top: 16px;
@@ -1092,6 +1095,62 @@ body.scrolled-down:not(.edge-reveal) .menu-btn {
 }
 .menu-sub-list[hidden] {
     display: none;
+}
+.menu-font-panel {
+    gap: 6px;
+    padding: 6px;
+}
+.menu-font-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+}
+.menu-font-btn,
+.menu-font-value {
+    height: 30px;
+    border: 1px solid #8b4513;
+    border-radius: 5px;
+    background: #fff;
+    color: #5d2e0a;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+.menu-font-btn {
+    width: 44px;
+    padding: 0;
+}
+.menu-font-btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+.menu-font-value {
+    flex: 1;
+    min-width: 0;
+    padding: 0 4px;
+    font-size: 13px;
+}
+.menu-font-btn:hover:not(:disabled),
+.menu-font-value:hover {
+    background: rgba(247, 231, 206, 0.55);
+}
+.menu-font-btn:active:not(:disabled),
+.menu-font-value:active {
+    background: #F7E7CE;
+    color: #3b1c04;
+}
+.menu-font-range {
+    width: 100%;
+    margin: 0;
+    accent-color: #8b4513;
+    cursor: pointer;
 }
 .menu-buttons {
     justify-content: center;

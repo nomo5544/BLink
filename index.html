@@ -61,41 +61,21 @@
                     <button type="button" class="menu-lang-btn" data-lang="pl" aria-pressed="false">Polski</button>
                 </div>
             </div>
+            <div class="menu-section">
+                <button type="button" id="menu-font-toggle" class="menu-item-btn" aria-expanded="false">Розмір шрифту</button>
+                <div id="menu-font-panel" class="menu-sub-list menu-font-panel" role="group" aria-labelledby="menu-font-toggle" hidden>
+                    <div class="menu-font-controls">
+                        <button type="button" id="font-dec-btn" class="menu-font-btn" aria-label="Зменшити шрифт" title="Зменшити шрифт">A−</button>
+                        <button type="button" id="font-reset-btn" class="menu-font-value" title="Скинути розмір шрифту">100%</button>
+                        <button type="button" id="font-inc-btn" class="menu-font-btn" aria-label="Збільшити шрифт" title="Збільшити шрифт">A+</button>
+                    </div>
+                    <input type="range" id="font-size-range" class="menu-font-range" min="60" max="180" step="5" value="100" aria-label="Розмір шрифту">
+                </div>
+            </div>
             <button type="button" id="menu-install-btn" class="menu-item-btn">Встановити програму</button>
             <button type="button" id="about-btn" class="menu-item-btn">Про програму</button>
             <div class="modal-buttons menu-buttons">
                 <button type="button" id="menu-close" class="cancel-btn">Закрити</button>
-            </div>
-        </div>
-    </div>
-
-    <div id="welcomeDialog" class="modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
-        <div class="modal-content welcome-modal">
-            <button type="button" id="welcome-x-btn" class="welcome-x-btn" aria-label="Закрити">✕</button>
-            <h3 id="welcome-title">Вітаємо у BibleLink</h3>
-            <p id="welcome-desc" class="welcome-desc">BibleLink допомагає читати конспекти й проповіді з біблійними посиланнями: програма автоматично розпізнає посилання, показує текст віршів однією з обраних мов при наведенні або натисканні та містить таймер виступу.</p>
-            <div class="welcome-block">
-                <div id="welcome-lang-title" class="welcome-block-title">Вибір мови</div>
-                <p id="welcome-lang-hint" class="welcome-note">Оберіть мову інтерфейсу й біблійних підказок (пізніше її можна змінити через кнопку «☰» або у верхньому правому куті):</p>
-                <div id="welcome-lang-list" class="welcome-lang-list" role="group" aria-labelledby="welcome-lang-title">
-                    <button type="button" class="welcome-lang-btn active" data-lang="uk" aria-pressed="true">Українська</button>
-                    <button type="button" class="welcome-lang-btn" data-lang="en" aria-pressed="false">English</button>
-                    <button type="button" class="welcome-lang-btn" data-lang="ru" aria-pressed="false">Русский</button>
-                    <button type="button" class="welcome-lang-btn" data-lang="es" aria-pressed="false">Español</button>
-                    <button type="button" class="welcome-lang-btn" data-lang="pl" aria-pressed="false">Polski</button>
-                </div>
-            </div>
-            <div class="welcome-block">
-                <div id="welcome-add-title" class="welcome-block-title">Як додати перший текст</div>
-                <p id="welcome-add-hint" class="welcome-note">Натисніть кнопку «додати текст» ліворуч, вставте текст або завантажте файл Word (.docx), PDF чи TXT — і збережіть вкладку.</p>
-            </div>
-            <div class="welcome-block">
-                <div id="welcome-install-title" class="welcome-block-title">Як встановити програму</div>
-                <p id="welcome-install-hint" class="welcome-note">На комп’ютері або Android натисніть «Встановити додаток» угорі сторінки (або значок встановлення в адресному рядку браузера), щоб користуватися програмою офлайн. На iPhone / iPad відкрийте «Поділитися» в Safari та виберіть «На початковий екран».</p>
-            </div>
-            <div class="modal-buttons welcome-buttons">
-                <button type="button" id="welcome-add-btn" class="welcome-action-btn">Додати текст</button>
-                <button type="button" id="welcome-install-btn" class="welcome-action-btn">Встановити додаток</button>
             </div>
         </div>
     </div>
@@ -109,16 +89,33 @@
     </div>
 
     <div id="aboutDialog" class="modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="about-title">
-        <div class="modal-content about-modal">
+        <div class="modal-content about-modal welcome-modal">
+            <button type="button" id="about-x-btn" class="welcome-x-btn" aria-label="Закрити">✕</button>
             <h3 id="about-title">Про програму</h3>
-            <p id="about-description">BibleLink — це зручний інструмент для читання текстів і проповідей із біблійними посиланнями. Програма автоматично розпізнає посилання на Біблію, показує текст віршів при наведенні курсора, дозволяє завантажувати файли (Word, PDF, TXT) та відстежувати час виступу за допомогою зворотного таймера.
+            <div class="welcome-block">
+                <p id="about-description" class="welcome-note">BibleLink — це зручний інструмент для читання текстів і проповідей із біблійними посиланнями. Програма автоматично розпізнає посилання на Біблію, показує текст віршів однією з обраних мов при наведенні курсора та дозволяє відстежувати час виступу за допомогою зворотного таймера.
 Автор: Олег Лозінський</p>
-            <div class="about-version-row">
-                <span id="app-version-label">Версія:</span> <span id="app-version" class="about-version-link">...</span>
             </div>
-            <div class="modal-buttons about-buttons">
-                <button type="button" id="about-update-btn" class="save-btn">Оновити версію</button>
-                <button type="button" id="about-close" class="cancel-btn">Закрити</button>
+            <div class="welcome-block">
+                <div id="about-lang-title" class="welcome-block-title">Вибір мови</div>
+                <p id="about-lang-hint" class="welcome-note">Мову інтерфейсу можна обрати в меню «☰» («Вибір мови»), а мову біблійних підказок — у верхньому правому куті.</p>
+            </div>
+            <div class="welcome-block">
+                <div id="about-add-title" class="welcome-block-title">Як додати перший текст</div>
+                <p id="about-add-hint" class="welcome-note">Натисніть кнопку «додати текст» ліворуч, вставте текст або завантажте файл Word (.docx), PDF чи TXT — і збережіть вкладку.</p>
+            </div>
+            <div class="welcome-block">
+                <div id="about-install-title" class="welcome-block-title">Як встановити програму</div>
+                <p id="about-install-hint" class="welcome-note">На комп’ютері або Android натисніть «Встановити додаток» нижче або угорі сторінки (чи значок встановлення в адресному рядку браузера), щоб користуватися програмою офлайн. На iPhone / iPad відкрийте «Поділитися» в Safari та виберіть «На початковий екран».</p>
+            </div>
+            <div class="about-version-row">
+                <div class="about-version-info">
+                    <span id="app-version-label">Версія:</span> <span id="app-version" class="about-version-link">...</span>
+                </div>
+                <button type="button" id="about-update-btn" class="about-update-btn"><svg class="about-update-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" /><path d="M16 16h5v5" /></svg><span id="about-update-text">Оновити версію</span></button>
+            </div>
+            <div class="modal-buttons about-install-buttons">
+                <button type="button" id="about-install-btn" class="welcome-action-btn">Встановити додаток</button>
             </div>
         </div>
     </div>

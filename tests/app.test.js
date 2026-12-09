@@ -1111,10 +1111,11 @@ test('відсутня сторінка з фоном, кнопка «додат
 
     $('menu-btn').click();
     assert.strictEqual($('menuDialog').style.display, 'flex');
-    assert.deepStrictEqual([...a.document.querySelectorAll('#menuDialog .menu-item-btn')].map(el => el.id), ['menu-abbr-toggle', 'menu-lang-toggle', 'menu-install-btn', 'about-btn']);
+    assert.deepStrictEqual([...a.document.querySelectorAll('#menuDialog .menu-item-btn')].map(el => el.id), ['menu-abbr-toggle', 'menu-lang-toggle', 'menu-font-toggle', 'menu-install-btn', 'about-btn']);
     assert.deepStrictEqual([...a.document.querySelectorAll('#menu-lang-list .menu-lang-btn')].map(b => b.dataset.lang), ['uk', 'en', 'ru', 'es', 'pl']);
     assert.strictEqual($('menu-abbr-toggle').textContent, 'Скорочення');
     assert.strictEqual($('menu-lang-toggle').textContent, 'Вибір мови');
+    assert.strictEqual($('menu-font-toggle').textContent, 'Розмір шрифту');
     assert.strictEqual($('menu-install-btn').textContent, 'Встановити програму');
     assert.strictEqual($('menu-install-btn').hidden, false);
     assert.strictEqual($('about-btn').textContent, 'Про програму');
@@ -1157,12 +1158,18 @@ test('відсутня сторінка з фоном, кнопка «додат
     assert.strictEqual($('menuDialog').style.display, 'none');
     assert.strictEqual($('aboutDialog').style.display, 'flex');
     assert.ok($('about-description').textContent.includes('BibleLink'));
-    assert.ok($('about-description').textContent.includes('віршів однією з обраних мов'));
+    assert.ok($('about-description').textContent.includes('віршів однією з обраних мов при наведенні курсора та дозволяє відстежувати'));
+    assert.ok(!$('about-description').textContent.includes('завантажувати файли'));
+    assert.ok($('about-description').closest('.welcome-block'));
     assert.ok($('about-description').textContent.includes('\nАвтор: Олег Лозінський'));
     assert.ok($('aboutDialog').querySelector('#app-version'));
-    const aboutBtns = a.document.querySelector('.about-buttons');
-    assert.deepStrictEqual([...aboutBtns.children].map(el => el.id), ['about-update-btn', 'about-close']);
+    assert.strictEqual($('about-close'), null);
+    assert.ok($('about-x-btn'));
+    const versionRow = a.document.querySelector('#aboutDialog .about-version-row');
+    assert.deepStrictEqual([...versionRow.children].map(el => el.className), ['about-version-info', 'about-update-btn']);
+    assert.ok(versionRow.querySelector('.about-version-info #app-version'));
     assert.strictEqual($('about-update-btn').textContent, 'Оновити версію');
+    assert.ok($('about-update-btn').querySelector('svg.about-update-icon'));
 
     const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
     const addCss = /(?:^|\n)\.add-tab-btn\s*\{([^}]*)\}/.exec(css)[1];
@@ -1179,9 +1186,12 @@ test('відсутня сторінка з фоном, кнопка «додат
     assert.ok(!/body\.no-pages\s+\.add-tab-btn/.test(css), 'кнопка додати текст не повинна зміщуватися догори без вкладок');
     assert.match(/\.about-modal h3\s*\{[^}]*text-align:\s*center/.exec(css)[0], /center/);
     assert.match(/\.about-modal p\s*\{[^}]*white-space:\s*pre-line/.exec(css)[0], /pre-line/);
-    assert.match(/\.about-version-row\s*\{[^}]*text-align:\s*center/.exec(css)[0], /center/);
+    const versionRowCss = /(?:^|\n)\.about-version-row\s*\{([^}]*)\}/.exec(css)[1];
+    assert.match(versionRowCss, /justify-content:\s*space-between/);
+    const updateBtnCss = /(?:^|\n)\.about-update-btn\s*\{([^}]*)\}/.exec(css)[1];
+    assert.match(updateBtnCss, /background:\s*transparent/);
     assert.ok(!/\.about-version-link\s*\{[^}]*underline/.test(css), 'номер версії без підкреслення');
-    $('about-close').click();
+    $('about-x-btn').click();
     assert.strictEqual($('aboutDialog').style.display, 'none');
     assert.strictEqual($('confirmDialog').style.display, 'none');
 
@@ -1420,70 +1430,135 @@ test('офлайн: завантаження TXT, DOCX та PDF працює б�
     assert.deepStrictEqual(fetchedUrls, ['./vendor/fflate.min.js', './vendor/pdf.min.js', './vendor/pdf.worker.min.js']);
     assert.strictEqual(stored.every(([c]) => c === 'bible-data-v1'), true);
 });
-test('перше відкриття: вітальне діалогове вікно з описом, вибором мови, підказкою про текст і встановленням', async () => {
-    // 1. Перше відкриття без збережених сторінок і без мітки перегляду показує діалог
+test('вікно «Про програму»: містить інструкції у форматі карток без кнопок вибору мови й додавання тексту', async () => {
+    // 1. Перше відкриття одразу відкриває робочу сторінку без окремого привітального вікна
     const a = await makeApp();
     const $ = (id) => a.document.getElementById(id);
-    assert.strictEqual($('welcomeDialog').style.display, 'flex');
-    assert.ok($('welcome-title').textContent.includes('BibleLink'));
-    assert.ok($('welcome-desc').textContent.includes('віршів однією з обраних мов'));
-    assert.deepStrictEqual([...a.document.querySelectorAll('#welcome-lang-list .welcome-lang-btn')].map(b => b.dataset.lang), ['uk', 'en', 'ru', 'es', 'pl']);
-    assert.ok($('welcome-add-hint').textContent.includes('додати текст'));
-    assert.ok($('welcome-install-hint').textContent.includes('Встановити додаток'));
-    assert.strictEqual($('welcome-close-btn'), null);
-    assert.ok($('welcome-x-btn'));
-    assert.deepStrictEqual(
-        [...a.document.querySelectorAll('.welcome-buttons > button')].map(b => b.id),
-        ['welcome-add-btn', 'welcome-install-btn']
-    );
-    assert.ok($('welcome-add-btn').classList.contains('welcome-action-btn'));
-    assert.ok($('welcome-install-btn').classList.contains('welcome-action-btn'));
-    assert.strictEqual($('welcome-install-btn').hidden, false);
-    assert.strictEqual($('menu-install-btn').hidden, false);
+    assert.strictEqual($('welcomeDialog'), null);
+    assert.strictEqual($('aboutDialog').style.display, 'none');
+    assert.strictEqual($('welcome-lang-list'), null);
+    assert.strictEqual(a.document.querySelectorAll('.welcome-lang-btn').length, 0);
+    assert.strictEqual($('welcome-add-btn'), null);
 
-    // 2. Прозорі кнопки у вітальному вікні та посилене затемнення для .modal
+    // 2. Вікно «Про програму» містить опис, 3 інформаційні блоки у форматі карток, версію та прозору кнопку встановлення
+    $('menu-btn').click();
+    assert.strictEqual($('menu-install-btn').hidden, false);
+    $('about-btn').click();
+    assert.strictEqual($('menuDialog').style.display, 'none');
+    assert.strictEqual($('aboutDialog').style.display, 'flex');
+    assert.ok($('about-description').textContent.includes('віршів однією з обраних мов при наведенні курсора та дозволяє відстежувати'));
+    assert.ok(!$('about-description').textContent.includes('завантажувати файли'));
+    assert.ok($('about-description').closest('.welcome-block'));
+    assert.strictEqual(a.document.querySelectorAll('#aboutDialog .welcome-block').length, 4);
+    assert.deepStrictEqual(
+        [...a.document.querySelectorAll('#aboutDialog .welcome-block-title')].map(el => el.id),
+        ['about-lang-title', 'about-add-title', 'about-install-title']
+    );
+    assert.ok($('about-lang-hint').classList.contains('welcome-note'));
+    assert.ok($('about-add-hint').textContent.includes('додати текст'));
+    assert.ok($('about-install-hint').textContent.includes('Встановити додаток'));
+    assert.ok($('about-x-btn'));
+    assert.ok($('about-install-btn').classList.contains('welcome-action-btn'));
+    assert.strictEqual($('about-install-btn').hidden, false);
+    assert.strictEqual(a.document.querySelector('.about-install-buttons').hidden, false);
+    assert.strictEqual($('about-close'), null);
+    assert.deepStrictEqual(
+        [...a.document.querySelectorAll('#aboutDialog .about-version-row > *')].map(el => el.tagName === 'BUTTON' ? el.id : el.className),
+        ['about-version-info', 'about-update-btn']
+    );
+    assert.ok($('about-update-btn').querySelector('svg.about-update-icon'));
+    assert.strictEqual(a.document.querySelectorAll('#aboutDialog .welcome-lang-btn').length, 0);
+    assert.strictEqual(a.document.querySelector('#aboutDialog #welcome-add-btn'), null);
+
+    // 3. Збережене форматування: прозора кнопка встановлення, картки .welcome-block, затемнення .modal
     const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
     const modalCss = /(?:^|\n)\.modal\s*\{([^}]*)\}/.exec(css)[1];
     assert.match(modalCss, /background-color:\s*rgba\(0,\s*0,\s*0,\s*0\.8\)/);
     const welcomeActionCss = /(?:^|\n)\.welcome-action-btn\s*\{([^}]*)\}/.exec(css)[1];
     assert.match(welcomeActionCss, /background:\s*transparent/);
+    const aboutModalEl = a.document.querySelector('#aboutDialog .modal-content');
+    assert.ok(aboutModalEl.classList.contains('about-modal') && aboutModalEl.classList.contains('welcome-modal'));
 
-    // 3. Перемикання мови у вітальному вікні оновлює і сам діалог, і інтерфейс застосунку
-    a.document.querySelector('#welcome-lang-list .welcome-lang-btn[data-lang="en"]').click();
-    assert.strictEqual($('welcome-title').textContent, 'Welcome to BibleLink');
-    assert.ok($('welcome-desc').textContent.includes('in one of the selected languages'));
-    assert.strictEqual($('welcome-add-btn').textContent, 'Add text');
-    assert.strictEqual($('welcome-install-btn').textContent, 'Install app');
-    assert.strictEqual($('menu-install-btn').textContent, 'Install app');
-    assert.strictEqual(a.document.querySelector('#add-tab-btn .add-btn-top').textContent, 'add');
-
-    // 4. Клік на ✕ закриває вітальне вікно, а кнопка в меню «Встановити програму» відкриває його знову
-    $('welcome-x-btn').click();
-    assert.strictEqual($('welcomeDialog').style.display, 'none');
-    assert.strictEqual(a.localStorage.getItem('bible_welcome_seen'), '1');
+    // 4. Кнопка ✕ закриває вікно, а пункт меню «Встановити програму» відкриває «Про програму» з цими інструкціями
+    $('about-x-btn').click();
+    assert.strictEqual($('aboutDialog').style.display, 'none');
     $('menu-btn').click();
     assert.strictEqual($('menuDialog').style.display, 'flex');
     $('menu-install-btn').click();
     assert.strictEqual($('menuDialog').style.display, 'none');
-    assert.strictEqual($('welcomeDialog').style.display, 'flex');
+    assert.strictEqual($('aboutDialog').style.display, 'flex');
+    $('about-x-btn').click();
 
-    // 5. Після встановлення (подія appinstalled) кнопки встановлення у вікні й у меню зникають
+    // 5. Зміна мови інтерфейсу через меню перекладає всі перенесені блоки й кнопки
+    $('menu-btn').click();
+    $('menu-lang-toggle').click();
+    a.document.querySelector('#menu-lang-list .menu-lang-btn[data-lang="en"]').click();
+    assert.strictEqual($('about-title').textContent, 'About');
+    assert.ok($('about-description').textContent.includes('in one of the selected languages'));
+    assert.strictEqual($('about-lang-title').textContent, 'Language');
+    assert.strictEqual($('about-add-title').textContent, 'How to add your first text');
+    assert.strictEqual($('about-install-title').textContent, 'How to install the app');
+    assert.strictEqual($('about-install-btn').textContent, 'Install app');
+    assert.strictEqual($('menu-install-btn').textContent, 'Install app');
+    $('menu-close').click();
+
+    // 6. Після встановлення (подія appinstalled) кнопки встановлення у вікні «Про програму» й у меню зникають
     a.window.dispatchEvent(new a.Event('appinstalled'));
-    assert.strictEqual($('welcome-install-btn').hidden, true);
+    assert.strictEqual($('about-install-btn').hidden, true);
+    assert.strictEqual(a.document.querySelector('.about-install-buttons').hidden, true);
     assert.strictEqual($('menu-install-btn').hidden, true);
+});
+test('регулювання розміру шрифту у меню змінює масштаб #textcontent і зберігається між запусками', async () => {
+    const a = await makeApp();
+    const $ = (id) => a.document.getElementById(id);
 
-    // 6. Клік на «Додати текст» закриває вітальне вікно і відкриває форму додавання
-    $('welcome-add-btn').click();
-    assert.strictEqual($('welcomeDialog').style.display, 'none');
-    assert.strictEqual($('addDialog').style.display, 'flex');
+    assert.strictEqual($('textcontent').style.getPropertyValue('--font-scale'), '1');
+    assert.strictEqual($('font-reset-btn').textContent, '100%');
+    assert.strictEqual($('font-size-range').value, '100');
 
-    // 7. Наступне відкриття програми вже не показує вітальне вікно
-    const b = await makeApp({ bible_welcome_seen: '1' });
-    assert.strictEqual(b.document.getElementById('welcomeDialog').style.display, 'none');
+    // Відкриваємо меню й підменю «Розмір шрифту»
+    $('menu-btn').click();
+    assert.strictEqual($('menu-font-panel').hidden, true);
+    $('menu-font-toggle').click();
+    assert.strictEqual($('menu-font-panel').hidden, false);
+    assert.strictEqual($('menu-font-toggle').getAttribute('aria-expanded'), 'true');
 
-    // 8. Якщо вже є збережені сторінки (навіть без мітки), вітальне вікно також не заважає роботі
-    const c = await makeApp({ bible_pages: JSON.stringify([{ title: 'Урок', content: '<p>Ів 3:16</p>' }]) });
-    assert.strictEqual(c.document.getElementById('welcomeDialog').style.display, 'none');
+    // Кнопка A+ збільшує на 10%
+    $('font-inc-btn').click();
+    assert.strictEqual($('font-reset-btn').textContent, '110%');
+    assert.strictEqual($('font-size-range').value, '110');
+    assert.strictEqual($('textcontent').style.getPropertyValue('--font-scale'), '1.1');
+    assert.strictEqual(a.localStorage.getItem('bible_font_scale'), '110');
+
+    // Повзунок змінює розмір довільно з кроком 5%
+    $('font-size-range').value = '135';
+    $('font-size-range').dispatchEvent(new a.Event('input', { bubbles: true }));
+    assert.strictEqual($('font-reset-btn').textContent, '135%');
+    assert.strictEqual($('textcontent').style.getPropertyValue('--font-scale'), '1.35');
+    assert.strictEqual(a.localStorage.getItem('bible_font_scale'), '135');
+
+    // Клік на значення скидає до 100%
+    $('font-reset-btn').click();
+    assert.strictEqual($('font-reset-btn').textContent, '100%');
+    assert.strictEqual($('textcontent').style.getPropertyValue('--font-scale'), '1');
+
+    // Обмеження 60%..180% блокують відповідну кнопку
+    $('font-size-range').value = '60';
+    $('font-size-range').dispatchEvent(new a.Event('input', { bubbles: true }));
+    assert.strictEqual($('font-dec-btn').disabled, true);
+    assert.strictEqual($('font-inc-btn').disabled, false);
+
+    // Переклад назви пункту меню
+    $('menu-lang-toggle').click();
+    assert.strictEqual($('menu-font-panel').hidden, true);
+    a.document.querySelector('#menu-lang-list .menu-lang-btn[data-lang="en"]').click();
+    assert.strictEqual($('menu-font-toggle').textContent, 'Font size');
+    $('menu-close').click();
+
+    // Збережений розмір відновлюється при повторному відкритті
+    const b = await makeApp({ bible_font_scale: '140' });
+    assert.strictEqual(b.document.getElementById('textcontent').style.getPropertyValue('--font-scale'), '1.4');
+    assert.strictEqual(b.document.getElementById('font-reset-btn').textContent, '140%');
 });
 
 (async () => {
