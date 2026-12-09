@@ -64,12 +64,24 @@
             <div class="menu-section">
                 <button type="button" id="menu-font-toggle" class="menu-item-btn" aria-expanded="false">Розмір шрифту</button>
                 <div id="menu-font-panel" class="menu-sub-list menu-font-panel" role="group" aria-labelledby="menu-font-toggle" hidden>
-                    <div class="menu-font-controls">
-                        <button type="button" id="font-dec-btn" class="menu-font-btn" aria-label="Зменшити шрифт" title="Зменшити шрифт">A−</button>
-                        <button type="button" id="font-reset-btn" class="menu-font-value" title="Скинути розмір шрифту">100%</button>
-                        <button type="button" id="font-inc-btn" class="menu-font-btn" aria-label="Збільшити шрифт" title="Збільшити шрифт">A+</button>
+                    <div class="menu-font-group">
+                        <div id="font-main-label" class="menu-font-label">Основний текст</div>
+                        <div class="menu-font-controls">
+                            <button type="button" id="font-dec-btn" class="menu-font-btn" aria-label="Зменшити шрифт" title="Зменшити шрифт">A−</button>
+                            <button type="button" id="font-reset-btn" class="menu-font-value" title="Скинути розмір шрифту">100%</button>
+                            <button type="button" id="font-inc-btn" class="menu-font-btn" aria-label="Збільшити шрифт" title="Збільшити шрифт">A+</button>
+                        </div>
+                        <input type="range" id="font-size-range" class="menu-font-range" min="60" max="180" step="5" value="100" aria-label="Основний текст">
                     </div>
-                    <input type="range" id="font-size-range" class="menu-font-range" min="60" max="180" step="5" value="100" aria-label="Розмір шрифту">
+                    <div class="menu-font-group">
+                        <div id="font-link-label" class="menu-font-label">Посилання</div>
+                        <div class="menu-font-controls">
+                            <button type="button" id="link-font-dec-btn" class="menu-font-btn" aria-label="Зменшити шрифт" title="Зменшити шрифт">A−</button>
+                            <button type="button" id="link-font-reset-btn" class="menu-font-value" title="Скинути розмір шрифту">100%</button>
+                            <button type="button" id="link-font-inc-btn" class="menu-font-btn" aria-label="Збільшити шрифт" title="Збільшити шрифт">A+</button>
+                        </div>
+                        <input type="range" id="link-font-size-range" class="menu-font-range" min="60" max="180" step="5" value="100" aria-label="Посилання">
+                    </div>
                 </div>
             </div>
             <button type="button" id="menu-install-btn" class="menu-item-btn">Встановити програму</button>

@@ -6,6 +6,7 @@ const SCROLLS_STORAGE_KEY = 'bible_page_scrolls';
 const LANG_STORAGE_KEY = 'bible_ui_lang';
 const BIBLE_LANG_STORAGE_KEY = 'bible_text_lang';
 const FONT_SCALE_STORAGE_KEY = 'bible_font_scale';
+const LINK_FONT_SCALE_STORAGE_KEY = 'bible_link_font_scale';
 const FONT_SCALE_MIN = 60;
 const FONT_SCALE_MAX = 180;
 const FONT_SCALE_STEP = 10;
@@ -64,6 +65,8 @@ const I18N = {
         menuLangLabel: 'Мова інтерфейсу',
         menuLangBtn: 'Вибір мови',
         menuFontBtn: 'Розмір шрифту',
+        fontMainLabel: 'Основний текст',
+        fontLinkLabel: 'Посилання',
         fontDecTitle: 'Зменшити шрифт',
         fontIncTitle: 'Збільшити шрифт',
         fontResetTitle: 'Скинути розмір шрифту',
@@ -136,6 +139,8 @@ const I18N = {
         menuLangLabel: 'Interface language',
         menuLangBtn: 'Language',
         menuFontBtn: 'Font size',
+        fontMainLabel: 'Main text',
+        fontLinkLabel: 'References',
         fontDecTitle: 'Decrease font size',
         fontIncTitle: 'Increase font size',
         fontResetTitle: 'Reset font size',
@@ -208,6 +213,8 @@ const I18N = {
         menuLangLabel: 'Язык интерфейса',
         menuLangBtn: 'Выбор языка',
         menuFontBtn: 'Размер шрифта',
+        fontMainLabel: 'Основной текст',
+        fontLinkLabel: 'Ссылки',
         fontDecTitle: 'Уменьшить шрифт',
         fontIncTitle: 'Увеличить шрифт',
         fontResetTitle: 'Сбросить размер шрифта',
@@ -280,6 +287,8 @@ const I18N = {
         menuLangLabel: 'Idioma de la interfaz',
         menuLangBtn: 'Idioma',
         menuFontBtn: 'Tamaño de fuente',
+        fontMainLabel: 'Texto principal',
+        fontLinkLabel: 'Referencias',
         fontDecTitle: 'Reducir fuente',
         fontIncTitle: 'Aumentar fuente',
         fontResetTitle: 'Restablecer tamaño',
@@ -352,6 +361,8 @@ const I18N = {
         menuLangLabel: 'Język interfejsu',
         menuLangBtn: 'Wybór języka',
         menuFontBtn: 'Rozmiar czcionki',
+        fontMainLabel: 'Tekst główny',
+        fontLinkLabel: 'Odnośniki',
         fontDecTitle: 'Zmniejsz czcionkę',
         fontIncTitle: 'Zwiększ czcionkę',
         fontResetTitle: 'Przywróć rozmiar',
@@ -381,6 +392,7 @@ const I18N = {
 let currentLang = DEFAULT_LANG;
 let bibleLang = DEFAULT_LANG;
 let currentFontScale = FONT_SCALE_DEFAULT;
+let currentLinkFontScale = FONT_SCALE_DEFAULT;
 
 function loadLang() {
     try {
@@ -2515,9 +2527,9 @@ function toggleFontMenu() {
     toggleBtn.setAttribute('aria-expanded', opening ? 'true' : 'false');
 }
 
-function loadFontScale() {
+function loadScaleByKey(key) {
     try {
-        const raw = Number(localStorage.getItem(FONT_SCALE_STORAGE_KEY));
+        const raw = Number(localStorage.getItem(key));
         if (Number.isFinite(raw) && raw >= FONT_SCALE_MIN && raw <= FONT_SCALE_MAX) {
             return Math.round(raw);
         }
@@ -2525,17 +2537,32 @@ function loadFontScale() {
     return FONT_SCALE_DEFAULT;
 }
 
-function applyFontScale(pct, opts) {
+function clampFontPercent(pct) {
     let val = Math.round(Number(pct));
     if (!Number.isFinite(val)) val = FONT_SCALE_DEFAULT;
-    val = Math.min(FONT_SCALE_MAX, Math.max(FONT_SCALE_MIN, val));
+    return Math.min(FONT_SCALE_MAX, Math.max(FONT_SCALE_MIN, val));
+}
+
+function formatScaleRatio(val) {
+    return (val / 100).toFixed(2).replace(/\.?0+$/, '');
+}
+
+function loadFontScale() {
+    return loadScaleByKey(FONT_SCALE_STORAGE_KEY);
+}
+
+function loadLinkFontScale() {
+    return loadScaleByKey(LINK_FONT_SCALE_STORAGE_KEY);
+}
+
+function applyFontScale(pct, opts) {
+    const val = clampFontPercent(pct);
     currentFontScale = val;
     if (!opts || !opts.skipSave) {
         try { localStorage.setItem(FONT_SCALE_STORAGE_KEY, String(val)); } catch (e) { /* ignore */ }
     }
-    const scaleStr = (val / 100).toFixed(2).replace(/\.?0+$/, '');
     const tc = $('textcontent');
-    if (tc && tc.style) tc.style.setProperty('--font-scale', scaleStr);
+    if (tc && tc.style) tc.style.setProperty('--font-scale', formatScaleRatio(val));
     const resetBtn = $('font-reset-btn');
     if (resetBtn) resetBtn.textContent = val + '%';
     const range = $('font-size-range');
@@ -2543,6 +2570,25 @@ function applyFontScale(pct, opts) {
     const decBtn = $('font-dec-btn');
     if (decBtn) decBtn.disabled = val <= FONT_SCALE_MIN;
     const incBtn = $('font-inc-btn');
+    if (incBtn) incBtn.disabled = val >= FONT_SCALE_MAX;
+}
+
+function applyLinkFontScale(pct, opts) {
+    const val = clampFontPercent(pct);
+    currentLinkFontScale = val;
+    if (!opts || !opts.skipSave) {
+        try { localStorage.setItem(LINK_FONT_SCALE_STORAGE_KEY, String(val)); } catch (e) { /* ignore */ }
+    }
+    if (document.documentElement && document.documentElement.style) {
+        document.documentElement.style.setProperty('--link-font-scale', formatScaleRatio(val));
+    }
+    const resetBtn = $('link-font-reset-btn');
+    if (resetBtn) resetBtn.textContent = val + '%';
+    const range = $('link-font-size-range');
+    if (range) range.value = String(val);
+    const decBtn = $('link-font-dec-btn');
+    if (decBtn) decBtn.disabled = val <= FONT_SCALE_MIN;
+    const incBtn = $('link-font-inc-btn');
     if (incBtn) incBtn.disabled = val >= FONT_SCALE_MAX;
 }
 
@@ -2779,20 +2825,38 @@ function applyLanguage(lang, opts) {
     if (menuLangToggle) menuLangToggle.textContent = t('menuLangBtn');
     const menuFontToggle = $('menu-font-toggle');
     if (menuFontToggle) menuFontToggle.textContent = t('menuFontBtn');
+    const fontMainLabel = $('font-main-label');
+    if (fontMainLabel) fontMainLabel.textContent = t('fontMainLabel');
+    const fontLinkLabel = $('font-link-label');
+    if (fontLinkLabel) fontLinkLabel.textContent = t('fontLinkLabel');
     const fontDecBtn = $('font-dec-btn');
     if (fontDecBtn) {
         fontDecBtn.title = t('fontDecTitle');
-        fontDecBtn.setAttribute('aria-label', t('fontDecTitle'));
+        fontDecBtn.setAttribute('aria-label', `${t('fontMainLabel')}: ${t('fontDecTitle')}`);
     }
     const fontIncBtn = $('font-inc-btn');
     if (fontIncBtn) {
         fontIncBtn.title = t('fontIncTitle');
-        fontIncBtn.setAttribute('aria-label', t('fontIncTitle'));
+        fontIncBtn.setAttribute('aria-label', `${t('fontMainLabel')}: ${t('fontIncTitle')}`);
     }
     const fontResetBtn = $('font-reset-btn');
     if (fontResetBtn) fontResetBtn.title = t('fontResetTitle');
     const fontSizeRange = $('font-size-range');
-    if (fontSizeRange) fontSizeRange.setAttribute('aria-label', t('menuFontBtn'));
+    if (fontSizeRange) fontSizeRange.setAttribute('aria-label', t('fontMainLabel'));
+    const linkFontDecBtn = $('link-font-dec-btn');
+    if (linkFontDecBtn) {
+        linkFontDecBtn.title = t('fontDecTitle');
+        linkFontDecBtn.setAttribute('aria-label', `${t('fontLinkLabel')}: ${t('fontDecTitle')}`);
+    }
+    const linkFontIncBtn = $('link-font-inc-btn');
+    if (linkFontIncBtn) {
+        linkFontIncBtn.title = t('fontIncTitle');
+        linkFontIncBtn.setAttribute('aria-label', `${t('fontLinkLabel')}: ${t('fontIncTitle')}`);
+    }
+    const linkFontResetBtn = $('link-font-reset-btn');
+    if (linkFontResetBtn) linkFontResetBtn.title = t('fontResetTitle');
+    const linkFontSizeRange = $('link-font-size-range');
+    if (linkFontSizeRange) linkFontSizeRange.setAttribute('aria-label', t('fontLinkLabel'));
     const menuInstallBtn = $('menu-install-btn');
     if (menuInstallBtn) menuInstallBtn.textContent = t('menuInstallBtn');
     const menuClose = $('menu-close');
@@ -2910,6 +2974,14 @@ function init() {
         fontRange.addEventListener('input', () => applyFontScale(fontRange.value));
         fontRange.addEventListener('change', () => applyFontScale(fontRange.value));
     }
+    on('link-font-dec-btn', 'click', () => applyLinkFontScale(currentLinkFontScale - FONT_SCALE_STEP));
+    on('link-font-inc-btn', 'click', () => applyLinkFontScale(currentLinkFontScale + FONT_SCALE_STEP));
+    on('link-font-reset-btn', 'click', () => applyLinkFontScale(FONT_SCALE_DEFAULT));
+    const linkFontRange = $('link-font-size-range');
+    if (linkFontRange) {
+        linkFontRange.addEventListener('input', () => applyLinkFontScale(linkFontRange.value));
+        linkFontRange.addEventListener('change', () => applyLinkFontScale(linkFontRange.value));
+    }
     on('menu-abbr-toggle', 'click', toggleAbbrMenu);
     const abbrMenu = $('abbr-menu');
     if (abbrMenu) {
@@ -3005,6 +3077,7 @@ function init() {
 
     resetTimer();
     applyFontScale(loadFontScale(), { skipSave: true });
+    applyLinkFontScale(loadLinkFontScale(), { skipSave: true });
     applyLanguage(currentLang, { skipPageReload: true });
     loadBibleForLang(bibleLang);
     if (pages.length) loadPage(0); else showEmptyState();

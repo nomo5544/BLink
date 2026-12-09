@@ -1182,7 +1182,7 @@ test('відсутня сторінка з фоном, кнопка «додат
     assert.match(menuOverlayCss, /background-color:\s*transparent/);
     assert.match(menuOverlayCss, /justify-content:\s*flex-end/);
     const menuModalCss = /(?:^|\n)#menuDialog\s+\.menu-modal\s*\{([^}]*)\}/.exec(css)[1];
-    assert.match(menuModalCss, /width:\s*210px/);
+    assert.match(menuModalCss, /width:\s*180px/);
     assert.ok(!/body\.no-pages\s+\.add-tab-btn/.test(css), 'кнопка додати текст не повинна зміщуватися догори без вкладок');
     assert.match(/\.about-modal h3\s*\{[^}]*text-align:\s*center/.exec(css)[0], /center/);
     assert.match(/\.about-modal p\s*\{[^}]*white-space:\s*pre-line/.exec(css)[0], /pre-line/);
@@ -1513,8 +1513,13 @@ test('регулювання розміру шрифту у меню зміню�
     const $ = (id) => a.document.getElementById(id);
 
     assert.strictEqual($('textcontent').style.getPropertyValue('--font-scale'), '1');
+    assert.strictEqual(a.document.documentElement.style.getPropertyValue('--link-font-scale'), '1');
+    assert.strictEqual($('font-main-label').textContent, 'Основний текст');
+    assert.strictEqual($('font-link-label').textContent, 'Посилання');
     assert.strictEqual($('font-reset-btn').textContent, '100%');
     assert.strictEqual($('font-size-range').value, '100');
+    assert.strictEqual($('link-font-reset-btn').textContent, '100%');
+    assert.strictEqual($('link-font-size-range').value, '100');
 
     // Відкриваємо меню й підменю «Розмір шрифту»
     $('menu-btn').click();
@@ -1522,13 +1527,34 @@ test('регулювання розміру шрифту у меню зміню�
     $('menu-font-toggle').click();
     assert.strictEqual($('menu-font-panel').hidden, false);
     assert.strictEqual($('menu-font-toggle').getAttribute('aria-expanded'), 'true');
+    assert.deepStrictEqual(
+        [...a.document.querySelectorAll('#menu-font-panel .menu-font-label')].map(el => el.id),
+        ['font-main-label', 'font-link-label']
+    );
 
-    // Кнопка A+ збільшує на 10%
+    // Кнопка A+ основного тексту збільшує на 10%
     $('font-inc-btn').click();
     assert.strictEqual($('font-reset-btn').textContent, '110%');
     assert.strictEqual($('font-size-range').value, '110');
     assert.strictEqual($('textcontent').style.getPropertyValue('--font-scale'), '1.1');
     assert.strictEqual(a.localStorage.getItem('bible_font_scale'), '110');
+
+    // Регулювання шрифту для посилань у такому ж стилі під основним
+    $('link-font-inc-btn').click();
+    assert.strictEqual($('link-font-reset-btn').textContent, '110%');
+    assert.strictEqual($('link-font-size-range').value, '110');
+    assert.strictEqual(a.document.documentElement.style.getPropertyValue('--link-font-scale'), '1.1');
+    assert.strictEqual(a.localStorage.getItem('bible_link_font_scale'), '110');
+
+    $('link-font-size-range').value = '145';
+    $('link-font-size-range').dispatchEvent(new a.Event('input', { bubbles: true }));
+    assert.strictEqual($('link-font-reset-btn').textContent, '145%');
+    assert.strictEqual(a.document.documentElement.style.getPropertyValue('--link-font-scale'), '1.45');
+    assert.strictEqual(a.localStorage.getItem('bible_link_font_scale'), '145');
+
+    $('link-font-reset-btn').click();
+    assert.strictEqual($('link-font-reset-btn').textContent, '100%');
+    assert.strictEqual(a.document.documentElement.style.getPropertyValue('--link-font-scale'), '1');
 
     // Повзунок змінює розмір довільно з кроком 5%
     $('font-size-range').value = '135';
@@ -1548,17 +1574,26 @@ test('регулювання розміру шрифту у меню зміню�
     assert.strictEqual($('font-dec-btn').disabled, true);
     assert.strictEqual($('font-inc-btn').disabled, false);
 
-    // Переклад назви пункту меню
+    $('link-font-size-range').value = '180';
+    $('link-font-size-range').dispatchEvent(new a.Event('input', { bubbles: true }));
+    assert.strictEqual($('link-font-inc-btn').disabled, true);
+    assert.strictEqual($('link-font-dec-btn').disabled, false);
+
+    // Переклад назви пункту меню і підписів
     $('menu-lang-toggle').click();
     assert.strictEqual($('menu-font-panel').hidden, true);
     a.document.querySelector('#menu-lang-list .menu-lang-btn[data-lang="en"]').click();
     assert.strictEqual($('menu-font-toggle').textContent, 'Font size');
+    assert.strictEqual($('font-main-label').textContent, 'Main text');
+    assert.strictEqual($('font-link-label').textContent, 'References');
     $('menu-close').click();
 
-    // Збережений розмір відновлюється при повторному відкритті
-    const b = await makeApp({ bible_font_scale: '140' });
+    // Збережені розміри відновлюються при повторному відкритті
+    const b = await makeApp({ bible_font_scale: '140', bible_link_font_scale: '125' });
     assert.strictEqual(b.document.getElementById('textcontent').style.getPropertyValue('--font-scale'), '1.4');
     assert.strictEqual(b.document.getElementById('font-reset-btn').textContent, '140%');
+    assert.strictEqual(b.document.documentElement.style.getPropertyValue('--link-font-scale'), '1.25');
+    assert.strictEqual(b.document.getElementById('link-font-reset-btn').textContent, '125%');
 });
 
 (async () => {
