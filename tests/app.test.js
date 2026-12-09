@@ -183,7 +183,15 @@ test('CSS: блок із текстом не є областю прокрутк�
     const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
     const rules = [...css.matchAll(/(^|\})\s*([^{}]+)\{([^{}]*)\}/g)].filter(m => /^\s*#textcontent\s*$/.test(m[2]));
     assert.ok(rules.length > 0);
-    for (const r of rules) assert.ok(!/overflow/.test(r[3]), 'У #textcontent не має бути overflow: ' + r[3]);
+    for (const r of rules) assert.ok(!/overflow(?!-wrap)/.test(r[3]), 'У #textcontent не має бути overflow: ' + r[3]);
+    assert.ok(!/#f0e6d2/i.test(css), 'бежеве поле (#f0e6d2) прибране повністю');
+    assert.match(/(?:^|\n)body\s*\{([^}]*)\}/.exec(css)[1], /background-color:\s*#fff/i);
+    assert.match(/(?:^|\n)\s*\.paper-page\s*\{([^}]*)\}/.exec(css)[1], /overflow-x:\s*clip/);
+    assert.match(/(?:^|\n)\s*\.folder-container\s*\{([^}]*)\}/.exec(css)[1], /overflow-x:\s*clip/);
+    assert.match(/(?:^|\n)\s*#textcontent\s*\{([^}]*)\}/.exec(css)[1], /overflow-wrap:\s*anywhere/);
+    assert.match(/#textcontent\s+pre\s*\{([^}]*)\}/.exec(css)[1], /white-space:\s*pre-wrap/);
+    assert.ok(w.sanitizeHtml('<p style="white-space: nowrap">a</p>').innerHTML.includes('white-space: pre-wrap'));
+    assert.ok(w.sanitizeHtml('<span style="white-space: pre">a</span>').innerHTML.includes('white-space: pre-wrap'));
 });
 test('CSS: діалог вище за кнопку «+»', () => {
     const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
@@ -267,9 +275,11 @@ test('Діалог: кнопка «Завантажити» перша в ряд
     assert.ok(/(?:^|[;\s])width:\s*\d+px/.test(importRule), 'кнопка завантаження має фіксовану ширину');
     assert.ok(/flex:\s*0\s+0\s+auto/.test(importRule), 'кнопка завантаження не розтягується у flex');
 });
-test('Смуга прогресу: прихована без сторінок, видима з відкритою сторінкою', async () => {
+test('Смуга прогресу: видима вже на першому екрані до появи сторінок і з відкритою сторінкою', async () => {
     const a = await makeApp();
-    assert.strictEqual(a.document.getElementById('timer-progress').hidden, true);
+    assert.strictEqual(a.document.getElementById('timer-progress').hidden, false);
+    assert.strictEqual(a.document.getElementById('pwa-timer').hidden, false);
+    assert.strictEqual(a.document.getElementById('timer-limit-btn').hidden, false);
     const b = await makeApp({ bible_pages: JSON.stringify([{ title: 'A', content: '<p>x</p>' }]) });
     assert.strictEqual(b.document.getElementById('timer-progress').hidden, false);
     assert.strictEqual(b.document.getElementById('pwa-timer').hidden, false);
@@ -345,16 +355,16 @@ test('Час смуги: некоректні значення відхиляю�
         assert.strictEqual(a.localStorage.getItem('bible_timer_minutes'), good);
     }
 });
-test('Кнопка «Ліміт» і панель зникають разом із таймером', async () => {
+test('Кнопка «Ліміт» видима вже на першому екрані й після видалення останньої сторінки', async () => {
     const a = await makeApp();
-    assert.strictEqual(a.document.getElementById('timer-limit-btn').hidden, true);
+    assert.strictEqual(a.document.getElementById('timer-limit-btn').hidden, false);
     const b = await makeApp({ bible_pages: JSON.stringify([{ title: 'A', content: '<p>x</p>' }]) });
     assert.strictEqual(b.document.getElementById('timer-limit-btn').hidden, false);
     b.document.getElementById('timer-limit-btn').click();
     b.deletePage(0);
     b.document.getElementById('confirmOkBtn').click();
     assert.strictEqual(b.document.getElementById('timer-limit-pop').hidden, true, 'панель закрилась');
-    assert.strictEqual(b.document.getElementById('timer-limit-btn').hidden, true);
+    assert.strictEqual(b.document.getElementById('timer-limit-btn').hidden, false);
 });
 test('Кнопка скидання коротко затемнюється й повертається', async () => {
     const a = await makeApp({ bible_pages: JSON.stringify([{ title: 'A', content: '<p>x</p>' }]) });
@@ -401,11 +411,12 @@ test('усі книги зі словника існують у bibleText.json',
 });
 
 section('Таймер');
-test('прихований, поки немає сторінок', async () => {
+test('видимий уже на першому екрані до появи сторінок', async () => {
     const a = await makeApp();
-    assert.strictEqual(a.document.getElementById('pwa-timer').hidden, true);
+    assert.strictEqual(a.document.getElementById('pwa-timer').hidden, false);
+    assert.strictEqual(a.document.getElementById('timer-limit-btn').hidden, false);
 });
-test('з\'являється після збереження сторінки (Enter) і ховається після видалення останньої', async () => {
+test('працює після збереження сторінки (Enter) і залишається видимим після видалення останньої', async () => {
     const a = await makeApp();
     const doc = a.document;
     a.openAddDialog();
@@ -418,7 +429,7 @@ test('з\'являється після збереження сторінки (E
     assert.ok(doc.querySelector('#textcontent .bible-link'));
     a.deletePage(0);
     doc.getElementById('confirmOkBtn').click();
-    assert.strictEqual(doc.getElementById('pwa-timer').hidden, true);
+    assert.strictEqual(doc.getElementById('pwa-timer').hidden, false);
     assert.strictEqual(doc.querySelectorAll('.side-tab').length, 0);
 });
 test('Enter з порожнім текстом нічого не зберігає', async () => {
@@ -426,7 +437,7 @@ test('Enter з порожнім текстом нічого не зберіга�
     a.openAddDialog();
     a.document.getElementById('inputArea').dispatchEvent(new a.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
     assert.strictEqual(a.document.querySelectorAll('.side-tab').length, 0);
-    assert.strictEqual(a.document.getElementById('pwa-timer').hidden, true);
+    assert.strictEqual(a.document.getElementById('pwa-timer').hidden, false);
 });
 test('збережені сторінки відкриваються при запуску й показують таймер', async () => {
     const a = await makeApp({ bible_pages: JSON.stringify([{ title: 'A', content: '<p>Ів 3:16</p>' }]) });

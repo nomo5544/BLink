@@ -1083,8 +1083,9 @@ function cleanStyle(style) {
         const i = decl.indexOf(':');
         if (i < 0) continue;
         const prop = decl.slice(0, i).trim().toLowerCase();
-        const value = decl.slice(i + 1).trim();
+        let value = decl.slice(i + 1).trim();
         if (ALLOWED_STYLE_PROPS.has(prop) && value && SAFE_STYLE_VALUE.test(value) && !UNSAFE_STYLE_VALUE.test(value)) {
+            if (prop === 'white-space' && /^(?:nowrap|pre)$/i.test(value)) value = 'pre-wrap';
             out.push(`${prop}: ${value}`);
         }
     }
@@ -1724,6 +1725,7 @@ function renderTabs() {
 
 function showEmptyState() {
     hideTooltip();
+    closeLimitEditor();
     currentPageIndex = null;
     $('textcontent').innerHTML = '';
     resetTimer();
@@ -2067,7 +2069,7 @@ function setupTimerProgress() {
     const bar = document.createElement('div');
     bar.id = 'timer-progress';
     bar.className = 'timer-progress';
-    bar.hidden = true;
+    bar.hidden = false;
     bar.setAttribute('role', 'progressbar');
     bar.setAttribute('aria-label', t('progressAria'));
     bar.setAttribute('aria-valuemin', '0');
@@ -2081,7 +2083,7 @@ function setupTimerProgress() {
     limitBtn.type = 'button';
     limitBtn.id = 'timer-limit-btn';
     limitBtn.className = 'timer-limit-btn';
-    limitBtn.hidden = true;
+    limitBtn.hidden = false;
     limitBtn.title = t('limitBtnTitle');
     document.body.appendChild(limitBtn);
 
@@ -2201,20 +2203,18 @@ function resetTimer() {
     updateTimerDisplay();
 }
 
-// Таймер видно лише тоді, коли відкрито сторінку з текстом; кнопка «додати текст» і «Меню» видно завжди
+// Таймер, смуга прогресу, кнопка ліміту, «додати текст» і «Меню» видно завжди (зокрема й до появи першого документа)
 function updateTimerVisibility() {
-    const hide = currentPageIndex === null;
     const box = $('pwa-timer');
-    if (box) box.hidden = hide;
+    if (box) box.hidden = false;
     const bar = $('timer-progress');
-    if (bar) bar.hidden = hide;
+    if (bar) bar.hidden = false;
     const limitBtn = $('timer-limit-btn');
-    if (limitBtn) limitBtn.hidden = hide;
+    if (limitBtn) limitBtn.hidden = false;
     const addBtn = $('add-tab-btn');
     if (addBtn) addBtn.hidden = false;
     const menuBtn = $('menu-btn');
     if (menuBtn) menuBtn.hidden = false;
-    if (hide) closeLimitEditor();
 }
 
 /* ---------- Закладки й кнопка «+» ховаються під час прокрутки вниз і з'являються при підведенні курсора до лівого краю ---------- */

@@ -1,15 +1,20 @@
 /* 1. Глобальна база */
+html, body {
+    background-color: #fff;
+}
 body {
     margin: 0;
     padding: 0;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background-color: #f0e6d2;
+    background-color: #fff;
 }
 /* --- Контейнер папки --- */
 .folder-container {
     display: flex;
     min-height: 100vh;
     position: relative;
+    max-width: 100%;
+    overflow-x: clip;
 }
 
 :root {
@@ -172,15 +177,16 @@ body {
 
 /* --- Основна сторінка --- */
  .paper-page {
-    background: white;
+    background: #fff;
     flex: 1;
     margin-left: 0;
     padding: 50px max(32px, 8vw) 50px max(calc(var(--sidebar-width) + 8px), calc(8vw + 20px));
-    box-shadow: -5px 0 15px rgba(0,0,0,0.1);
     min-height: 100vh;
     box-sizing: border-box;
     z-index: 1;
     min-width: 0; /* дозволяє стискати сторінку, коли в тексті є широка таблиця */
+    max-width: 100%;
+    overflow-x: clip;
 }
 
 /* --- ОСНОВНИЙ ТЕКСТ (Форматування) --- */
@@ -189,6 +195,7 @@ body {
     margin: 0;
     white-space: pre-wrap;
     word-wrap: break-word;
+    overflow-wrap: anywhere;
     /* РОЗМІР ТЕКСТУ. Звичайний текст Google Docs (11pt) показується як 27px (≈ 12,4pt):
        трохи більше за «по ширині екрана» в Docs, щоб зручніше читати.
        Щоб змінити розмір, змініть три числа разом:
@@ -220,6 +227,9 @@ body {
 
 #textcontent img { max-width: 100%; height: auto !important; }
 #textcontent table { max-width: 100%; }
+#textcontent pre { white-space: pre-wrap; }
+#textcontent > *, #textcontent div, #textcontent p, #textcontent pre { max-width: 100%; box-sizing: border-box; }
+#textcontent td, #textcontent th { overflow-wrap: anywhere; word-break: break-word; }
 #textcontent a { color: #1155cc; }
 
 /* --- Модальне вікно --- */
