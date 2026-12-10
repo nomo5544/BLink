@@ -828,9 +828,13 @@ test('інверсія кольорів вкладок, зафарбування
 test('відступи .paper-page: у телефоні (15px портрет, 20px ландшафт), у планшеті лівий = правому, на десктопі лівий трохи більший', () => {
     const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
 
-    // Десктоп: лівий зменшено, але залишається трохи більшим за правий (8vw + 20px > 8vw)
+    // Десктоп: звужено поле тексту на 10px з кожного боку (+10px до правого й лівого відступів)
     const desktopPaper = /(?:^|\n)\s*\.paper-page\s*\{([^}]*)\}/.exec(css)[1];
-    assert.ok(/padding:\s*50px max\(32px, 8vw\) 50px max\(calc\(var\(--sidebar-width\) \+ 8px\), calc\(8vw \+ 20px\)\);/.test(desktopPaper));
+    assert.ok(/padding:\s*50px max\(42px, calc\(8vw \+ 10px\)\) 50px max\(calc\(var\(--sidebar-width\) \+ 18px\), calc\(8vw \+ 30px\)\);/.test(desktopPaper));
+    const desktopText = /(?:^|\n)#textcontent\s*\{([^}]*)\}/.exec(css)[1];
+    assert.match(desktopText, /font-size:\s*calc\(25\.65px \* var\(--font-scale\)\)/);
+    assert.match(desktopText, /--k-pt:\s*calc\(1\.749 \* var\(--font-scale\)\)/);
+    assert.match(desktopText, /--k-px:\s*calc\(1\.603 \* var\(--font-scale\)\)/);
 
     // Планшет: лівий = правому
     const tabletBlock = /@media\s*\(max-width:\s*1024px\),\s*\(hover:\s*none\)\s*and\s*\(pointer:\s*coarse\)\s*\{([\s\S]*?)\n\}/.exec(css);

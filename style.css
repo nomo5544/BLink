@@ -181,7 +181,7 @@ body {
     background: #fff;
     flex: 1;
     margin-left: 0;
-    padding: 50px max(32px, 8vw) 50px max(calc(var(--sidebar-width) + 8px), calc(8vw + 20px));
+    padding: 50px max(42px, calc(8vw + 10px)) 50px max(calc(var(--sidebar-width) + 18px), calc(8vw + 30px));
     min-height: 100vh;
     box-sizing: border-box;
     z-index: 1;
@@ -197,14 +197,13 @@ body {
     white-space: pre-wrap;
     word-wrap: break-word;
     overflow-wrap: anywhere;
-    /* РОЗМІР ТЕКСТУ. Звичайний текст Google Docs (11pt) показується як 27px (≈ 12,4pt):
-       трохи більше за «по ширині екрана» в Docs, щоб зручніше читати.
+    /* РОЗМІР ТЕКСТУ. Звичайний текст Google Docs (11pt) показується як 25.65px (-5% від 27px).
        Масштабується через --font-scale (за замовчуванням 1). */
     --font-scale: 1;
-    font-size: calc(27px * var(--font-scale));
+    font-size: calc(25.65px * var(--font-scale));
     line-height: 1.6;
-    --k-pt: calc(1.841 * var(--font-scale));
-    --k-px: calc(1.6875 * var(--font-scale));
+    --k-pt: calc(1.749 * var(--font-scale));
+    --k-px: calc(1.603 * var(--font-scale));
 }
 
 /* Окремо для посилань всередині тексту */
@@ -772,9 +771,9 @@ body {
         padding: 90px 10px 30px 15px; /* зверху місце для таймера; зліва +5px */
     }
     #textcontent {
-        font-size: calc(20.5px * var(--font-scale));   /* 22.5 / 14.667 = 1.534;  22.5 / 16 = 1.406 */
-        --k-pt: calc(1.534 * var(--font-scale));
-        --k-px: calc(1.406 * var(--font-scale));
+        font-size: calc(19.475px * var(--font-scale));
+        --k-pt: calc(1.457 * var(--font-scale));
+        --k-px: calc(1.336 * var(--font-scale));
     }
     .modal {
         padding-top: 16px;
