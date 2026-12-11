@@ -17,8 +17,6 @@
 </head>
 <body class="no-pages">
     <div class="folder-container" id="folder-container">
-        <div id="side-tabs" class="tabs-container" hidden></div>
-
         <main class="paper-page">
             <div class="doc-install-bar">
                 <button type="button" id="install-app-btn" class="install-app-btn" hidden>Встановити додаток</button>
@@ -165,20 +163,39 @@
         </div>
     </div>
 
-    <button type="button" id="add-tab-btn" class="add-tab-btn" aria-label="Додати сторінку" title="Додати текст або завантажити файл">
-        <span class="add-btn-line add-btn-top">додати</span>
-        <span class="add-btn-line add-btn-bottom">текст</span>
-    </button>
-    <button type="button" id="menu-btn" class="menu-btn" aria-label="Меню" title="Меню">☰</button>
-
-    <!-- Таймер видно одразу, зокрема й до появи першого документа -->
-    <div id="pwa-timer" class="timer-container">
-        <div class="timer-controls">
-            <button id="resetTimerBtn" class="timer-btn reset" aria-label="Скинути таймер" title="Скинути таймер">⟳</button>
-            <button id="timer-toggle" class="timer-btn start" title="Почати зворотний відлік часу">START</button>
-        </div>
-        <div id="timer-display" class="timer-display">30:00</div>
+    <div id="op-top-bar" class="op-top-bar">
+        <button type="button" id="timer-limit-btn" class="timer-limit-btn" title="Натисніть — старт/пауза, двічі — скинути">сесія: 30 хв</button>
+        <button type="button" id="op-menu-btn" class="op-menu-btn" aria-label="Операційне меню" title="Операційне меню" aria-expanded="false" aria-controls="op-menu-panel"><svg class="op-menu-icon" viewBox="0 0 18 14" width="16" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="1" y1="2" x2="17" y2="2" /><line x1="3.5" y1="7" x2="14.5" y2="7" /><line x1="6.5" y1="12" x2="11.5" y2="12" /></svg></button>
     </div>
+
+    <div id="op-menu-panel" class="op-menu-panel">
+        <div id="timer-limit-pop" class="timer-limit-pop" role="group" aria-label="Тривалість смуги прогресу"></div>
+
+        <!-- Таймер видно в операційному меню (і лічильник на сторінці при відміченому чекбоксі) -->
+        <div id="pwa-timer" class="timer-container">
+            <div id="timer-display" class="timer-display">30:00</div>
+            <div class="timer-controls">
+                <button id="resetTimerBtn" class="timer-btn reset" aria-label="Скинути таймер" title="Скинути таймер">⟳</button>
+                <button id="timer-toggle" class="timer-btn start" title="Почати зворотний відлік часу">START</button>
+            </div>
+            <label class="timer-pin-row" for="timer-pin-checkbox">
+                <span id="timer-pin-label" class="timer-pin-text">
+                    <span class="timer-pin-line timer-pin-top">відображати</span>
+                    <span class="timer-pin-line timer-pin-bottom">таймер</span>
+                </span>
+                <input type="checkbox" id="timer-pin-checkbox" class="timer-pin-checkbox" aria-label="Відображати таймер">
+            </label>
+        </div>
+
+        <button type="button" id="add-tab-btn" class="add-tab-btn" aria-label="Додати сторінку" title="Додати текст або завантажити файл">
+            <span class="add-btn-line add-btn-top">додати</span>
+            <span class="add-btn-line add-btn-bottom">текст</span>
+        </button>
+
+        <div id="side-tabs" class="tabs-container" hidden></div>
+    </div>
+
+    <button type="button" id="menu-btn" class="menu-btn" aria-label="Меню" title="Меню">☰</button>
 
     <script src="importFile.js"></script>
     <script src="textPage.js"></script>

@@ -193,11 +193,11 @@ test('CSS: блок із текстом не є областю прокрутк�
     assert.ok(w.sanitizeHtml('<p style="white-space: nowrap">a</p>').innerHTML.includes('white-space: pre-wrap'));
     assert.ok(w.sanitizeHtml('<span style="white-space: pre">a</span>').innerHTML.includes('white-space: pre-wrap'));
 });
-test('CSS: діалог вище за кнопку «+»', () => {
+test('CSS: діалог вище за панель операційного меню й кнопку «+»', () => {
     const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
     const modalZ = +/\.modal\s*\{[^}]*z-index:\s*(\d+)/.exec(css)[1];
-    const plusZ = +/\.add-tab-btn\s*\{[^}]*z-index:\s*(\d+)/.exec(css)[1];
-    assert.ok(modalZ > plusZ, `modal ${modalZ} має бути більше за ${plusZ}`);
+    const panelZ = +/\.op-menu-panel\s*\{[^}]*z-index:\s*(\d+)/.exec(css)[1];
+    assert.ok(modalZ > panelZ, `modal ${modalZ} має бути більше за ${panelZ}`);
 });
 test('Word (.docx): форматування, списки, таблиця, посилання', async () => {
     const html = await w.BibleImport.docxToHtml(toArrayBuffer(fixture('sample.docx')));
@@ -309,62 +309,54 @@ test('Смуга прогресу ходить синхронно з тайме�
     assert.strictEqual(a.document.getElementById('timer-toggle').className, 'timer-btn start');
     a.Date.now = real;
 });
-test('Час смуги: кнопка «Ліміт», панель, збереження, швидкі значення', async () => {
+test('Час смуги: кнопка «сесія» керує таймером, панель налаштування у операційному меню, швидкі значення', async () => {
     const a = await makeApp({ bible_pages: JSON.stringify([{ title: 'A', content: '<p>x</p>' }]) });
     const $ = (id) => a.document.getElementById(id);
-    assert.strictEqual($('timer-limit-btn').textContent, 'Ліміт: 30 хв', 'за замовчуванням 30 хв');
-    assert.strictEqual($('timer-limit-pop').hidden, true);
-    $('timer-limit-btn').click();
-    assert.strictEqual($('timer-limit-pop').hidden, false, 'кнопка відкриває панель');
+    assert.strictEqual($('timer-limit-btn').textContent, 'сесія: 30 хв', 'за замовчуванням 30 хв');
+    assert.ok(!a.document.body.classList.contains('op-menu-open'));
+    $('op-menu-btn').click();
+    assert.ok(a.document.body.classList.contains('op-menu-open'), 'операційне меню відкриває блок');
     assert.strictEqual($('timer-limit-input').value, '30');
     let now = 5000000; a.Date.now = () => now;
     $('timer-toggle').click();
     $('timer-limit-input').value = '10';
     $('timer-limit-save').click();
-    assert.strictEqual($('timer-limit-pop').hidden, true, 'після збереження панель закривається');
-    assert.strictEqual($('timer-limit-btn').textContent, 'Ліміт: 10 хв');
+    assert.strictEqual($('timer-limit-btn').textContent, 'сесія: 10 хв');
     assert.strictEqual(a.localStorage.getItem('bible_timer_minutes'), '10');
     now += 5 * 60000; a.updateTimerDisplay();
     assert.strictEqual(a.document.querySelector('.timer-progress-fill').style.width, '50%', 'смуга одразу рахується від нового часу');
-    $('timer-limit-btn').click(); $('timer-limit-input').value = '7,5'; $('timer-limit-save').click();
-    assert.strictEqual($('timer-limit-btn').textContent, 'Ліміт: 7.5 хв');
-    $('timer-limit-btn').click();
-    a.document.querySelector('.timer-limit-preset[data-minutes="45"]').click();
-    assert.strictEqual($('timer-limit-btn').textContent, 'Ліміт: 45 хв');
+    $('timer-limit-input').value = '7,5'; $('timer-limit-save').click();
+    assert.strictEqual($('timer-limit-btn').textContent, 'сесія: 7.5 хв');
+    a.document.querySelector('.timer-limit-preset[data-minutes="40"]').click();
+    assert.strictEqual($('timer-limit-btn').textContent, 'сесія: 40 хв');
     assert.strictEqual($('timer-progress').getAttribute('title'), null, 'смуга прогресу не має підказки при наведенні');
-    $('timer-progress').click(); assert.strictEqual($('timer-limit-pop').hidden, true, 'клік по смузі не відкриває меню ліміту');
-    $('timer-display').click(); assert.strictEqual($('timer-limit-pop').hidden, true, 'клік по дисплею таймера не відкриває меню ліміту');
-    $('timer-limit-btn').click(); assert.strictEqual($('timer-limit-pop').hidden, false, 'меню ліміту відкривається лише кнопкою ліміту');
-    $('timer-limit-input').value = '99';
-    $('timer-limit-input').dispatchEvent(new a.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    assert.strictEqual($('timer-limit-pop').hidden, true);
-    assert.strictEqual(a.localStorage.getItem('bible_timer_minutes'), '45');
+    assert.strictEqual(a.localStorage.getItem('bible_timer_minutes'), '40');
 });
 test('Час смуги: некоректні значення відхиляються', async () => {
     const a = await makeApp({ bible_pages: JSON.stringify([{ title: 'A', content: '<p>x</p>' }]) });
     const $ = (id) => a.document.getElementById(id);
-    const openPanel = () => { if ($('timer-limit-pop').hidden) $('timer-limit-btn').click(); };
+    $('op-menu-btn').click();
     for (const bad of ['', 'abc', '0', '-5', '0.1', '1441', '99999']) {
-        openPanel(); $('timer-limit-input').value = bad; $('timer-limit-save').click();
-        assert.strictEqual($('timer-limit-pop').hidden, false, `«${bad}» не повинно прийматись`);
-        assert.ok($('timer-limit-input').classList.contains('invalid'));
+        $('timer-limit-input').value = bad; $('timer-limit-save').click();
+        assert.ok($('timer-limit-input').classList.contains('invalid'), `«${bad}» не повинно прийматись`);
         assert.strictEqual(a.localStorage.getItem('bible_timer_minutes'), null);
     }
     for (const good of ['0.5', '1', '90', '1440']) {
-        openPanel(); $('timer-limit-input').value = good; $('timer-limit-save').click();
+        $('timer-limit-input').value = good; $('timer-limit-save').click();
         assert.strictEqual(a.localStorage.getItem('bible_timer_minutes'), good);
     }
 });
-test('Кнопка «Ліміт» видима вже на першому екрані й після видалення останньої сторінки', async () => {
+test('Кнопка «сесія» та операційне меню видимі вже на першому екрані й після видалення останньої сторінки', async () => {
     const a = await makeApp();
     assert.strictEqual(a.document.getElementById('timer-limit-btn').hidden, false);
+    assert.strictEqual(a.document.getElementById('op-menu-btn').hidden, false);
     const b = await makeApp({ bible_pages: JSON.stringify([{ title: 'A', content: '<p>x</p>' }]) });
     assert.strictEqual(b.document.getElementById('timer-limit-btn').hidden, false);
-    b.document.getElementById('timer-limit-btn').click();
+    b.document.getElementById('op-menu-btn').click();
     b.deletePage(0);
     b.document.getElementById('confirmOkBtn').click();
-    assert.strictEqual(b.document.getElementById('timer-limit-pop').hidden, true, 'панель закрилась');
     assert.strictEqual(b.document.getElementById('timer-limit-btn').hidden, false);
+    assert.strictEqual(b.document.getElementById('op-menu-btn').hidden, false);
 });
 test('Кнопка скидання коротко затемнюється й повертається', async () => {
     const a = await makeApp({ bible_pages: JSON.stringify([{ title: 'A', content: '<p>x</p>' }]) });
@@ -637,11 +629,10 @@ test('manifest.webmanifest валідний, зберігає повну адр�
         assert.ok(fs.existsSync(path.join(root, rel)), 'відсутній файл іконки: ' + icon.src);
     }
 });
-test('перемикач мов не ховається при прокрутці і має розмір як блок ліміту часу', () => {
+test('перемикач мов і кнопки меню не ховаються при прокрутці та мають узгоджені розміри', () => {
     const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
-    const scrolledBlock = css.match(/body\.scrolled-down[\s\S]*?\{[\s\S]*?\}/);
-    assert.ok(scrolledBlock, 'має бути правило body.scrolled-down');
-    assert.ok(!scrolledBlock[0].includes('.lang-switcher'), '.lang-switcher не повинен ховатися при прокрутці');
+    assert.ok(!/body\.scrolled-down/.test(css), 'функцію зникання кнопок при прокрутці прибрано');
+    assert.ok(!/edge-reveal/.test(css), 'правила edge-reveal прибрано');
     assert.ok(!/empty-folder/.test(css), 'у CSS не має бути класу .empty-folder');
     assert.ok(!/fone\.jpg/.test(css), 'у CSS не має бути фонового зображення fone.jpg');
     const switcherMatch = css.match(/(?:^|\n)\.lang-switcher\s*\{[\s\S]*?\}/);
@@ -691,12 +682,17 @@ test('горизонтальні вкладки з padding 4px, running-line п�
     assert.ok(/writing-mode:\s*horizontal-tb/.test(tabRule), 'вкладка має бути горизонтальною');
     assert.ok(/transform:\s*none/.test(tabRule), 'вкладка не повинна бути перевернутою');
     assert.ok(/padding:\s*4px\b/.test(tabRule), 'вкладка повинна мати padding 4px');
-    assert.ok(/width:\s*var\(--sidebar-width\)/.test(tabRule));
+    assert.ok(/width:\s*100%/.test(tabRule));
 
-    for (const sel of [/(?:^|\n)\.tabs-container\s*\{([^}]*)\}/, /(?:^|\n)\.add-tab-btn\s*\{([^}]*)\}/, /(?:^|\n)\.timer-container\s*\{([^}]*)\}/, /(?:^|\n)\.timer-limit-btn\s*\{([^}]*)\}/, /(?:^|\n)\.side-tab\.active\s*\{([^}]*)\}/]) {
+    for (const sel of [/(?:^|\n)\.tabs-container\s*\{([^}]*)\}/, /(?:^|\n)\.add-tab-btn\s*\{([^}]*)\}/, /(?:^|\n)\.timer-container\s*\{([^}]*)\}/, /(?:^|\n)\.side-tab\.active\s*\{([^}]*)\}/]) {
         const block = sel.exec(css);
-        assert.ok(block && /width:\s*var\(--sidebar-width\)/.test(block[1]), 'ширина має бути var(--sidebar-width): ' + sel);
+        assert.ok(block && /width:\s*100%/.test(block[1]), 'блоки і кнопки операційного меню заповнюють ширину панелі: ' + sel);
     }
+    const opPanelWidth = /(?:^|\n)\.op-menu-panel\s*\{([^}]*)\}/.exec(css)[1];
+    assert.ok(/width:\s*var\(--op-panel-width\)/.test(opPanelWidth) && /--op-panel-width:\s*calc\(var\(--sidebar-width\)\s*\+\s*32px\)/.test(css));
+    assert.ok(/padding:\s*10px/.test(opPanelWidth) && /border-radius:\s*10px/.test(opPanelWidth));
+    assert.ok(/background:\s*#fff/i.test(opPanelWidth) && /border:\s*1px solid #8b4513/.test(opPanelWidth));
+    assert.ok(/\.timer-limit-btn\s*\{[^}]*width:\s*var\(--sidebar-width\)/.test(css));
     assert.ok(/\.tab-title-viewport\s*\{[^}]*overflow:\s*hidden/.test(css));
     assert.ok(/@keyframes\s+tab-marquee/.test(css));
     assert.ok(/\.side-tab\.is-overflowing:hover\s+\.tab-title-track/.test(css));
@@ -707,33 +703,78 @@ test('горизонтальні вкладки з padding 4px, running-line п�
     assert.strictEqual(tab.querySelector('.tab-title-primary').textContent, 'Дуже довга назва документа для тесту');
     assert.strictEqual(tab.querySelector('.tab-title-dup').textContent, 'Дуже довга назва документа для тесту');
 });
-test('приховані при прокрутці кнопки з\'являються при наведенні на лівий край в області таймера', async () => {
+test('операційне меню, чекбокс «відображати таймер», кнопка «сесія» та відсутність зникання при гортанні', async () => {
     const a = await makeApp({ bible_pages: JSON.stringify([{ title: 'Сторінка 1', content: '<p>Ів 3:16</p>' }]) });
+    const $ = (id) => a.document.getElementById(id);
+
+    // 1. Кнопки не ховаються при гортанні документа
     a.window.scrollY = 200;
     a.window.dispatchEvent(new a.Event('scroll'));
-    assert.ok(a.document.body.classList.contains('scrolled-down'), 'після прокрутки ховаються');
-    assert.ok(!a.document.body.classList.contains('edge-reveal'));
+    assert.ok(!a.document.body.classList.contains('scrolled-down'), 'при гортанні кнопки не ховаються');
+    assert.strictEqual($('menu-btn').hidden, false);
+    assert.strictEqual($('timer-limit-btn').hidden, false);
+    assert.strictEqual($('op-menu-btn').hidden, false);
 
-    // Поза областю таймера (наприклад, y = 260) не розкривається
-    a.document.dispatchEvent(new a.MouseEvent('mousemove', { clientX: 5, clientY: 260, bubbles: true }));
-    assert.ok(!a.document.body.classList.contains('edge-reveal'));
+    // 2. У верхньому лівому ряду: «сесія» + кнопка операційного меню з 3 рисками (верхня найширша, нижня найвужча)
+    const topBar = $('op-top-bar');
+    assert.deepStrictEqual([...topBar.children].map(el => el.id), ['timer-limit-btn', 'op-menu-btn']);
+    const lines = [...$('op-menu-btn').querySelectorAll('svg.op-menu-icon line')];
+    assert.strictEqual(lines.length, 3);
+    const widths = lines.map(l => Number(l.getAttribute('x2')) - Number(l.getAttribute('x1')));
+    assert.ok(widths[0] > widths[1] && widths[1] > widths[2], 'верхня риска найширша, нижня найвужча');
 
-    // На лівому краї (до 22px) в області таймера розкривається
-    a.document.dispatchEvent(new a.MouseEvent('mousemove', { clientX: 20, clientY: 60, bubbles: true }));
-    assert.ok(a.document.body.classList.contains('edge-reveal'));
+    // 3. Панель операційного меню містить у порядку: вибір ліміту -> таймер -> додати текст -> вкладки
+    const panel = $('op-menu-panel');
+    assert.deepStrictEqual([...panel.children].map(el => el.id), ['timer-limit-pop', 'pwa-timer', 'add-tab-btn', 'side-tabs']);
+    assert.ok(!a.document.body.classList.contains('op-menu-open'));
+    $('op-menu-btn').click();
+    assert.ok(a.document.body.classList.contains('op-menu-open'));
+    assert.strictEqual($('op-menu-btn').getAttribute('aria-expanded'), 'true');
+    a.document.dispatchEvent(new a.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    assert.ok(!a.document.body.classList.contains('op-menu-open'), 'Escape закриває операційне меню');
 
-    // Поки курсор на кнопках або в таймері, залишається відкритим
-    const timer = a.document.getElementById('pwa-timer');
-    timer.dispatchEvent(new a.MouseEvent('mousemove', { clientX: 60, clientY: 60, bubbles: true }));
-    assert.ok(a.document.body.classList.contains('edge-reveal'));
+    // 4. Чекбокс «відображати таймер» у два ряди справа під кнопками і залишає лічильник при закритому меню
+    const pinTop = a.document.querySelector('#timer-pin-label .timer-pin-top');
+    const pinBottom = a.document.querySelector('#timer-pin-label .timer-pin-bottom');
+    assert.strictEqual(pinTop.textContent, 'відображати');
+    assert.strictEqual(pinBottom.textContent, 'таймер');
+    const pinCb = $('timer-pin-checkbox');
+    assert.strictEqual(pinCb.checked, false);
+    assert.ok(!a.document.body.classList.contains('timer-pinned'));
+    pinCb.checked = true;
+    pinCb.dispatchEvent(new a.Event('change', { bubbles: true }));
+    assert.ok(a.document.body.classList.contains('timer-pinned'));
+    assert.strictEqual(a.localStorage.getItem('bible_timer_pinned'), '1');
 
-    // Коли курсор повертається на основний текст — знову ховається
-    a.document.getElementById('textcontent').dispatchEvent(new a.MouseEvent('mousemove', { clientX: 400, clientY: 300, bubbles: true }));
-    assert.ok(!a.document.body.classList.contains('edge-reveal'));
+    // Перевірка відновлення стану чекбокса після перезапуску
+    const reloaded = await makeApp({ bible_timer_pinned: '1' });
+    assert.strictEqual(reloaded.document.getElementById('timer-pin-checkbox').checked, true);
+    assert.ok(reloaded.document.body.classList.contains('timer-pinned'));
+
+    // 5. Клік по «сесія» запускає і ставить таймер на паузу, а подвійний клік скидає його
+    let now = 3000000;
+    a.Date.now = () => now;
+    $('timer-limit-btn').click();
+    assert.ok($('timer-toggle').classList.contains('stop'), 'перший клік по кнопці сесія запускає таймер');
+    now += 5000;
+    a.updateTimerDisplay();
+    assert.strictEqual($('timer-display').textContent, '29:55');
+    $('timer-limit-btn').click();
+    assert.ok($('timer-toggle').classList.contains('start'), 'повторний клік по кнопці сесія ставить на паузу');
+    assert.strictEqual($('timer-display').textContent, '29:55');
+    $('timer-limit-btn').dispatchEvent(new a.MouseEvent('dblclick', { bubbles: true }));
+    assert.ok($('timer-toggle').classList.contains('start'));
+    assert.strictEqual($('timer-display').textContent, '30:00', 'подвійний клік по кнопці сесія скидає таймер');
 
     const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
-    const hideRule = /body\.scrolled-down:not\(\.edge-reveal\)[^{]*\.menu-btn\s*\{([^}]*)\}/.exec(css);
-    assert.ok(hideRule && /translateY\(-/.test(hideRule[1]) && !/translateX\(/.test(hideRule[1]) && /opacity:\s*0/.test(hideRule[1]) && /visibility:\s*hidden/.test(hideRule[1]), 'кнопки та вкладки зникають вгору при прокрутці, а не в боки');
+    const opBtnRule = /(?:^|\n)\.op-menu-btn\s*\{([^}]*)\}/.exec(css)[1];
+    const menuBtnRule = /(?:^|\n)\.menu-btn\s*\{([^}]*)\}/.exec(css)[1];
+    assert.strictEqual(/width:\s*(\d+)px/.exec(opBtnRule)[1], /width:\s*(\d+)px/.exec(menuBtnRule)[1]);
+    assert.strictEqual(/height:\s*(\d+)px/.exec(opBtnRule)[1], /height:\s*(\d+)px/.exec(menuBtnRule)[1]);
+    assert.match(css, /body:not\(\.op-menu-open\)\.timer-pinned\s+\.op-menu-panel\s*\{[^}]*background:\s*transparent[^}]*border:\s*none/);
+    assert.match(css, /body:not\(\.op-menu-open\)\.timer-pinned\s+\.op-menu-panel\s*>\s*:not\(#pwa-timer\)\s*\{\s*display:\s*none;/);
+    assert.match(css, /body:not\(\.op-menu-open\)\.timer-pinned\s+#pwa-timer\s*\{[^}]*background:\s*transparent[^}]*border:\s*none/);
+    assert.match(css, /body:not\(\.op-menu-open\)\.timer-pinned\s+#pwa-timer\s+\.timer-controls,\s*body:not\(\.op-menu-open\)\.timer-pinned\s+#pwa-timer\s+\.timer-pin-row\s*\{\s*display:\s*none;/);
 });
 test('позиція прокрутки зберігається для кожної сторінки окремо при перемиканні та перезавантаженні', async () => {
     const a = await makeApp({
@@ -746,12 +787,10 @@ test('позиція прокрутки зберігається для кожн
     // Прокручуємо Сторінку 1 до 480px і переходимо на Сторінку 2
     a.window.scrollY = 480;
     a.window.dispatchEvent(new a.Event('scroll'));
-    assert.ok(a.document.body.classList.contains('scrolled-down'));
 
     const tabs = () => a.document.querySelectorAll('#side-tabs .side-tab');
     tabs()[1].click();
     assert.strictEqual(a.window.scrollY, 0, 'нова сторінка починається зверху');
-    assert.ok(!a.document.body.classList.contains('scrolled-down'), 'scrolled-down скидається на сторінці зверху');
 
     // Прокручуємо Сторінку 2 до 150px
     a.window.scrollY = 150;
@@ -760,7 +799,6 @@ test('позиція прокрутки зберігається для кожн
     // Повертаємось на Сторінку 1 — має повернутися до 480px
     tabs()[0].click();
     assert.strictEqual(a.window.scrollY, 480, 'Сторінка 1 відновлює 480px');
-    assert.ok(a.document.body.classList.contains('scrolled-down'));
 
     // Переходимо знову на Сторінку 2 — має повернутися до 150px
     tabs()[1].click();
@@ -857,10 +895,10 @@ test('відступи .paper-page: у телефоні (15px портрет, 20
     assert.ok(landscapeBlock, 'має бути правило для горизонтального положення телефону');
     assert.ok(/padding:\s*56px 10px 30px 20px;/.test(landscapeBlock[1]), 'у горизонтальному положенні телефону лівий відступ має бути 20px');
 });
-test('кнопки таймера над дисплеєм, рівні висоти кнопок і однаковий відступ від «додати» до вкладок', () => {
+test('цифри таймера над кнопками, під ними чекбокс «відображати таймер», рівні висоти кнопок і відступи 6px', () => {
     const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
-    const timerChildren = Array.from(w.document.querySelectorAll('#pwa-timer > div')).map(el => el.className);
-    assert.deepStrictEqual(timerChildren, ['timer-controls', 'timer-display'], 'кнопки керування мають бути над дисплеєм таймера');
+    const timerChildren = Array.from(w.document.getElementById('pwa-timer').children).map(el => el.className);
+    assert.deepStrictEqual(timerChildren, ['timer-display', 'timer-controls', 'timer-pin-row'], 'цифри вгорі над кнопками, під кнопками — відображати таймер');
 
     const limitH = +/\.timer-limit-btn\s*\{[^}]*(?:^|[;\s])height:\s*(\d+)px/.exec(css)[1];
     const controlsH = +/\.timer-controls\s*\{[^}]*(?:^|[;\s])height:\s*(\d+)px/.exec(css)[1];
@@ -874,27 +912,18 @@ test('кнопки таймера над дисплеєм, рівні висот
     assert.strictEqual(resetH, limitH);
 
     const limitRule = /(?:^|\n)\.timer-limit-btn\s*\{([^}]*)\}/.exec(css)[1];
-    const timerTopMatch = css.match(/\.timer-container\s*\{[^}]*\btop:\s*(\d+)px/g);
-    const timerTop = +/top:\s*(\d+)px/.exec(timerTopMatch[timerTopMatch.length - 1])[1];
-    const limitTop = +/\btop:\s*(\d+)px/.exec(limitRule)[1];
-    const limitTimerGap = timerTop - (limitTop + limitH);
-
     const addRule = /(?:^|\n)\.add-tab-btn\s*\{([^}]*)\}/.exec(css)[1];
-    const tabRule = /(?:^|\n)\.side-tab\s*\{([^}]*)\}/.exec(css)[1];
     const tabsRule = /(?:^|\n)\.tabs-container\s*\{([^}]*)\}/.exec(css)[1];
-    const addTop = +/\btop:\s*(\d+)px/.exec(addRule)[1];
+    const opPanelRule = /(?:^|\n)\.op-menu-panel\s*\{([^}]*)\}/.exec(css)[1];
     const addH = +/\bheight:\s*(\d+)px/.exec(addRule)[1];
-    const tabH = +/\bheight:\s*(\d+)px/.exec(tabRule)[1];
-    const tabsTop = +/\btop:\s*(\d+)px/.exec(tabsRule)[1];
+    const opGap = +/\bgap:\s*(\d+)px/.exec(opPanelRule)[1];
     const tabsGap = +/\bgap:\s*(\d+)px/.exec(tabsRule)[1];
 
     const addFont = +/\bfont-size:\s*(\d+)px/.exec(addRule)[1];
     const limitFont = +/\bfont-size:\s*(\d+)px/.exec(limitRule)[1];
-    assert.strictEqual(addFont, limitFont, 'розмір шрифту кнопки «додати текст» відповідає кнопці ліміту');
+    assert.strictEqual(addFont, limitFont, 'розмір шрифту кнопки «додати текст» відповідає кнопці сесія');
     assert.strictEqual(addH, 46, 'кнопка «додати текст» компактна по висоті зі збереженням відступів');
-    assert.strictEqual(limitTimerGap, 4);
-    assert.strictEqual(addTop, 122 + 2 * limitTimerGap, 'кнопка «додати» зміщена вниз на дві відстані між лімітом і таймером');
-    assert.strictEqual(tabsTop - (addTop + addH), 6, 'відступ між «додати» і першою вкладкою дорівнює 6px');
+    assert.strictEqual(opGap, 6, 'відступи між блоками в операційному меню дорівнюють 6px');
     assert.strictEqual(tabsGap, 6, 'відстань між вкладками дорівнює 6px');
 });
 test('хрестик видалення всередині вкладки справа, без рамки, з фоном вкладки та інверсією при натисканні', () => {
@@ -945,18 +974,15 @@ test('видалення вкладки працює через вбудован
     assert.strictEqual(doc.querySelectorAll('#side-tabs .side-tab').length, 1);
     assert.strictEqual(doc.querySelector('#side-tabs .side-tab .tab-title-primary').textContent, 'Друга');
 });
-test('меню ліміту відкривається лише через кнопку ліміту часу, а смуга прогресу без підказки і кліку', async () => {
+test('меню ліміту знаходиться в операційному меню під кнопкою сесія, а смуга прогресу без підказки і кліку', async () => {
     const a = await makeApp({ bible_pages: JSON.stringify([{ title: 'A', content: '<p>x</p>' }]) });
     const $ = (id) => a.document.getElementById(id);
     assert.strictEqual($('timer-progress').getAttribute('title'), null, 'смуга прогресу не має підказки при наведенні');
+    assert.strictEqual($('timer-limit-pop').parentElement.id, 'op-menu-panel');
     $('timer-progress').click();
-    assert.strictEqual($('timer-limit-pop').hidden, true, 'клік по смузі не відкриває меню ліміту');
-    $('timer-display').click();
-    assert.strictEqual($('timer-limit-pop').hidden, true, 'клік по дисплею таймера не відкриває меню ліміту');
-    $('timer-limit-btn').click();
-    assert.strictEqual($('timer-limit-pop').hidden, false, 'меню відкривається кнопкою ліміту');
-    $('timer-progress').click();
-    assert.strictEqual($('timer-limit-pop').hidden, true, 'клік по смузі поза меню закриває його');
+    assert.ok(!a.document.body.classList.contains('op-menu-open'), 'клік по смузі не відкриває операційне меню');
+    $('op-menu-btn').click();
+    assert.ok(a.document.body.classList.contains('op-menu-open'), 'кнопка операційного меню відкриває панель з лімітом і таймером');
     const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
     const barCss = /\.timer-progress\s*\{([^}]*)\}/.exec(css)[1];
     assert.ok(!/cursor:\s*pointer/.test(barCss), 'у .timer-progress немає cursor: pointer');
@@ -1026,7 +1052,7 @@ test('мова інтерфейсу змінюється в діалоговом
     assert.ok(a.document.body.classList.contains('no-pages'));
     assert.deepStrictEqual(addBtnLines(), ['додати', 'текст']);
 });
-test('меню ліміту: кнопки хвилин 26x26 над полем вводу, висота поля і кнопки Так 32px, відступи 4px', async () => {
+test('меню ліміту: кнопки хвилин розтягнуті по ширині з однаковим 6px кроком по горизонталі і вертикалі', async () => {
     const a = await makeApp({ bible_pages: JSON.stringify([{ title: 'A', content: '<p>x</p>' }]) });
     const pop = a.document.getElementById('timer-limit-pop');
     const children = [...pop.children];
@@ -1035,11 +1061,16 @@ test('меню ліміту: кнопки хвилин 26x26 над полем �
     assert.strictEqual(presetsIdx, 0, 'кнопки хвилин стоять першими зверху без порожнього label');
     assert.ok(rowIdx > presetsIdx, 'кнопки хвилин розміщені над полем вводу та кнопкою Так');
     const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
-    const popRule = /\.timer-limit-pop\s*\{([^}]*)\}/.exec(css)[1];
-    assert.match(popRule, /width:\s*min\(132px/);
+    const popRule = /(?:^|\n)\.timer-limit-pop\s*\{([^}]*)\}/.exec(css)[1];
+    assert.match(popRule, /width:\s*100%/);
     assert.match(popRule, /padding:\s*4px/);
+    const presetsRule = /(?:^|\n)\.timer-limit-presets\s*\{([^}]*)\}/.exec(css)[1];
+    assert.match(presetsRule, /display:\s*grid/);
+    assert.match(presetsRule, /grid-template-columns:\s*repeat\(4,\s*minmax\(0,\s*1fr\)\)/);
+    assert.match(presetsRule, /gap:\s*6px/);
+    assert.match(presetsRule, /margin-bottom:\s*6px/);
     const presetRule = /\.timer-limit-preset\s*\{([^}]*)\}/.exec(css)[1];
-    assert.match(presetRule, /width:\s*26px/);
+    assert.match(presetRule, /width:\s*100%/);
     assert.match(presetRule, /height:\s*26px/);
     assert.match(presetRule, /line-height:\s*1/);
     assert.match(presetRule, /text-box-trim:\s*trim-both/);
@@ -1059,7 +1090,7 @@ test('зворотній відлік таймера: стартує з обра
     const $ = (id) => a.document.getElementById(id);
     assert.strictEqual($('timer-display').textContent, '30:00', 'початково показує 30:00 за замовчуванням');
 
-    $('timer-limit-btn').click();
+    $('op-menu-btn').click();
     a.document.querySelector('.timer-limit-preset[data-minutes="40"]').click();
     assert.strictEqual($('timer-display').textContent, '40:00', 'зміна ліміту одразу оновлює початковий час');
 
@@ -1177,11 +1208,12 @@ test('відсутня сторінка з фоном, кнопка «додат
 
     const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
     const addCss = /(?:^|\n)\.add-tab-btn\s*\{([^}]*)\}/.exec(css)[1];
-    assert.match(addCss, /top:\s*130px/);
     assert.match(addCss, /height:\s*46px/);
     assert.match(addCss, /font-size:\s*16px/);
     assert.match(addCss, /flex-direction:\s*row/);
     assert.match(addCss, /flex-wrap:\s*wrap/);
+    const opBarCss = /(?:^|\n)\.op-top-bar\s*\{([^}]*)\}/.exec(css)[1];
+    assert.match(opBarCss, /top:\s*14px/);
     const menuOverlayCss = /(?:^|\n)#menuDialog\s*\{([^}]*)\}/.exec(css)[1];
     assert.match(menuOverlayCss, /background-color:\s*transparent/);
     assert.match(menuOverlayCss, /justify-content:\s*flex-end/);

@@ -7,6 +7,7 @@ const LANG_STORAGE_KEY = 'bible_ui_lang';
 const BIBLE_LANG_STORAGE_KEY = 'bible_text_lang';
 const FONT_SCALE_STORAGE_KEY = 'bible_font_scale';
 const LINK_FONT_SCALE_STORAGE_KEY = 'bible_link_font_scale';
+const TIMER_PIN_STORAGE_KEY = 'bible_timer_pinned';
 const FONT_SCALE_MIN = 60;
 const FONT_SCALE_MAX = 180;
 const FONT_SCALE_STEP = 10;
@@ -49,9 +50,13 @@ const I18N = {
         minUnit: 'хв',
         sessionPrefix: 'сесія: ',
         progressAria: 'Прогрес за часом',
-        limitBtnTitle: 'Змінити тривалість смуги прогресу',
+        limitBtnTitle: 'Натисніть — старт/пауза, двічі — скинути',
         limitPopAria: 'Тривалість смуги прогресу',
         limitSaveBtn: 'так',
+        opMenuBtn: 'Операційне меню',
+        timerPinTop: 'відображати',
+        timerPinBottom: 'таймер',
+        timerPinAria: 'Відображати таймер',
         timerStart: 'Старт',
         timerStop: 'Стоп',
         cacheResetConfirm: 'Оновити застосунок до найновішої версії?',
@@ -123,9 +128,13 @@ const I18N = {
         minUnit: 'min',
         sessionPrefix: 'session: ',
         progressAria: 'Time progress',
-        limitBtnTitle: 'Change progress bar duration',
+        limitBtnTitle: 'Click to start/pause, double-click to reset',
         limitPopAria: 'Progress bar duration',
         limitSaveBtn: 'ok',
+        opMenuBtn: 'Operational menu',
+        timerPinTop: 'display',
+        timerPinBottom: 'timer',
+        timerPinAria: 'Display timer',
         timerStart: 'Start',
         timerStop: 'Stop',
         cacheResetConfirm: 'Update the app to the latest version?',
@@ -197,9 +206,13 @@ const I18N = {
         minUnit: 'мин',
         sessionPrefix: 'сессия: ',
         progressAria: 'Прогресс по времени',
-        limitBtnTitle: 'Изменить длительность полосы прогресса',
+        limitBtnTitle: 'Нажмите — старт/пауза, дважды — сбросить',
         limitPopAria: 'Длительность полосы прогресса',
         limitSaveBtn: 'да',
+        opMenuBtn: 'Операционное меню',
+        timerPinTop: 'показывать',
+        timerPinBottom: 'таймер',
+        timerPinAria: 'Показывать таймер',
         timerStart: 'Старт',
         timerStop: 'Стоп',
         cacheResetConfirm: 'Обновить приложение до последней версии?',
@@ -271,9 +284,13 @@ const I18N = {
         minUnit: 'min',
         sessionPrefix: 'sesión: ',
         progressAria: 'Progreso de tiempo',
-        limitBtnTitle: 'Cambiar la duración de la barra de progreso',
+        limitBtnTitle: 'Clic para iniciar/pausar, doble clic para reiniciar',
         limitPopAria: 'Duración de la barra de progreso',
         limitSaveBtn: 'ok',
+        opMenuBtn: 'Menú operativo',
+        timerPinTop: 'mostrar',
+        timerPinBottom: 'temporizador',
+        timerPinAria: 'Mostrar temporizador',
         timerStart: 'Iniciar',
         timerStop: 'Detener',
         cacheResetConfirm: '¿Actualizar la aplicación a la última versión?',
@@ -345,9 +362,13 @@ const I18N = {
         minUnit: 'min',
         sessionPrefix: 'sesja: ',
         progressAria: 'Postęp czasu',
-        limitBtnTitle: 'Zmień czas trwania paska postępu',
+        limitBtnTitle: 'Kliknij — start/pauza, kliknij dwukrotnie — resetuj',
         limitPopAria: 'Czas trwania paska postępu',
         limitSaveBtn: 'ok',
+        opMenuBtn: 'Menu operacyjne',
+        timerPinTop: 'pokazuj',
+        timerPinBottom: 'minutnik',
+        timerPinAria: 'Pokazuj minutnik',
         timerStart: 'Start',
         timerStop: 'Stop',
         cacheResetConfirm: 'Zaktualizować aplikację do najnowszej wersji?',
@@ -446,7 +467,6 @@ let pageScrolls = [];
 let currentPageIndex = null;  // null = жодна сторінка не відкрита
 let lastPageIndex = 0;        // остання відкрита вкладка для повернення з меню
 let scrollSaveTimer = null;
-let syncScrollHiding = null;
 let defaultContentHtml = '';
 let tooltip = null;
 let tooltipLink = null;
@@ -1643,7 +1663,8 @@ function setAddButtonLabel(btn, topText, bottomText) {
 function syncSidebarWidth() {
     const limitBtn = $('timer-limit-btn');
     const addBtn = $('add-tab-btn');
-    let maxW = 128;
+    const opPanel = $('op-menu-panel');
+    let maxW = 148;
     if (limitBtn && typeof limitBtn.getBoundingClientRect === 'function') {
         const prevWidth = limitBtn.style.width;
         const prevHidden = limitBtn.hidden;
@@ -1666,6 +1687,8 @@ function syncSidebarWidth() {
         limitBtn.style.width = prevWidth;
     }
     if (addBtn && typeof addBtn.getBoundingClientRect === 'function') {
+        const prevPanelDisplay = opPanel ? opPanel.style.display : '';
+        const prevPanelVis = opPanel ? opPanel.style.visibility : '';
         const prevHidden = addBtn.hidden;
         const prevVis = addBtn.style.visibility;
         const prevWidth = addBtn.style.width;
@@ -1675,6 +1698,10 @@ function syncSidebarWidth() {
         const bottomEl = addBtn.querySelector('.add-btn-bottom');
         const prevTop = topEl ? topEl.textContent : addBtn.textContent;
         const prevBottom = bottomEl ? bottomEl.textContent : '';
+        if (opPanel) {
+            opPanel.style.visibility = 'hidden';
+            opPanel.style.display = 'flex';
+        }
         addBtn.style.visibility = 'hidden';
         addBtn.hidden = false;
         addBtn.style.width = 'max-content';
@@ -1693,6 +1720,10 @@ function syncSidebarWidth() {
         addBtn.style.width = prevWidth;
         addBtn.style.flexDirection = prevDir;
         addBtn.style.flexWrap = prevWrap;
+        if (opPanel) {
+            opPanel.style.display = prevPanelDisplay;
+            opPanel.style.visibility = prevPanelVis;
+        }
     }
     if (document.documentElement) {
         document.documentElement.style.setProperty('--sidebar-width', maxW + 'px');
@@ -1739,14 +1770,12 @@ function renderTabs() {
 
 function showEmptyState() {
     hideTooltip();
-    closeLimitEditor();
     currentPageIndex = null;
     $('textcontent').innerHTML = '';
     resetTimer();
     renderTabs();
     updateTimerVisibility();
     scrollToY(0);
-    if (syncScrollHiding) syncScrollHiding();
 }
 
 function loadPage(index) {
@@ -1761,7 +1790,6 @@ function loadPage(index) {
     renderTabs();
     updateTimerVisibility();
     scrollToY(pageScrolls[index] || 0);
-    if (syncScrollHiding) syncScrollHiding();
 }
 
 let pendingConfirmAction = null;
@@ -2042,38 +2070,66 @@ function refreshLimitLabel() {
 function setPlannedMinutes(n) {
     if (!(n >= PLANNED_MIN && n <= PLANNED_MAX)) return false;
     try { localStorage.setItem(PLANNED_MINUTES_KEY, String(n)); } catch (e) { /* ignore */ }
+    const input = $('timer-limit-input');
+    if (input) {
+        input.classList.remove('invalid');
+        input.value = String(+n.toFixed(1));
+    }
     refreshLimitLabel();
     updateTimerDisplay();
     return true;
 }
 
-function closeLimitEditor() {
-    const pop = $('timer-limit-pop');
-    if (pop) pop.hidden = true;
-}
-
-function openLimitEditor() {
-    const pop = $('timer-limit-pop');
-    const input = $('timer-limit-input');
-    if (!pop || !input) return;
-    closeLangMenu();
-    pop.hidden = false;
-    input.classList.remove('invalid');
-    input.value = String(+plannedMinutes().toFixed(1));
-    input.focus();
-    input.select();
-}
-
 function saveLimitFromInput() {
     const input = $('timer-limit-input');
+    if (!input) return false;
     const n = parseFloat(String(input.value).replace(',', '.'));
     if (!setPlannedMinutes(n)) {
         input.classList.add('invalid');
         input.focus();
         return false;
     }
-    closeLimitEditor();
     return true;
+}
+
+function isOpMenuOpen() {
+    return !!(document.body && document.body.classList.contains('op-menu-open'));
+}
+
+function openOpMenu() {
+    if (document.body) document.body.classList.add('op-menu-open');
+    const btn = $('op-menu-btn');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    syncSidebarWidth();
+}
+
+function closeOpMenu() {
+    if (document.body) document.body.classList.remove('op-menu-open');
+    const btn = $('op-menu-btn');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+}
+
+function toggleOpMenu() {
+    if (isOpMenuOpen()) closeOpMenu();
+    else openOpMenu();
+}
+
+function loadTimerPinned() {
+    try {
+        return localStorage.getItem(TIMER_PIN_STORAGE_KEY) === '1';
+    } catch (e) {
+        return false;
+    }
+}
+
+function applyTimerPinned(pinned, opts) {
+    const next = !!pinned;
+    if (!opts || !opts.skipSave) {
+        try { localStorage.setItem(TIMER_PIN_STORAGE_KEY, next ? '1' : '0'); } catch (e) { /* ignore */ }
+    }
+    if (document.body) document.body.classList.toggle('timer-pinned', next);
+    const cb = $('timer-pin-checkbox');
+    if (cb) cb.checked = next;
 }
 
 function setupTimerProgress() {
@@ -2091,38 +2147,30 @@ function setupTimerProgress() {
     bar.appendChild(fill);
     document.body.appendChild(bar);
 
-    // кнопка з поточною тривалістю поруч із таймером
-    const limitBtn = document.createElement('button');
-    limitBtn.type = 'button';
-    limitBtn.id = 'timer-limit-btn';
-    limitBtn.className = 'timer-limit-btn';
-    limitBtn.hidden = false;
-    limitBtn.title = t('limitBtnTitle');
-    document.body.appendChild(limitBtn);
+    // кнопка «сесія» у верхній панелі керує стартом/паузою (клік) і скиданням (подвійний клік)
+    let limitBtn = $('timer-limit-btn');
+    if (!limitBtn) {
+        limitBtn = document.createElement('button');
+        limitBtn.type = 'button';
+        limitBtn.id = 'timer-limit-btn';
+        limitBtn.className = 'timer-limit-btn';
+        limitBtn.hidden = false;
+        limitBtn.title = t('limitBtnTitle');
+        document.body.appendChild(limitBtn);
+    }
 
-    // панель налаштування
-    const pop = document.createElement('div');
-    pop.id = 'timer-limit-pop';
-    pop.className = 'timer-limit-pop';
-    pop.hidden = true;
-    pop.setAttribute('role', 'dialog');
-    pop.setAttribute('aria-label', t('limitPopAria'));
-    const row = document.createElement('div');
-    row.className = 'timer-limit-row';
-    const input = document.createElement('input');
-    input.id = 'timer-limit-input';
-    input.setAttribute('aria-label', t('limitPopAria'));
-    // текстове поле з числовою клавіатурою: приймає і «7,5», і «7.5» (type=number у деяких браузерах не приймає кому)
-    input.type = 'text';
-    input.inputMode = 'decimal';
-    input.autocomplete = 'off';
-    input.maxLength = 7;
-    const save = document.createElement('button');
-    save.type = 'button';
-    save.id = 'timer-limit-save';
-    save.className = 'timer-limit-save';
-    save.textContent = t('limitSaveBtn');
-    row.append(input, save);
+    // панель вибору ліміту часу всередині операційного меню під кнопкою «сесія»
+    let pop = $('timer-limit-pop');
+    if (!pop) {
+        pop = document.createElement('div');
+        pop.id = 'timer-limit-pop';
+        pop.className = 'timer-limit-pop';
+        pop.setAttribute('role', 'group');
+        pop.setAttribute('aria-label', t('limitPopAria'));
+        document.body.appendChild(pop);
+    }
+    pop.hidden = false;
+
     const presets = document.createElement('div');
     presets.className = 'timer-limit-presets';
     for (const m of PLANNED_PRESETS) {
@@ -2133,29 +2181,43 @@ function setupTimerProgress() {
         b.textContent = String(m);
         presets.appendChild(b);
     }
-    pop.append(presets, row);
-    document.body.appendChild(pop);
+    const row = document.createElement('div');
+    row.className = 'timer-limit-row';
+    const input = document.createElement('input');
+    input.id = 'timer-limit-input';
+    input.setAttribute('aria-label', t('limitPopAria'));
+    // текстове поле з числовою клавіатурою: приймає і «7,5», і «7.5» (type=number у деяких браузерах не приймає кому)
+    input.type = 'text';
+    input.inputMode = 'decimal';
+    input.autocomplete = 'off';
+    input.maxLength = 7;
+    input.value = String(+plannedMinutes().toFixed(1));
+    const save = document.createElement('button');
+    save.type = 'button';
+    save.id = 'timer-limit-save';
+    save.className = 'timer-limit-save';
+    save.textContent = t('limitSaveBtn');
+    row.append(input, save);
+    pop.replaceChildren(presets, row);
     refreshLimitLabel();
 
-    const toggle = () => (pop.hidden ? openLimitEditor() : closeLimitEditor());
-    limitBtn.addEventListener('click', toggle);
+    limitBtn.addEventListener('click', (e) => {
+        if (e && e.detail >= 2) return;
+        toggleTimer();
+    });
+    limitBtn.addEventListener('dblclick', (e) => {
+        if (e) e.preventDefault();
+        flashButton(limitBtn);
+        resetTimer();
+    });
     save.addEventListener('click', saveLimitFromInput);
     input.addEventListener('input', () => input.classList.remove('invalid'));
     input.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') { e.preventDefault(); saveLimitFromInput(); }
-        else if (e.key === 'Escape') { e.preventDefault(); closeLimitEditor(); }
     });
     presets.addEventListener('click', (e) => {
         const b = e.target.closest('.timer-limit-preset');
-        if (b && setPlannedMinutes(+b.dataset.minutes)) closeLimitEditor();
-    });
-    // клік поза панеллю закриває її
-    document.addEventListener('click', (e) => {
-        if (pop.hidden) return;
-        if (!e.target.closest('#timer-limit-pop, #timer-limit-btn')) closeLimitEditor();
-    });
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !pop.hidden) closeLimitEditor();
+        if (b) setPlannedMinutes(+b.dataset.minutes);
     });
 }
 
@@ -2216,7 +2278,7 @@ function resetTimer() {
     updateTimerDisplay();
 }
 
-// Таймер, смуга прогресу, кнопка ліміту, «додати текст» і «Меню» видно завжди (зокрема й до появи першого документа)
+// Панель кнопок і таймер видно згідно зі станом операційного меню, а «Сесія», операційне меню, смуга прогресу й «Меню» видно завжди
 function updateTimerVisibility() {
     const box = $('pwa-timer');
     if (box) box.hidden = false;
@@ -2224,70 +2286,17 @@ function updateTimerVisibility() {
     if (bar) bar.hidden = false;
     const limitBtn = $('timer-limit-btn');
     if (limitBtn) limitBtn.hidden = false;
+    const opMenuBtn = $('op-menu-btn');
+    if (opMenuBtn) opMenuBtn.hidden = false;
     const addBtn = $('add-tab-btn');
     if (addBtn) addBtn.hidden = false;
     const menuBtn = $('menu-btn');
     if (menuBtn) menuBtn.hidden = false;
 }
 
-/* ---------- Закладки й кнопка «+» ховаються під час прокрутки вниз і з'являються при підведенні курсора до лівого краю ---------- */
-function setupScrollHiding() {
-    const HIDE_AFTER = 12; // px: скільки прокрутити, щоб сховати
-    const SHOW_BELOW = 4;  // px: показуємо лише коли сторінка майже на самому початку
-    const EDGE_REVEAL_X = 22; // px від лівого краю (від 5px до краю з запасом для зручності)
-    let hidden = false;
-    let revealed = false;
+/* ---------- Збереження позиції прокрутки (кнопки не ховаються при гортанні) ---------- */
+function setupScrollSaving() {
     let waiting = false;
-
-    const setRevealed = (next) => {
-        if (revealed === next) return;
-        revealed = next;
-        document.body.classList.toggle('edge-reveal', next);
-        if (next) syncTabMarquees();
-    };
-
-    const getTimerZoneRange = () => {
-        let top = 0;
-        let bottom = 130;
-        const limitBtn = $('timer-limit-btn');
-        const timerBox = $('pwa-timer');
-        if (limitBtn && !limitBtn.hidden && typeof limitBtn.getBoundingClientRect === 'function') {
-            const r = limitBtn.getBoundingClientRect();
-            if (r.height > 0) top = Math.min(top, Math.max(0, r.top - 10));
-        }
-        if (timerBox && !timerBox.hidden && typeof timerBox.getBoundingClientRect === 'function') {
-            const r = timerBox.getBoundingClientRect();
-            if (r.height > 0) bottom = Math.max(bottom, r.bottom + 8);
-        }
-        return { top, bottom };
-    };
-
-    const isInsideSidebarControls = (x, y, target) => {
-        if (target && target.closest && target.closest('#pwa-timer, #add-tab-btn, #side-tabs, #timer-limit-btn, #timer-limit-pop, #menu-btn')) {
-            return true;
-        }
-        for (const id of ['timer-limit-btn', 'pwa-timer', 'add-tab-btn', 'side-tabs', 'timer-limit-pop']) {
-            const el = $(id);
-            if (!el || el.hidden || typeof el.getBoundingClientRect !== 'function') continue;
-            const r = el.getBoundingClientRect();
-            if (r.width > 0 && r.height > 0 && x >= 0 && x <= r.right + 12 && y >= r.top - 6 && y <= r.bottom + 6) {
-                return true;
-            }
-        }
-        return false;
-    };
-
-    const applyScrollHiding = (y) => {
-        if (!hidden && y > HIDE_AFTER) { hidden = true; document.body.classList.add('scrolled-down'); }
-        else if (hidden && y <= SHOW_BELOW) {
-            hidden = false;
-            document.body.classList.remove('scrolled-down');
-            setRevealed(false);
-        }
-    };
-
-    syncScrollHiding = () => applyScrollHiding(getScrollY());
-
     const update = () => {
         waiting = false;
         const y = getScrollY();
@@ -2295,7 +2304,6 @@ function setupScrollHiding() {
             pageScrolls[currentPageIndex] = y;
             scheduleSavePageScrolls();
         }
-        applyScrollHiding(y);
     };
     window.addEventListener('scroll', () => {
         if (!waiting) {
@@ -2304,30 +2312,9 @@ function setupScrollHiding() {
             else update();
         }
     }, { passive: true });
-    document.addEventListener('mousemove', (e) => {
-        if (!hidden) return;
-        const x = e.clientX;
-        const y = e.clientY;
-        const zone = getTimerZoneRange();
-        const inEdgeTimerZone = x >= 0 && x <= EDGE_REVEAL_X && y >= zone.top && y <= zone.bottom;
-        const pop = $('timer-limit-pop');
-        const popOpen = pop && !pop.hidden;
-        if (revealed) {
-            if (!inEdgeTimerZone && !popOpen && !isInsideSidebarControls(x, y, e.target)) {
-                setRevealed(false);
-            }
-        } else if (inEdgeTimerZone) {
-            setRevealed(true);
-        }
-    }, { passive: true });
-    document.addEventListener('mouseleave', () => {
-        const pop = $('timer-limit-pop');
-        if (revealed && (!pop || pop.hidden)) setRevealed(false);
-    });
     window.addEventListener('resize', () => {
         syncSidebarWidth();
     });
-    update();
 }
 
 /* ---------- Версія, service worker ---------- */
@@ -2437,7 +2424,6 @@ function closeIosInstallDialog() {
 
 function openMenuDialog() {
     closeLangMenu();
-    closeLimitEditor();
     closeAbbrMenu();
     closeMenuLangList();
     closeFontMenu();
@@ -2691,7 +2677,6 @@ function toggleLangMenu() {
     if (!menu || !curBtn) return;
     const opening = menu.hidden;
     if (opening) {
-        closeLimitEditor();
         closeAbbrMenu();
     }
     menu.hidden = !opening;
@@ -2792,6 +2777,17 @@ function applyLanguage(lang, opts) {
     const limitSave = $('timer-limit-save');
     if (limitSave) limitSave.textContent = t('limitSaveBtn');
     refreshLimitLabel();
+    const opMenuBtn = $('op-menu-btn');
+    if (opMenuBtn) {
+        opMenuBtn.title = t('opMenuBtn');
+        opMenuBtn.setAttribute('aria-label', t('opMenuBtn'));
+    }
+    const pinTop = document.querySelector('#timer-pin-label .timer-pin-top');
+    if (pinTop) pinTop.textContent = t('timerPinTop');
+    const pinBottom = document.querySelector('#timer-pin-label .timer-pin-bottom');
+    if (pinBottom) pinBottom.textContent = t('timerPinBottom');
+    const pinCheckbox = $('timer-pin-checkbox');
+    if (pinCheckbox) pinCheckbox.setAttribute('aria-label', t('timerPinAria'));
 
     const resetTimerBtn = $('resetTimerBtn');
     if (resetTimerBtn) {
@@ -2945,6 +2941,8 @@ function init() {
         });
     }
 
+    on('op-menu-btn', 'click', toggleOpMenu);
+    on('timer-pin-checkbox', 'change', (e) => applyTimerPinned(e.target.checked));
     on('add-tab-btn', 'click', openAddDialog);
     on('menu-btn', 'click', openMenuDialog);
     on('menu-close', 'click', closeMenuDialog);
@@ -3037,13 +3035,16 @@ function init() {
         if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('inputArea').focus(); }
     });
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && $('addDialog').style.display === 'flex') closeAddDialog();
-        if (e.key === 'Escape' && $('menuDialog') && $('menuDialog').style.display === 'flex') closeMenuDialog();
-        if (e.key === 'Escape' && $('iosInstallDialog') && $('iosInstallDialog').style.display === 'flex') closeIosInstallDialog();
-        if (e.key === 'Escape' && $('aboutDialog') && $('aboutDialog').style.display === 'flex') closeAboutDialog();
-        if (e.key === 'Escape' && $('abbrDialog') && $('abbrDialog').style.display === 'flex') closeAbbrDialog();
-        if (e.key === 'Escape' && $('confirmDialog') && $('confirmDialog').style.display === 'flex') closeConfirmDialog();
-        if (e.key === 'Escape' && $('lang-menu') && !$('lang-menu').hidden) closeLangMenu();
+        if (e.key !== 'Escape') return;
+        let closedModal = false;
+        if ($('addDialog').style.display === 'flex') { closeAddDialog(); closedModal = true; }
+        if ($('menuDialog') && $('menuDialog').style.display === 'flex') { closeMenuDialog(); closedModal = true; }
+        if ($('iosInstallDialog') && $('iosInstallDialog').style.display === 'flex') { closeIosInstallDialog(); closedModal = true; }
+        if ($('aboutDialog') && $('aboutDialog').style.display === 'flex') { closeAboutDialog(); closedModal = true; }
+        if ($('abbrDialog') && $('abbrDialog').style.display === 'flex') { closeAbbrDialog(); closedModal = true; }
+        if ($('confirmDialog') && $('confirmDialog').style.display === 'flex') { closeConfirmDialog(); closedModal = true; }
+        if ($('lang-menu') && !$('lang-menu').hidden) { closeLangMenu(); closedModal = true; }
+        if (!closedModal && isOpMenuOpen()) closeOpMenu();
     });
 
     const tabs = $('side-tabs');
@@ -3070,12 +3071,13 @@ function init() {
         }
     });
     window.addEventListener('pagehide', saveCurrentPageScroll);
-    setupScrollHiding();
+    setupScrollSaving();
     setupFileImport();
     setupTimerProgress();
     setupPwaInstall();
 
     resetTimer();
+    applyTimerPinned(loadTimerPinned(), { skipSave: true });
     applyFontScale(loadFontScale(), { skipSave: true });
     applyLinkFontScale(loadLinkFontScale(), { skipSave: true });
     applyLanguage(currentLang, { skipPageReload: true });

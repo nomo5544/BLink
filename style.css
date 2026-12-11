@@ -18,42 +18,35 @@ body {
 }
 
 :root {
-    --sidebar-width: 128px;
+    --sidebar-width: 148px;
+    --op-panel-width: calc(var(--sidebar-width) + 32px);
     --link-font-scale: 1;
 }
 
 .tabs-container {
-    position: fixed;
-    left: 5px;
-    top: 182px;
     display: flex;
     flex-direction: column;
     gap: 6px;
-    z-index: 100; /* Піднімаємо вище за все */
-    width: var(--sidebar-width);
-    pointer-events: auto; /* Дозволяємо кліки */
+    width: 100%;
+    pointer-events: auto;
 }
 .tabs-container[hidden] {
     display: none;
 }
 
 /* Додайте це на початку, щоб ширина завжди рахувалася однаково */
-.side-tab, .add-tab-btn, .timer-container, .timer-limit-btn {
+.side-tab, .add-tab-btn, .timer-container, .timer-limit-btn, .timer-limit-pop, .op-menu-panel {
     box-sizing: border-box;
 }
 
 /* 4. Кнопка «додати текст» */
 .add-tab-btn {
-    position: fixed;
-    top: 130px;
-    left: 5px;
-    z-index: 3000;
     background: #fff;
     border: 1px solid #8b4513;
     padding: 4px;
     border-radius: 6px;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-    width: var(--sidebar-width);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    width: 100%;
     height: 46px;
     text-align: center;
     box-sizing: border-box;
@@ -84,7 +77,7 @@ body {
 .side-tab {
     position: relative;
     background: #fff;
-    width: var(--sidebar-width);
+    width: 100%;
     height: 28px;
     padding: 4px;
     writing-mode: horizontal-tb;
@@ -102,7 +95,7 @@ body {
 
 .side-tab.active {
     background: #F7E7CE;
-    width: var(--sidebar-width);
+    width: 100%;
     color: #3b1c04;
     border-color: #8b4513;
     box-shadow: 0 3px 8px rgba(0,0,0,0.14);
@@ -344,18 +337,14 @@ body {
     opacity: 1;
 }
 
-/* --- ТАЙМЕР (Фінальна фіксація без "стрибків") --- */
+/* --- ТАЙМЕР --- */
 .timer-container {
-    position: fixed;
-    top: 8px;
-    left: 5px;
-    z-index: 3000;
     background: #fff;
     border: 1px solid #8b4513;
     padding: 4px;
     border-radius: 8px;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-    width: var(--sidebar-width);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    width: 100%;
     box-sizing: border-box;
 }
 
@@ -364,8 +353,8 @@ body {
     color: #2c3e50;
     line-height: 34px;
     text-align: center;
-    margin-top: 4px;
-    margin-bottom: 0;
+    margin-top: 0;
+    margin-bottom: 4px;
     font-variant-numeric: tabular-nums;
 }
 .timer-display.overtime {
@@ -799,26 +788,39 @@ body {
     }
 }
 
-/* Закладки, кнопка «+», таймер і кнопка «Меню» зникають вгору при прокручуванні вниз і з'являються на самому початку сторінки або при підведенні курсора до лівого краю в області таймера */
-.tabs-container, .add-tab-btn, .timer-container, .menu-btn {
-    transition: transform 0.25s ease, opacity 0.25s ease, visibility 0s linear 0s;
-}
-body.scrolled-down:not(.edge-reveal) .tabs-container,
-body.scrolled-down:not(.edge-reveal) .add-tab-btn,
-body.scrolled-down:not(.edge-reveal) .timer-container,
-body.scrolled-down:not(.edge-reveal) .menu-btn {
-    transform: translateY(-48px);
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    transition: transform 0.25s ease, opacity 0.25s ease, visibility 0s linear 0.25s;
-}
-
 /* ===== Таймер: кнопки скидання й старт/стоп, смуга прогресу ===== */
 
-/* Трохи нижче, щоб смуга прогресу вгорі не торкалася таймера */
-.timer-container {
-    top: 44px;
+.timer-pin-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: 6px;
+    padding-top: 5px;
+    border-top: 1px solid rgba(139, 69, 19, 0.2);
+    color: #5d2e0a;
+    font-size: 12px;
+    line-height: 1.15;
+    cursor: pointer;
+    user-select: none;
+}
+.timer-pin-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+}
+.timer-pin-line {
+    display: block;
+    white-space: nowrap;
+}
+.timer-pin-checkbox {
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: #8b4513;
+    cursor: pointer;
 }
 
 /* Колір кнопок при натисканні й активному стані — як у кнопки активної мови (#F7E7CE) */
@@ -912,13 +914,99 @@ body.scrolled-down:not(.edge-reveal) .menu-btn {
     color: #c0392b;
 }
 
-/* ===== Час для смуги прогресу: кнопка «Ліміт» і панель налаштування ===== */
-.timer-limit-btn {
+/* ===== Операційне меню, кнопка «Сесія» і панель налаштування часу ===== */
+.op-top-bar {
     position: fixed;
     top: 14px;
     left: 5px;
-    width: var(--sidebar-width);
     z-index: 3000;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+.op-menu-btn {
+    width: 28px;
+    height: 26px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid #8b4513;
+    background: #fff;
+    color: #5d2e0a;
+    border-radius: 6px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    cursor: pointer;
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+.op-menu-btn:active,
+.op-menu-btn[aria-expanded="true"] {
+    background-color: #F7E7CE;
+    color: #3b1c04;
+}
+.op-menu-icon {
+    display: block;
+}
+.op-menu-panel {
+    position: fixed;
+    top: 44px;
+    left: 5px;
+    z-index: 3000;
+    width: var(--op-panel-width);
+    max-height: calc(100vh - 52px);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px;
+    background: #fff;
+    border: 1px solid #8b4513;
+    border-radius: 10px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+    box-sizing: border-box;
+    pointer-events: auto;
+}
+.op-menu-panel > * {
+    pointer-events: auto;
+    flex-shrink: 0;
+}
+body:not(.op-menu-open):not(.timer-pinned) .op-menu-panel {
+    display: none;
+}
+body:not(.op-menu-open).timer-pinned .op-menu-panel {
+    display: flex;
+    width: var(--sidebar-width);
+    overflow: visible;
+    padding: 0;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    pointer-events: none;
+}
+body:not(.op-menu-open).timer-pinned .op-menu-panel > :not(#pwa-timer) {
+    display: none;
+}
+body:not(.op-menu-open).timer-pinned #pwa-timer {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 0;
+    width: var(--sidebar-width);
+}
+body:not(.op-menu-open).timer-pinned #pwa-timer .timer-controls,
+body:not(.op-menu-open).timer-pinned #pwa-timer .timer-pin-row {
+    display: none;
+}
+body:not(.op-menu-open).timer-pinned #pwa-timer .timer-display {
+    margin: 0;
+}
+
+.timer-limit-btn {
+    width: var(--sidebar-width);
     height: 26px;
     padding: 0 4px;
     font-family: inherit;
@@ -947,17 +1035,13 @@ body.scrolled-down:not(.edge-reveal) .menu-btn {
 }
 
 .timer-limit-pop {
-    position: fixed;
-    top: 14px;
-    left: calc(var(--sidebar-width) + 12px);
-    z-index: 3500;
-    width: min(132px, calc(100vw - 40px));
+    width: 100%;
     box-sizing: border-box;
     padding: 4px;
     background: #fff;
     border: 1px solid #8b4513;
     border-radius: 8px;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
 }
 .timer-limit-pop[hidden] {
     display: none;
@@ -999,8 +1083,8 @@ body.scrolled-down:not(.edge-reveal) .menu-btn {
     cursor: pointer;
 }
 .timer-limit-presets {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     width: 100%;
     gap: 6px;
     margin-bottom: 6px;
@@ -1010,7 +1094,8 @@ body.scrolled-down:not(.edge-reveal) .menu-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 26px;
+    width: 100%;
+    min-width: 26px;
     height: 26px;
     padding: 0;
     box-sizing: border-box;
@@ -1240,7 +1325,7 @@ body.scrolled-down:not(.edge-reveal) .menu-btn {
     cursor: pointer;
     white-space: nowrap;
     box-sizing: border-box;
-    transition: transform 0.25s ease, opacity 0.25s ease, visibility 0s linear 0s, background-color 0.2s ease, color 0.2s ease;
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
 .menu-btn:active {
     background-color: #F7E7CE;
