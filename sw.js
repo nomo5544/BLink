@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bible-app-v1.0254';
+const CACHE_NAME = 'bible-app-v1.0255';
 const DATA_CACHE = 'bible-data-v1';
 
 // Оболонка застосунку — невеликі файли, необхідні для миттєвого запуску офлайн
