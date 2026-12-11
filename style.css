@@ -1003,7 +1003,14 @@ body:not(.op-menu-open).timer-pinned #pwa-timer .timer-pin-row {
 }
 body:not(.op-menu-open).timer-pinned #pwa-timer .timer-display {
     margin: 0;
-    text-shadow: 0 0 4px #fff, 0 0 8px #fff, 0 0 12px #fff;
+    text-shadow:
+        0 0 2px #fff,
+        0 0 3px #fff,
+        0 0 5px #fff,
+        0 0 8px #fff,
+        0 0 12px #fff,
+        0 0 16px #fff,
+        0 0 20px #fff;
 }
 
 .timer-limit-btn {
@@ -1122,11 +1129,11 @@ body:not(.op-menu-open).timer-pinned #pwa-timer .timer-display {
     background-color: transparent;
     justify-content: flex-end;
     align-items: flex-start;
-    padding: 44px 57px 16px 12px;
+    padding: 44px 5px 16px 12px;
 }
 #menuDialog .menu-modal {
     width: 180px;
-    max-width: calc(100vw - 70px);
+    max-width: calc(100vw - 20px);
     padding: 10px;
     border: 1px solid #8b4513;
     border-radius: 10px;
@@ -1318,7 +1325,8 @@ body:not(.op-menu-open).timer-pinned #pwa-timer .timer-display {
     box-sizing: border-box;
     transition: background-color 0.2s ease, color 0.2s ease;
 }
-.menu-btn:active {
+.menu-btn:active,
+.menu-btn[aria-expanded="true"] {
     background-color: #F7E7CE;
     color: #3b1c04;
 }

@@ -782,7 +782,8 @@ test('операційне меню, чекбокс «відображати т�
     assert.match(css, /body:not\(\.op-menu-open\)\.timer-pinned\s+#pwa-timer\s*\{[^}]*background:\s*transparent[^}]*border:\s*none/);
     assert.match(css, /body:not\(\.op-menu-open\)\.timer-pinned\s+#pwa-timer\s+\.timer-controls,\s*body:not\(\.op-menu-open\)\.timer-pinned\s+#pwa-timer\s+\.timer-pin-row\s*\{\s*display:\s*none;/);
     const pinnedDisplayRule = /body:not\(\.op-menu-open\)\.timer-pinned\s+#pwa-timer\s+\.timer-display\s*\{([^}]*)\}/.exec(css)[1];
-    assert.match(pinnedDisplayRule, /text-shadow:\s*0\s+0\s+\d+px\s+#fff/i, 'біла рівномірна тінь навколо цифр таймера');
+    assert.match(pinnedDisplayRule, /text-shadow:[^;]*0\s+0\s+2px\s+#fff/i, 'густа біла рівномірна тінь навколо цифр таймера');
+    assert.match(pinnedDisplayRule, /0\s+0\s+20px\s+#fff/i);
 });
 test('позиція прокрутки зберігається для кожної сторінки окремо при перемиканні та перезавантаженні', async () => {
     const a = await makeApp({
@@ -1153,8 +1154,10 @@ test('відсутня сторінка з фоном, кнопка «додат
     assert.strictEqual($('menu-btn').title, 'Меню');
     assert.strictEqual($('menuDialog').style.display, 'none');
 
+    assert.strictEqual($('menu-btn').getAttribute('aria-expanded'), 'false');
     $('menu-btn').click();
     assert.strictEqual($('menuDialog').style.display, 'flex');
+    assert.strictEqual($('menu-btn').getAttribute('aria-expanded'), 'true', 'кнопка меню підсвічена як активна');
     assert.deepStrictEqual([...a.document.querySelectorAll('#menuDialog .menu-item-btn')].map(el => el.id), ['menu-abbr-toggle', 'menu-lang-toggle', 'menu-font-toggle', 'menu-install-btn', 'about-btn']);
     assert.deepStrictEqual([...a.document.querySelectorAll('#menu-lang-list .menu-lang-btn')].map(b => b.dataset.lang), ['uk', 'en', 'ru', 'es', 'pl']);
     assert.strictEqual($('menu-abbr-toggle').textContent, 'Скорочення');
@@ -1226,6 +1229,10 @@ test('відсутня сторінка з фоном, кнопка «додат
     const menuOverlayCss = /(?:^|\n)#menuDialog\s*\{([^}]*)\}/.exec(css)[1];
     assert.match(menuOverlayCss, /background-color:\s*transparent/);
     assert.match(menuOverlayCss, /justify-content:\s*flex-end/);
+    assert.match(menuOverlayCss, /padding:\s*44px\s+5px\s+16px\s+12px/, 'меню програми вирівняне по правому краю кнопки вибору мов перекладу (5px)');
+    const menuBtnActiveRule = /(?:^|\n)\.menu-btn:active,\s*\.menu-btn\[aria-expanded="true"\]\s*\{([^}]*)\}/.exec(css)[1];
+    assert.match(menuBtnActiveRule, /background-color:\s*#F7E7CE/i);
+    assert.match(menuBtnActiveRule, /color:\s*#3b1c04/i);
     const menuModalCss = /(?:^|\n)#menuDialog\s+\.menu-modal\s*\{([^}]*)\}/.exec(css)[1];
     assert.match(menuModalCss, /width:\s*180px/);
     assert.ok(!/body\.no-pages\s+\.add-tab-btn/.test(css), 'кнопка додати текст не повинна зміщуватися догори без вкладок');

@@ -2429,6 +2429,8 @@ function openMenuDialog() {
     closeAbbrMenu();
     closeMenuLangList();
     closeFontMenu();
+    const btn = $('menu-btn');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
     const dialog = $('menuDialog');
     if (dialog) dialog.style.display = 'flex';
 }
@@ -2437,6 +2439,8 @@ function closeMenuDialog() {
     closeAbbrMenu();
     closeMenuLangList();
     closeFontMenu();
+    const btn = $('menu-btn');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
     const dialog = $('menuDialog');
     if (dialog) dialog.style.display = 'none';
 }
