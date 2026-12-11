@@ -54,9 +54,10 @@ const I18N = {
         limitPopAria: 'Тривалість смуги прогресу',
         limitSaveBtn: 'так',
         opMenuBtn: 'Операційне меню',
+        timerPinText: 'відображати',
         timerPinTop: 'відображати',
-        timerPinBottom: 'таймер',
-        timerPinAria: 'Відображати таймер',
+        timerPinBottom: '',
+        timerPinAria: 'Відображати',
         timerStart: 'Старт',
         timerStop: 'Стоп',
         cacheResetConfirm: 'Оновити застосунок до найновішої версії?',
@@ -132,9 +133,10 @@ const I18N = {
         limitPopAria: 'Progress bar duration',
         limitSaveBtn: 'ok',
         opMenuBtn: 'Operational menu',
+        timerPinText: 'display',
         timerPinTop: 'display',
-        timerPinBottom: 'timer',
-        timerPinAria: 'Display timer',
+        timerPinBottom: '',
+        timerPinAria: 'Display',
         timerStart: 'Start',
         timerStop: 'Stop',
         cacheResetConfirm: 'Update the app to the latest version?',
@@ -210,9 +212,10 @@ const I18N = {
         limitPopAria: 'Длительность полосы прогресса',
         limitSaveBtn: 'да',
         opMenuBtn: 'Операционное меню',
+        timerPinText: 'показывать',
         timerPinTop: 'показывать',
-        timerPinBottom: 'таймер',
-        timerPinAria: 'Показывать таймер',
+        timerPinBottom: '',
+        timerPinAria: 'Показывать',
         timerStart: 'Старт',
         timerStop: 'Стоп',
         cacheResetConfirm: 'Обновить приложение до последней версии?',
@@ -288,9 +291,10 @@ const I18N = {
         limitPopAria: 'Duración de la barra de progreso',
         limitSaveBtn: 'ok',
         opMenuBtn: 'Menú operativo',
+        timerPinText: 'mostrar',
         timerPinTop: 'mostrar',
-        timerPinBottom: 'temporizador',
-        timerPinAria: 'Mostrar temporizador',
+        timerPinBottom: '',
+        timerPinAria: 'Mostrar',
         timerStart: 'Iniciar',
         timerStop: 'Detener',
         cacheResetConfirm: '¿Actualizar la aplicación a la última versión?',
@@ -366,9 +370,10 @@ const I18N = {
         limitPopAria: 'Czas trwania paska postępu',
         limitSaveBtn: 'ok',
         opMenuBtn: 'Menu operacyjne',
+        timerPinText: 'pokazuj',
         timerPinTop: 'pokazuj',
-        timerPinBottom: 'minutnik',
-        timerPinAria: 'Pokazuj minutnik',
+        timerPinBottom: '',
+        timerPinAria: 'Pokazuj',
         timerStart: 'Start',
         timerStop: 'Stop',
         cacheResetConfirm: 'Zaktualizować aplikację do najnowszej wersji?',
@@ -2788,12 +2793,19 @@ function applyLanguage(lang, opts) {
         opMenuBtn.title = t('opMenuBtn');
         opMenuBtn.setAttribute('aria-label', t('opMenuBtn'));
     }
-    const pinTop = document.querySelector('#timer-pin-label .timer-pin-top');
-    if (pinTop) pinTop.textContent = t('timerPinTop');
-    const pinBottom = document.querySelector('#timer-pin-label .timer-pin-bottom');
-    if (pinBottom) pinBottom.textContent = t('timerPinBottom');
+    const pinLabel = $('timer-pin-label');
+    if (pinLabel) {
+        const pinTop = pinLabel.querySelector('.timer-pin-top');
+        const pinBottom = pinLabel.querySelector('.timer-pin-bottom');
+        if (pinTop) {
+            pinTop.textContent = t('timerPinTop') || t('timerPinText');
+            if (pinBottom) pinBottom.textContent = t('timerPinBottom') || '';
+        } else {
+            pinLabel.textContent = t('timerPinText') || t('timerPinTop');
+        }
+    }
     const pinCheckbox = $('timer-pin-checkbox');
-    if (pinCheckbox) pinCheckbox.setAttribute('aria-label', t('timerPinAria'));
+    if (pinCheckbox) pinCheckbox.setAttribute('aria-label', t('timerPinAria') || t('timerPinText') || t('timerPinTop'));
 
     const resetTimerBtn = $('resetTimerBtn');
     if (resetTimerBtn) {

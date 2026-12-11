@@ -171,17 +171,14 @@
         <!-- Таймер видно в операційному меню (і лічильник на сторінці при відміченому чекбоксі) -->
         <div id="pwa-timer" class="timer-container">
             <div id="timer-display" class="timer-display">30:00</div>
+            <label class="timer-pin-row" for="timer-pin-checkbox">
+                <span id="timer-pin-label" class="timer-pin-text">відображати</span>
+                <input type="checkbox" id="timer-pin-checkbox" class="timer-pin-checkbox" aria-label="Відображати">
+            </label>
             <div class="timer-controls">
                 <button id="resetTimerBtn" class="timer-btn reset" aria-label="Скинути таймер" title="Скинути таймер">⟳</button>
                 <button id="timer-toggle" class="timer-btn start" title="Почати зворотний відлік часу">START</button>
             </div>
-            <label class="timer-pin-row" for="timer-pin-checkbox">
-                <span id="timer-pin-label" class="timer-pin-text">
-                    <span class="timer-pin-line timer-pin-top">відображати</span>
-                    <span class="timer-pin-line timer-pin-bottom">таймер</span>
-                </span>
-                <input type="checkbox" id="timer-pin-checkbox" class="timer-pin-checkbox" aria-label="Відображати таймер">
-            </label>
         </div>
 
         <button type="button" id="add-tab-btn" class="add-tab-btn" aria-label="Додати сторінку" title="Додати текст або завантажити файл">

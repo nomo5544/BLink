@@ -739,11 +739,10 @@ test('операційне меню, чекбокс «відображати т�
     a.document.dispatchEvent(new a.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     assert.ok(!a.document.body.classList.contains('op-menu-open'), 'Escape закриває операційне меню');
 
-    // 4. Чекбокс «відображати таймер» у два ряди справа під кнопками і залишає лічильник при закритому меню
-    const pinTop = a.document.querySelector('#timer-pin-label .timer-pin-top');
-    const pinBottom = a.document.querySelector('#timer-pin-label .timer-pin-bottom');
-    assert.strictEqual(pinTop.textContent, 'відображати');
-    assert.strictEqual(pinBottom.textContent, 'таймер');
+    // 4. Чекбокс «відображати» під таймером і залишає лічильник при закритому меню
+    const pinLabel = a.document.getElementById('timer-pin-label');
+    assert.strictEqual(pinLabel.textContent.trim(), 'відображати');
+    assert.ok(!pinLabel.textContent.includes('таймер'), 'слово таймер прибрано з напису');
     const pinCb = $('timer-pin-checkbox');
     assert.strictEqual(pinCb.checked, false);
     assert.ok(!a.document.body.classList.contains('timer-pinned'));
@@ -904,10 +903,22 @@ test('відступи .paper-page: у телефоні (15px портрет, 20
     assert.ok(landscapeBlock, 'має бути правило для горизонтального положення телефону');
     assert.ok(/padding:\s*56px 10px 30px 20px;/.test(landscapeBlock[1]), 'у горизонтальному положенні телефону лівий відступ має бути 20px');
 });
-test('цифри таймера над кнопками, під ними чекбокс «відображати таймер», рівні висоти кнопок і відступи 6px', () => {
+test('в блоці таймера: цифри вгорі, під ними чекбокс «відображати», під ними кнопки', () => {
     const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
     const timerChildren = Array.from(w.document.getElementById('pwa-timer').children).map(el => el.className);
-    assert.deepStrictEqual(timerChildren, ['timer-display', 'timer-controls', 'timer-pin-row'], 'цифри вгорі над кнопками, під кнопками — відображати таймер');
+    assert.deepStrictEqual(timerChildren, ['timer-display', 'timer-pin-row', 'timer-controls'], 'цифри вгорі над чекбоксом, під чекбоксом — кнопки');
+
+    // Перевірка збільшеного розміру шрифту для «відображати» та прозорого чекбокса з чорною галочкою
+    const pinTextRule = /(?:^|\n)\.timer-pin-text\s*\{([^}]*)\}/.exec(css)[1];
+    const pinFontSize = parseFloat(/font-size:\s*([\d.]+)px/.exec(pinTextRule)[1]);
+    assert.ok(pinFontSize >= 14, 'розмір шрифту «відображати» збільшено (>= 14px)');
+
+    const cbRule = /(?:^|\n)\.timer-pin-checkbox\s*\{([^}]*)\}/.exec(css)[1];
+    assert.ok(/background:\s*transparent/.test(cbRule), 'чекбокс прозорий');
+
+    const cbCheckedRule = /(?:^|\n)\.timer-pin-checkbox:checked\s*\{([^}]*)\}/.exec(css)[1];
+    assert.ok(/background-color:\s*transparent/.test(cbCheckedRule), 'при виборі чекбокс залишається прозорим');
+    assert.ok(/stroke=['"]?%23000000['"]?|stroke:\s*#000/i.test(cbCheckedRule), 'галочка чорного кольору');
 
     const limitH = +/\.timer-limit-btn\s*\{[^}]*(?:^|[;\s])height:\s*(\d+)px/.exec(css)[1];
     const controlsH = +/\.timer-controls\s*\{[^}]*(?:^|[;\s])height:\s*(\d+)px/.exec(css)[1];
