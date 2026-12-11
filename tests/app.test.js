@@ -730,6 +730,12 @@ test('операційне меню, чекбокс «відображати т�
     $('op-menu-btn').click();
     assert.ok(a.document.body.classList.contains('op-menu-open'));
     assert.strictEqual($('op-menu-btn').getAttribute('aria-expanded'), 'true');
+    // Тап всередині панелі або по «сесія» не закриває меню, а тап поза меню закриває
+    $('timer-limit-pop').click();
+    assert.ok(a.document.body.classList.contains('op-menu-open'), 'клік усередині панелі не закриває меню');
+    $('textcontent').click();
+    assert.ok(!a.document.body.classList.contains('op-menu-open'), 'тап за межами меню закриває операційне меню');
+    $('op-menu-btn').click();
     a.document.dispatchEvent(new a.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     assert.ok(!a.document.body.classList.contains('op-menu-open'), 'Escape закриває операційне меню');
 
@@ -775,6 +781,8 @@ test('операційне меню, чекбокс «відображати т�
     assert.match(css, /body:not\(\.op-menu-open\)\.timer-pinned\s+\.op-menu-panel\s*>\s*:not\(#pwa-timer\)\s*\{\s*display:\s*none;/);
     assert.match(css, /body:not\(\.op-menu-open\)\.timer-pinned\s+#pwa-timer\s*\{[^}]*background:\s*transparent[^}]*border:\s*none/);
     assert.match(css, /body:not\(\.op-menu-open\)\.timer-pinned\s+#pwa-timer\s+\.timer-controls,\s*body:not\(\.op-menu-open\)\.timer-pinned\s+#pwa-timer\s+\.timer-pin-row\s*\{\s*display:\s*none;/);
+    const pinnedDisplayRule = /body:not\(\.op-menu-open\)\.timer-pinned\s+#pwa-timer\s+\.timer-display\s*\{([^}]*)\}/.exec(css)[1];
+    assert.match(pinnedDisplayRule, /text-shadow:\s*0\s+0\s+\d+px\s+#fff/i, 'біла рівномірна тінь навколо цифр таймера');
 });
 test('позиція прокрутки зберігається для кожної сторінки окремо при перемиканні та перезавантаженні', async () => {
     const a = await makeApp({
@@ -1023,7 +1031,8 @@ test('мова інтерфейсу змінюється в діалоговом
     // Повертаємо український інтерфейс, закриваємо меню й додаємо сторінку документа
     $('menu-lang-toggle').click();
     a.document.querySelector('#menu-lang-list .menu-lang-btn[data-lang="uk"]').click();
-    $('menu-close').click();
+    assert.strictEqual($('menu-close'), null, 'кнопка закрити прибрана з меню програми');
+    $('menuDialog').click();
     assert.strictEqual($('menuDialog').style.display, 'none');
     assert.deepStrictEqual(addBtnLines(), ['додати', 'текст']);
 
@@ -1249,7 +1258,7 @@ test('відсутня сторінка з фоном, кнопка «додат
     $('menu-btn').click();
     assert.strictEqual($('menuDialog').style.display, 'flex');
     assert.strictEqual($('side-tabs').hidden, false);
-    $('menu-close').click();
+    $('menuDialog').click();
     assert.strictEqual($('menuDialog').style.display, 'none');
 
     // Після видалення всіх текстів відображається білий аркуш без фону
@@ -1536,7 +1545,7 @@ test('вікно «Про програму»: містить інструкці�
     assert.strictEqual($('about-install-title').textContent, 'How to install the app');
     assert.strictEqual($('about-install-btn').textContent, 'Install app');
     assert.strictEqual($('menu-install-btn').textContent, 'Install app');
-    $('menu-close').click();
+    $('menuDialog').click();
 
     // 6. Після встановлення (подія appinstalled) кнопки встановлення у вікні «Про програму» й у меню зникають
     a.window.dispatchEvent(new a.Event('appinstalled'));
@@ -1622,7 +1631,7 @@ test('регулювання розміру шрифту у меню зміню�
     assert.strictEqual($('menu-font-toggle').textContent, 'Font size');
     assert.strictEqual($('font-main-label').textContent, 'Main text');
     assert.strictEqual($('font-link-label').textContent, 'References');
-    $('menu-close').click();
+    $('menuDialog').click();
 
     // Збережені розміри відновлюються при повторному відкритті
     const b = await makeApp({ bible_font_scale: '140', bible_link_font_scale: '125' });

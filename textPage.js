@@ -2097,6 +2097,7 @@ function isOpMenuOpen() {
 }
 
 function openOpMenu() {
+    closeLangMenu();
     if (document.body) document.body.classList.add('op-menu-open');
     const btn = $('op-menu-btn');
     if (btn) btn.setAttribute('aria-expanded', 'true');
@@ -2424,6 +2425,7 @@ function closeIosInstallDialog() {
 
 function openMenuDialog() {
     closeLangMenu();
+    closeOpMenu();
     closeAbbrMenu();
     closeMenuLangList();
     closeFontMenu();
@@ -2855,8 +2857,6 @@ function applyLanguage(lang, opts) {
     if (linkFontSizeRange) linkFontSizeRange.setAttribute('aria-label', t('fontLinkLabel'));
     const menuInstallBtn = $('menu-install-btn');
     if (menuInstallBtn) menuInstallBtn.textContent = t('menuInstallBtn');
-    const menuClose = $('menu-close');
-    if (menuClose) menuClose.textContent = t('iosInstallClose');
     const menuAbbrToggle = $('menu-abbr-toggle');
     if (menuAbbrToggle) {
         menuAbbrToggle.textContent = t('abbrBtn');
@@ -2942,10 +2942,12 @@ function init() {
     }
 
     on('op-menu-btn', 'click', toggleOpMenu);
+    document.addEventListener('click', (e) => {
+        if (isOpMenuOpen() && !e.target.closest('#op-menu-panel, #op-top-bar')) closeOpMenu();
+    });
     on('timer-pin-checkbox', 'change', (e) => applyTimerPinned(e.target.checked));
     on('add-tab-btn', 'click', openAddDialog);
     on('menu-btn', 'click', openMenuDialog);
-    on('menu-close', 'click', closeMenuDialog);
     const menuDialog = $('menuDialog');
     if (menuDialog) {
         menuDialog.addEventListener('click', (e) => {

@@ -1003,6 +1003,7 @@ body:not(.op-menu-open).timer-pinned #pwa-timer .timer-pin-row {
 }
 body:not(.op-menu-open).timer-pinned #pwa-timer .timer-display {
     margin: 0;
+    text-shadow: 0 0 4px #fff, 0 0 8px #fff, 0 0 12px #fff;
 }
 
 .timer-limit-btn {
@@ -1254,16 +1255,6 @@ body:not(.op-menu-open).timer-pinned #pwa-timer .timer-display {
     margin: 0;
     accent-color: #8b4513;
     cursor: pointer;
-}
-.menu-buttons {
-    justify-content: center;
-}
-.menu-buttons .cancel-btn {
-    min-width: 0;
-    height: 34px;
-    font-size: 15px;
-    padding: 0 14px;
-    border-radius: 6px;
 }
 
 .abbr-lang-btn,
