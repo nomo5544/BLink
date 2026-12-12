@@ -1101,10 +1101,17 @@ test('меню ліміту: кнопки хвилин розтягнуті по
     const inputRule = /\.timer-limit-row input\s*\{([^}]*)\}/.exec(css)[1];
     assert.match(inputRule, /height:\s*32px/);
     assert.match(inputRule, /border-radius:\s*4px/);
+    assert.match(inputRule, /width:\s*48px/);
+    const inputW = +/\bwidth:\s*(\d+)px/.exec(inputRule)[1];
     const saveRule = /\.timer-limit-save\s*\{([^}]*)\}/.exec(css)[1];
     assert.match(saveRule, /height:\s*32px/);
-    assert.match(saveRule, /flex:\s*0 0 auto/);
+    assert.match(saveRule, /flex:\s*1 1 0/);
     assert.match(saveRule, /border-radius:\s*4px/);
+    const resetRule = /\.timer-btn\.reset\s*\{([^}]*)\}/.exec(css)[1];
+    const resetW = +/\bwidth:\s*(\d+)px/.exec(resetRule)[1];
+    assert.strictEqual(resetW, inputW, 'ширина кнопки скидання дорівнює ширині поля вводу часу');
+    const controlsRule = /(?:^|\n)\.timer-controls\s*\{([^}]*)\}/.exec(css)[1];
+    assert.match(controlsRule, /gap:\s*6px/, 'відступ між кнопками таймера вирівняний із рядом поля вводу');
 });
 test('зворотній відлік таймера: стартує з обраного діапазону хвилин і рахує до 00:00 та перевищення', async () => {
     const a = await makeApp({ bible_pages: JSON.stringify([{ title: 'A', content: '<p>x</p>' }]) });
