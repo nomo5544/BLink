@@ -1107,9 +1107,12 @@ test('меню ліміту: кнопки хвилин розтягнуті по
     assert.match(saveRule, /height:\s*32px/);
     assert.match(saveRule, /flex:\s*1 1 0/);
     assert.match(saveRule, /border-radius:\s*4px/);
+    assert.match(saveRule, /background:\s*#F7E7CE/i);
+    assert.match(saveRule, /color:\s*#3b1c04/i);
     const resetRule = /\.timer-btn\.reset\s*\{([^}]*)\}/.exec(css)[1];
     const resetW = +/\bwidth:\s*(\d+)px/.exec(resetRule)[1];
     assert.strictEqual(resetW, inputW, 'ширина кнопки скидання дорівнює ширині поля вводу часу');
+    assert.ok(a.document.querySelector('#resetTimerBtn .timer-reset-icon'), 'кнопка скидання використовує SVG-іконку однакового масштабу на десктопі та мобільних пристроях');
     const controlsRule = /(?:^|\n)\.timer-controls\s*\{([^}]*)\}/.exec(css)[1];
     assert.match(controlsRule, /gap:\s*6px/, 'відступ між кнопками таймера вирівняний із рядом поля вводу');
 });

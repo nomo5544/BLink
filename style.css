@@ -414,6 +414,17 @@ body {
     flex: none !important;
     height: 26px;
     border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+.timer-reset-icon {
+    display: block;
+    width: 17px;
+    height: 17px;
+    flex: 0 0 auto;
+    pointer-events: none;
 }
 
 /* Твої класи .start та .stop (якщо захочеш додати їм різні кольори пізніше) */
@@ -1100,11 +1111,15 @@ body:not(.op-menu-open).timer-pinned #pwa-timer .timer-display {
     padding: 0 9px;
     box-sizing: border-box;
     font-size: 18px;
-    color: white;
-    background: #008001;
+    color: #3b1c04;
+    background: #F7E7CE;
     border: 1px solid #8b4513;
     border-radius: 4px;
     cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+.timer-limit-save:active {
+    background: #f2dab4;
 }
 .timer-limit-presets {
     display: grid;
