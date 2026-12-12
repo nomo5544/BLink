@@ -710,7 +710,7 @@ test('горизонтальні вкладки з padding 4px, running-line п�
     const tabRule = /\.side-tab\s*\{([^}]*)\}/.exec(css)[1];
     assert.ok(/writing-mode:\s*horizontal-tb/.test(tabRule), 'вкладка має бути горизонтальною');
     assert.ok(/transform:\s*none/.test(tabRule), 'вкладка не повинна бути перевернутою');
-    assert.ok(/padding:\s*4px\s+7px\s+4px\s+4px\b/.test(tabRule), 'вкладка повинна мати відступ справа на 3px більший (7px)');
+    assert.ok(/padding:\s*4px\s+7px\s+4px\s+8px\b/.test(tabRule), 'вкладка повинна мати відступ справа 7px і зліва 8px на рівні з нижнім краєм');
     assert.ok(/width:\s*100%/.test(tabRule));
 
     for (const sel of [/(?:^|\n)\.tabs-container\s*\{([^}]*)\}/, /(?:^|\n)\.add-tab-btn\s*\{([^}]*)\}/, /(?:^|\n)\.timer-container\s*\{([^}]*)\}/, /(?:^|\n)\.side-tab\.active\s*\{([^}]*)\}/]) {
