@@ -1855,11 +1855,19 @@ function deletePage(index) {
 }
 
 /* ---------- Діалог додавання ---------- */
+function updateAddSaveState() {
+    const area = $('inputArea');
+    const save = $('saveBtn');
+    if (!save) return;
+    save.disabled = !(area && hasVisibleText(area));
+}
+
 function openAddDialog() {
     setFileStatus('');
     $('addDialog').style.display = 'flex';
     $('pageTitle').value = '';
     $('inputArea').innerHTML = '';
+    updateAddSaveState();
     $('pageTitle').focus();
     preloadOfflineFileSupport();
 }
@@ -2015,6 +2023,7 @@ function setupFileImport() {
             if (!hasVisibleText(clean)) throw new Error(t('fileEmptyError'));
             area.replaceChildren(...clean.childNodes);
             area.scrollTop = 0;
+            updateAddSaveState();
             const title = $('pageTitle');
             if (title && !title.value.trim()) title.value = result.title.slice(0, 60);
             setFileStatus(t('fileReady', file.name), 'ok');
@@ -3070,6 +3079,7 @@ function init() {
     on('app-version', 'click', () => { closeAboutDialog(); resetAppCache(); });
 
     // Enter у полі вводу зберігає сторінку (Shift+Enter — новий рядок)
+    $('inputArea').addEventListener('input', updateAddSaveState);
     $('inputArea').addEventListener('keydown', (e) => {
         if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); saveNewPage(); }
     });

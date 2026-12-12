@@ -274,6 +274,12 @@ test('Діалог: кнопка «Завантажити» перша в ряд
     const importRule = /(?:^|\n)\.file-import-btn\s*\{([^}]*)\}/.exec(css)[1];
     assert.ok(/(?:^|[;\s])width:\s*\d+px/.test(importRule), 'кнопка завантаження має фіксовану ширину');
     assert.ok(/flex:\s*0\s+0\s+auto/.test(importRule), 'кнопка завантаження не розтягується у flex');
+    const saveBtnRule = /(?:^|\n)\.save-btn\s*\{([^}]*)\}/.exec(css)[1];
+    assert.match(saveBtnRule, /background:\s*#F7E7CE/i);
+    assert.match(saveBtnRule, /color:\s*#3b1c04/i);
+    const saveBtnDisabledRule = /(?:^|\n)\.save-btn:disabled\s*\{([^}]*)\}/.exec(css)[1];
+    assert.match(saveBtnDisabledRule, /background:\s*#fff/i);
+    assert.match(saveBtnDisabledRule, /color:\s*#000/i);
 });
 test('Смуга прогресу: видима вже на першому екрані до появи сторінок і з відкритою сторінкою', async () => {
     const a = await makeApp();
@@ -839,6 +845,7 @@ test('позиція прокрутки зберігається для кожн
     a.document.getElementById('add-tab-btn').click();
     a.document.getElementById('pageTitle').value = 'Сторінка 3';
     a.document.getElementById('inputArea').innerHTML = '<p>Третій текст</p>';
+    a.document.getElementById('inputArea').dispatchEvent(new a.Event('input', { bubbles: true }));
     a.document.getElementById('saveBtn').click();
     assert.strictEqual(a.window.scrollY, 0, 'щойно додана сторінка відкривається з 0');
     tabs()[1].click();
@@ -1074,6 +1081,7 @@ test('мова інтерфейсу змінюється в діалоговом
     $('add-tab-btn').click();
     $('pageTitle').value = 'Урок';
     $('inputArea').innerHTML = '<p>Ів 3:16</p>';
+    $('inputArea').dispatchEvent(new a.Event('input', { bubbles: true }));
     $('saveBtn').click();
 
     // Верхній перемикач мови змінює лише мову біблійних підказок без зміни мови інтерфейсу
@@ -1304,8 +1312,11 @@ test('відсутня сторінка з фоном, кнопка «додат
     assert.strictEqual($('lang-current-btn').title, 'Змінити мову');
     $('add-tab-btn').click();
     assert.strictEqual($('addDialog').style.display, 'flex');
+    assert.strictEqual($('saveBtn').disabled, true, 'кнопка Зберегти неактивна, поки поле тексту порожнє');
     $('pageTitle').value = 'Нотатка';
     $('inputArea').innerHTML = '<p>Текст</p>';
+    $('inputArea').dispatchEvent(new a.Event('input', { bubbles: true }));
+    assert.strictEqual($('saveBtn').disabled, false, 'кнопка Зберегти активується після введення тексту');
     $('saveBtn').click();
     assert.ok(!a.document.body.classList.contains('no-pages'));
     assert.strictEqual($('add-tab-btn').hidden, false);

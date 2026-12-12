@@ -456,14 +456,25 @@ body {
     justify-content: center;
     height: 44px;
     box-sizing: border-box;
-    background: #008001; /* Колір кнопки */
+    background: #F7E7CE;
     padding: 7px 13px; 
     border-radius: 8px; 
     border: 1px solid #8b4513; 
     font-family: inherit;
     font-size: 19px; 
-    color: white;
+    color: #3b1c04;
     cursor: pointer; 
+    transition: background-color 0.35s ease, color 0.35s ease;
+}
+.save-btn:disabled {
+    background: #fff;
+    color: #000;
+    border-color: #8b4513;
+    cursor: default;
+}
+.save-btn:not(:disabled):active {
+    background: #f2dab4;
+    transition-duration: 0.08s;
 }
 .cancel-btn { 
     display: inline-flex;
@@ -724,6 +735,7 @@ body {
 }
 .confirm-modal .danger-btn {
     background: #c0392b;
+    color: #fff;
 }
 
 /* ===== Додано в оновленні ===== */
