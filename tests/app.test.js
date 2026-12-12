@@ -316,19 +316,30 @@ test('Час смуги: кнопка «сесія» керує таймером
     assert.ok(!a.document.body.classList.contains('op-menu-open'));
     $('op-menu-btn').click();
     assert.ok(a.document.body.classList.contains('op-menu-open'), 'операційне меню відкриває блок');
-    assert.strictEqual($('timer-limit-input').value, '30');
+    assert.strictEqual($('timer-limit-input').value, '');
+    assert.strictEqual($('timer-limit-input').placeholder, '25');
+    assert.strictEqual($('timer-limit-save').disabled, true, 'кнопка так неактивна, поки не введено число');
     let now = 5000000; a.Date.now = () => now;
     $('timer-toggle').click();
     $('timer-limit-input').value = '10';
+    $('timer-limit-input').dispatchEvent(new a.Event('input', { bubbles: true }));
+    assert.strictEqual($('timer-limit-save').disabled, false, 'кнопка так активується після вводу числа');
     $('timer-limit-save').click();
     assert.strictEqual($('timer-limit-btn').textContent, 'сесія: 10 хв');
     assert.strictEqual(a.localStorage.getItem('bible_timer_minutes'), '10');
+    assert.strictEqual($('timer-limit-input').value, '', 'після збереження поле знову порожнє');
+    assert.strictEqual($('timer-limit-save').disabled, true, 'після збереження кнопка так знову неактивна');
     now += 5 * 60000; a.updateTimerDisplay();
     assert.strictEqual(a.document.querySelector('.timer-progress-fill').style.width, '50%', 'смуга одразу рахується від нового часу');
-    $('timer-limit-input').value = '7,5'; $('timer-limit-save').click();
+    $('timer-limit-input').value = '7,5';
+    $('timer-limit-input').dispatchEvent(new a.Event('input', { bubbles: true }));
+    assert.strictEqual($('timer-limit-save').disabled, false);
+    $('timer-limit-save').click();
     assert.strictEqual($('timer-limit-btn').textContent, 'сесія: 7.5 хв');
     a.document.querySelector('.timer-limit-preset[data-minutes="40"]').click();
     assert.strictEqual($('timer-limit-btn').textContent, 'сесія: 40 хв');
+    assert.strictEqual($('timer-limit-input').value, '');
+    assert.strictEqual($('timer-limit-save').disabled, true);
     assert.strictEqual($('timer-progress').getAttribute('title'), null, 'смуга прогресу не має підказки при наведенні');
     assert.strictEqual(a.localStorage.getItem('bible_timer_minutes'), '40');
 });
@@ -336,13 +347,25 @@ test('Час смуги: некоректні значення відхиляю�
     const a = await makeApp({ bible_pages: JSON.stringify([{ title: 'A', content: '<p>x</p>' }]) });
     const $ = (id) => a.document.getElementById(id);
     $('op-menu-btn').click();
-    for (const bad of ['', 'abc', '0', '-5', '0.1', '1441', '99999']) {
-        $('timer-limit-input').value = bad; $('timer-limit-save').click();
-        assert.ok($('timer-limit-input').classList.contains('invalid'), `«${bad}» не повинно прийматись`);
+    for (const badNonNum of ['', 'abc', '-5']) {
+        $('timer-limit-input').value = badNonNum;
+        $('timer-limit-input').dispatchEvent(new a.Event('input', { bubbles: true }));
+        assert.strictEqual($('timer-limit-save').disabled, true, `для «${badNonNum}» кнопка так залишається неактивною`);
+        $('timer-limit-save').click();
+        assert.strictEqual(a.localStorage.getItem('bible_timer_minutes'), null);
+    }
+    for (const badNum of ['0', '0.1', '1441', '99999']) {
+        $('timer-limit-input').value = badNum;
+        $('timer-limit-input').dispatchEvent(new a.Event('input', { bubbles: true }));
+        $('timer-limit-save').click();
+        assert.ok($('timer-limit-input').classList.contains('invalid'), `«${badNum}» не повинно прийматись`);
         assert.strictEqual(a.localStorage.getItem('bible_timer_minutes'), null);
     }
     for (const good of ['0.5', '1', '90', '1440']) {
-        $('timer-limit-input').value = good; $('timer-limit-save').click();
+        $('timer-limit-input').value = good;
+        $('timer-limit-input').dispatchEvent(new a.Event('input', { bubbles: true }));
+        assert.strictEqual($('timer-limit-save').disabled, false);
+        $('timer-limit-save').click();
         assert.strictEqual(a.localStorage.getItem('bible_timer_minutes'), good);
     }
 });
@@ -1109,6 +1132,10 @@ test('меню ліміту: кнопки хвилин розтягнуті по
     assert.match(saveRule, /border-radius:\s*4px/);
     assert.match(saveRule, /background:\s*#F7E7CE/i);
     assert.match(saveRule, /color:\s*#3b1c04/i);
+    const saveDisabledRule = /\.timer-limit-save:disabled\s*\{([^}]*)\}/.exec(css)[1];
+    assert.match(saveDisabledRule, /background:\s*#fff/i);
+    assert.match(saveDisabledRule, /color:\s*#000/i);
+    assert.match(saveDisabledRule, /border-color:\s*#8b4513/i);
     const resetRule = /\.timer-btn\.reset\s*\{([^}]*)\}/.exec(css)[1];
     const resetW = +/\bwidth:\s*(\d+)px/.exec(resetRule)[1];
     assert.strictEqual(resetW, inputW, 'ширина кнопки скидання дорівнює ширині поля вводу часу');

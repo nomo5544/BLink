@@ -2071,6 +2071,17 @@ function refreshLimitLabel() {
     syncSidebarWidth();
 }
 
+function isTimerLimitInputReady(val) {
+    return /^\s*\d+(?:[.,]\d+)?\s*$/.test(String(val || ''));
+}
+
+function updateLimitSaveState() {
+    const input = $('timer-limit-input');
+    const save = $('timer-limit-save');
+    if (!save) return;
+    save.disabled = !(input && isTimerLimitInputReady(input.value));
+}
+
 // Зберігає тривалість смуги (у хвилинах). Повертає false, якщо значення некоректне.
 function setPlannedMinutes(n) {
     if (!(n >= PLANNED_MIN && n <= PLANNED_MAX)) return false;
@@ -2078,8 +2089,9 @@ function setPlannedMinutes(n) {
     const input = $('timer-limit-input');
     if (input) {
         input.classList.remove('invalid');
-        input.value = String(+n.toFixed(1));
+        input.value = '';
     }
+    updateLimitSaveState();
     refreshLimitLabel();
     updateTimerDisplay();
     return true;
@@ -2087,13 +2099,17 @@ function setPlannedMinutes(n) {
 
 function saveLimitFromInput() {
     const input = $('timer-limit-input');
-    if (!input) return false;
+    if (!input || !isTimerLimitInputReady(input.value)) {
+        updateLimitSaveState();
+        return false;
+    }
     const n = parseFloat(String(input.value).replace(',', '.'));
     if (!setPlannedMinutes(n)) {
         input.classList.add('invalid');
         input.focus();
         return false;
     }
+    input.blur();
     return true;
 }
 
@@ -2197,12 +2213,14 @@ function setupTimerProgress() {
     input.inputMode = 'decimal';
     input.autocomplete = 'off';
     input.maxLength = 7;
-    input.value = String(+plannedMinutes().toFixed(1));
+    input.value = '';
+    input.placeholder = '25';
     const save = document.createElement('button');
     save.type = 'button';
     save.id = 'timer-limit-save';
     save.className = 'timer-limit-save';
     save.textContent = t('limitSaveBtn');
+    save.disabled = true;
     row.append(input, save);
     pop.replaceChildren(presets, row);
     refreshLimitLabel();
@@ -2217,7 +2235,13 @@ function setupTimerProgress() {
         resetTimer();
     });
     save.addEventListener('click', saveLimitFromInput);
-    input.addEventListener('input', () => input.classList.remove('invalid'));
+    input.addEventListener('input', () => {
+        input.classList.remove('invalid');
+        updateLimitSaveState();
+    });
+    input.addEventListener('touchend', () => {
+        if (document.activeElement !== input) input.focus();
+    });
     input.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') { e.preventDefault(); saveLimitFromInput(); }
     });

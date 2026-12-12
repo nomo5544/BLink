@@ -1093,9 +1093,15 @@ body:not(.op-menu-open).timer-pinned #pwa-timer .timer-display {
     padding: 0 4px;
     font-size: 16px;
     text-align: center;
+    background: #fff;
     border: 1px solid #0000FF;
     border-radius: 4px;
     box-sizing: border-box;
+    outline: none;
+}
+.timer-limit-row input::placeholder {
+    color: rgba(93, 46, 10, 0.45);
+    opacity: 1;
 }
 .timer-limit-row input.invalid {
     border-color: #e74c3c;
@@ -1116,10 +1122,17 @@ body:not(.op-menu-open).timer-pinned #pwa-timer .timer-display {
     border: 1px solid #8b4513;
     border-radius: 4px;
     cursor: pointer;
-    transition: background-color 0.2s ease, color 0.2s ease;
+    transition: background-color 0.35s ease, color 0.35s ease;
 }
-.timer-limit-save:active {
+.timer-limit-save:disabled {
+    background: #fff;
+    color: #000;
+    border-color: #8b4513;
+    cursor: default;
+}
+.timer-limit-save:not(:disabled):active {
     background: #f2dab4;
+    transition-duration: 0.08s;
 }
 .timer-limit-presets {
     display: grid;
