@@ -40,7 +40,7 @@ const I18N = {
         fileOfflineUnavailable: 'Немає підключення до інтернету, а модуль імпорту ще не кешовано. Відкрийте програму один раз онлайн.',
         untitled: 'Без назви',
         defaultLesson: (n) => `Урок ${n}`,
-        deleteTabAria: 'Видалити сторінку',
+        deleteTabAria: 'видалити документ',
         deleteConfirm: (title) => `Видалити «${title}»?`,
         deleteBtn: 'Видалити',
         okBtn: 'OK',
@@ -119,7 +119,7 @@ const I18N = {
         fileOfflineUnavailable: 'No internet connection and the file importer is not cached yet. Open the app once while online.',
         untitled: 'Untitled',
         defaultLesson: (n) => `Lesson ${n}`,
-        deleteTabAria: 'Delete page',
+        deleteTabAria: 'delete document',
         deleteConfirm: (title) => `Delete “${title}”?`,
         deleteBtn: 'Delete',
         okBtn: 'OK',
@@ -198,7 +198,7 @@ const I18N = {
         fileOfflineUnavailable: 'Нет подключения к интернету, а модуль импорта ещё не кэширован. Откройте приложение один раз с интернетом.',
         untitled: 'Без названия',
         defaultLesson: (n) => `Урок ${n}`,
-        deleteTabAria: 'Удалить страницу',
+        deleteTabAria: 'удалить документ',
         deleteConfirm: (title) => `Удалить «${title}»?`,
         deleteBtn: 'Удалить',
         okBtn: 'ОК',
@@ -277,7 +277,7 @@ const I18N = {
         fileOfflineUnavailable: 'Sin conexión a internet y el importador de archivos aún no está en caché. Abra la aplicación una vez con conexión.',
         untitled: 'Sin título',
         defaultLesson: (n) => `Lección ${n}`,
-        deleteTabAria: 'Eliminar página',
+        deleteTabAria: 'eliminar documento',
         deleteConfirm: (title) => `¿Eliminar «${title}»?`,
         deleteBtn: 'Eliminar',
         okBtn: 'OK',
@@ -356,7 +356,7 @@ const I18N = {
         fileOfflineUnavailable: 'Brak połączenia z internetem, a moduł importu nie został jeszcze zapisany w pamięci podręcznej. Otwórz aplikację raz online.',
         untitled: 'Bez tytułu',
         defaultLesson: (n) => `Lekcja ${n}`,
-        deleteTabAria: 'Usuń stronę',
+        deleteTabAria: 'usuń dokument',
         deleteConfirm: (title) => `Usunąć «${title}»?`,
         deleteBtn: 'Usuń',
         okBtn: 'OK',
@@ -1748,6 +1748,7 @@ function renderTabs() {
         const del = document.createElement('span');
         del.className = 'delete-tab';
         del.textContent = '✕';
+        del.title = t('deleteTabAria');
         del.setAttribute('aria-label', t('deleteTabAria'));
         const viewport = document.createElement('span');
         viewport.className = 'tab-title-viewport';

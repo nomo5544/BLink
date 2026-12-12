@@ -710,7 +710,7 @@ test('горизонтальні вкладки з padding 4px, running-line п�
     const tabRule = /\.side-tab\s*\{([^}]*)\}/.exec(css)[1];
     assert.ok(/writing-mode:\s*horizontal-tb/.test(tabRule), 'вкладка має бути горизонтальною');
     assert.ok(/transform:\s*none/.test(tabRule), 'вкладка не повинна бути перевернутою');
-    assert.ok(/padding:\s*4px\b/.test(tabRule), 'вкладка повинна мати padding 4px');
+    assert.ok(/padding:\s*4px\s+7px\s+4px\s+4px\b/.test(tabRule), 'вкладка повинна мати відступ справа на 3px більший (7px)');
     assert.ok(/width:\s*100%/.test(tabRule));
 
     for (const sel of [/(?:^|\n)\.tabs-container\s*\{([^}]*)\}/, /(?:^|\n)\.add-tab-btn\s*\{([^}]*)\}/, /(?:^|\n)\.timer-container\s*\{([^}]*)\}/, /(?:^|\n)\.side-tab\.active\s*\{([^}]*)\}/]) {
@@ -949,6 +949,8 @@ test('в блоці таймера: цифри вгорі, під ними че�
     const cbCheckedRule = /(?:^|\n)\.timer-pin-checkbox:checked\s*\{([^}]*)\}/.exec(css)[1];
     assert.ok(/background-color:\s*transparent/.test(cbCheckedRule), 'при виборі чекбокс залишається прозорим');
     assert.ok(/stroke=['"]?%23000000['"]?|stroke:\s*#000/i.test(cbCheckedRule), 'галочка чорного кольору');
+    assert.ok(/stroke-width=['"]?1\.5['"]?/.test(cbCheckedRule), 'галочка у чекбоксі не жирна');
+    assert.ok(/background-size:\s*14px\s+14px/.test(cbCheckedRule), 'розмір галочки не зменшено (14px)');
 
     const limitH = +/\.timer-limit-btn\s*\{[^}]*(?:^|[;\s])height:\s*(\d+)px/.exec(css)[1];
     const controlsH = +/\.timer-controls\s*\{[^}]*(?:^|[;\s])height:\s*(\d+)px/.exec(css)[1];
@@ -976,21 +978,21 @@ test('в блоці таймера: цифри вгорі, під ними че�
     assert.strictEqual(opGap, 6, 'відступи між блоками в операційному меню дорівнюють 6px');
     assert.strictEqual(tabsGap, 6, 'відстань між вкладками дорівнює 6px');
 });
-test('хрестик видалення всередині вкладки справа, без рамки, з фоном вкладки та інверсією при натисканні', () => {
+test('хрестик видалення всередині вкладки справа без фону кнопки та з підказкою «видалити документ»', () => {
     const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
     const delRule = /(?:^|\n)\.delete-tab\s*\{([^}]*)\}/.exec(css)[1];
     assert.ok(/\btop:\s*0/.test(delRule), 'хрестик прилягає до внутрішньої верхньої межі вкладки');
     assert.ok(/\bright:\s*0/.test(delRule), 'хрестик прилягає до внутрішньої правої межі вкладки');
     assert.ok(/(?:^|[;\s])height:\s*26px/.test(delRule), 'висота хрестика дорівнює внутрішній висоті вкладки');
-    assert.ok(/\bbackground:\s*#fff/i.test(delRule), 'фон хрестика як у неактивної вкладки');
+    assert.ok(/\bbackground:\s*transparent\b/.test(delRule), 'без фону кнопки — залишається лише хрестик');
     assert.ok(/\bborder:\s*none/.test(delRule), 'хрестик не має рамки');
-    assert.ok(/\bborder-radius:\s*0 5px 5px 0/.test(delRule), 'праві кути повторюють внутрішній радіус вкладки');
+    assert.ok(/\bfont-weight:\s*bold\b/.test(delRule), 'хрестик жирний');
+    assert.match(delRule, /text-shadow:[^;]*0\s+0\s+2px\s+#fff/i, 'густа біла тінь під хрестиком на неактивній вкладці');
+    assert.ok(/\.side-tab\.active\s+\.delete-tab\s*\{[^}]*text-shadow:[^;]*0\s+0\s+2px\s+#F7E7CE/i.test(css), 'густа тінь під хрестиком відповідає фону активної вкладки');
     assert.ok(/\bopacity:\s*0/.test(delRule), 'прихований за замовчуванням');
 
     assert.ok(/\.side-tab:hover\s+\.delete-tab\s*\{[^}]*opacity:\s*1/.test(css), 'зʼявляється при наведенні на вкладку');
-    assert.ok(/\.side-tab\.active\s+\.delete-tab\s*\{[^}]*background:\s*#F7E7CE/i.test(css), 'фон хрестика на активній вкладці як у активної вкладки');
-    assert.ok(/\.delete-tab:active\s*\{[^}]*background:\s*#F7E7CE/i.test(css), 'при натисканні на неактивній вкладці фон інвертується на #F7E7CE');
-    assert.ok(/\.side-tab\.active\s+\.delete-tab:active\s*\{[^}]*background:\s*#fff/i.test(css), 'при натисканні на активній вкладці фон інвертується на #fff');
+    assert.ok(/\.delete-tab:active\s*\{[^}]*color:\s*#a93226/i.test(css), 'при натисканні темнішає сам хрестик без фону');
 });
 test('видалення вкладки працює через вбудоване вікно без window.confirm (у Preview iframe)', async () => {
     const a = await makeApp({
@@ -1007,7 +1009,9 @@ test('видалення вкладки працює через вбудован
     const dialog = doc.getElementById('confirmDialog');
     assert.strictEqual(dialog.style.display, 'none');
 
-    doc.querySelector('#side-tabs .side-tab .delete-tab').click();
+    const delEl = doc.querySelector('#side-tabs .side-tab .delete-tab');
+    assert.strictEqual(delEl.title, 'видалити документ');
+    delEl.click();
     assert.strictEqual(nativeConfirmCalled, false, 'не викликає заблокований window.confirm');
     assert.strictEqual(dialog.style.display, 'flex');
     assert.ok(doc.getElementById('confirm-message').textContent.includes('Перша'));
