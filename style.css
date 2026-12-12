@@ -1304,13 +1304,14 @@ body:not(.op-menu-open).timer-pinned #pwa-timer .timer-display {
 .menu-font-range {
     width: 100%;
     margin: 0;
-    accent-color: #8b4513;
+    accent-color: #556832;
     cursor: pointer;
 }
 
 .abbr-lang-btn,
 .menu-lang-btn {
-    width: 100%;
+    width: calc(100% - 10px);
+    align-self: center;
     text-align: center;
     border: 1px solid transparent;
     background: transparent;
@@ -1329,6 +1330,7 @@ body:not(.op-menu-open).timer-pinned #pwa-timer .timer-display {
 .abbr-lang-btn:hover,
 .menu-lang-btn:hover:not(.active) {
     background: rgba(247, 231, 206, 0.55);
+    border-color: rgba(139, 69, 19, 0.25);
 }
 
 .abbr-lang-btn:active,

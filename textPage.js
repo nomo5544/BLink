@@ -69,7 +69,7 @@ const I18N = {
         toNotesBtn: 'До конспекту',
         menuBtn: 'Меню',
         menuLangLabel: 'Мова інтерфейсу',
-        menuLangBtn: 'Вибір мови',
+        menuLangBtn: 'Мова інтерфейсу',
         menuFontBtn: 'Розмір шрифту',
         fontMainLabel: 'Основний текст',
         fontLinkLabel: 'Посилання',
@@ -90,12 +90,12 @@ const I18N = {
         abbrBtnTitle: 'Скорочення книг Біблії',
         abbrDialogTitle: (langName) => `Скорочення (${langName})`,
         offlineUpdateError: 'Немає підключення до інтернету. Оновлення можливе лише онлайн; поточна версія збережена для роботи офлайн.',
-        aboutLangHint: 'Мову інтерфейсу можна обрати в меню «☰» («Вибір мови»), а мову біблійних підказок — у верхньому правому куті.',
+        aboutLangHint: 'Мову інтерфейсу можна обрати в меню «☰» («Мова інтерфейсу»), а мову біблійних підказок — у верхньому правому куті.',
         aboutAddTitle: 'Як додати перший текст',
         aboutAddHint: 'Натисніть кнопку «додати текст» ліворуч, вставте текст або завантажте файл Word (.docx), PDF чи TXT — і збережіть вкладку.',
         aboutInstallTitle: 'Як встановити програму',
         aboutInstallHint: 'На комп’ютері або Android натисніть «Встановити додаток» нижче або угорі сторінки (чи значок встановлення в адресному рядку браузера), щоб користуватися програмою офлайн. На iPhone / iPad відкрийте «Поділитися» в Safari та виберіть «На початковий екран».',
-        aboutDescription: 'BibleLink — це зручний інструмент для читання текстів і проповідей із біблійними посиланнями. Програма автоматично розпізнає посилання на Біблію, показує текст віршів однією з обраних мов при наведенні курсора та дозволяє відстежувати час виступу за допомогою зворотного таймера.\nАвтор: Олег Лозінський'
+        aboutDescription: 'BibleLink — це інструмент для зручного читання текстів і проповідей із біблійними посиланнями. Програма автоматично розпізнає посилання на Біблію, показує текст віршів однією з обраних мов при наведенні курсора та дозволяє відстежувати час виступу за допомогою зворотного таймера.\nАвтор: Олег Лозінський'
     },
     en: {
         langLabel: 'Language',
@@ -148,7 +148,7 @@ const I18N = {
         toNotesBtn: 'To notes',
         menuBtn: 'Menu',
         menuLangLabel: 'Interface language',
-        menuLangBtn: 'Language',
+        menuLangBtn: 'Interface language',
         menuFontBtn: 'Font size',
         fontMainLabel: 'Main text',
         fontLinkLabel: 'References',
@@ -169,12 +169,12 @@ const I18N = {
         abbrBtnTitle: 'Bible book abbreviations',
         abbrDialogTitle: (langName) => `Abbreviations (${langName})`,
         offlineUpdateError: 'No internet connection. Updates require internet access; the current version remains saved for offline use.',
-        aboutLangHint: 'You can choose the interface language in the «☰» menu (“Language”) and the Bible tooltip language in the top-right corner.',
+        aboutLangHint: 'You can choose the interface language in the «☰» menu (“Interface language”) and the Bible tooltip language in the top-right corner.',
         aboutAddTitle: 'How to add your first text',
         aboutAddHint: 'Click the “add text” button on the left, paste your text or upload a Word (.docx), PDF, or TXT file, and save the tab.',
         aboutInstallTitle: 'How to install the app',
         aboutInstallHint: 'On desktop or Android, click “Install app” below or at the top of the page (or the install icon in your browser address bar) to use the app offline. On iPhone / iPad, tap Share in Safari and choose “Add to Home Screen”.',
-        aboutDescription: 'BibleLink is a convenient tool for reading texts and sermons with Bible references. The app automatically detects scripture references, displays verse text in one of the selected languages on hover, and allows tracking speaking time with a countdown timer.\nAuthor: Oleh Lozinskyi.'
+        aboutDescription: 'BibleLink is a tool for convenient reading of texts and sermons with Bible references. The app automatically detects scripture references, displays verse text in one of the selected languages on hover, and allows tracking speaking time with a countdown timer.\nAuthor: Oleh Lozinskyi.'
     },
     ru: {
         langLabel: 'Выбор языка',
@@ -227,7 +227,7 @@ const I18N = {
         toNotesBtn: 'К конспекту',
         menuBtn: 'Меню',
         menuLangLabel: 'Язык интерфейса',
-        menuLangBtn: 'Выбор языка',
+        menuLangBtn: 'Язык интерфейса',
         menuFontBtn: 'Размер шрифта',
         fontMainLabel: 'Основной текст',
         fontLinkLabel: 'Ссылки',
@@ -248,12 +248,12 @@ const I18N = {
         abbrBtnTitle: 'Сокращения книг Библии',
         abbrDialogTitle: (langName) => `Сокращения (${langName})`,
         offlineUpdateError: 'Нет подключения к интернету. Обновление возможно только онлайн; текущая версия сохранена для работы офлайн.',
-        aboutLangHint: 'Язык интерфейса можно выбрать в меню «☰» («Выбор языка»), а язык библейских подсказок — в правом верхнем углу.',
+        aboutLangHint: 'Язык интерфейса можно выбрать в меню «☰» («Язык интерфейса»), а язык библейских подсказок — в правом верхнем углу.',
         aboutAddTitle: 'Как добавить первый текст',
         aboutAddHint: 'Нажмите кнопку «добавить текст» слева, вставьте текст или загрузите файл Word (.docx), PDF или TXT и сохраните вкладку.',
         aboutInstallTitle: 'Как установить приложение',
         aboutInstallHint: 'На компьютере или Android нажмите «Установить приложение» ниже или вверху страницы (либо значок установки в адресной строке браузера) для работы офлайн. На iPhone / iPad нажмите «Поделиться» в Safari и выберите «На экран „Домой“».',
-        aboutDescription: 'BibleLink — это удобный инструмент для чтения текстов и проповедей с библейскими ссылками. Программа автоматически распознаёт ссылки на Библию, показывает текст стихов на одном из выбранных языков при наведении курсора и позволяет отслеживать время выступления с помощью обратного таймера.\nАвтор: Олег Лозинский'
+        aboutDescription: 'BibleLink — это инструмент для удобного чтения текстов и проповедей с библейскими ссылками. Программа автоматически распознаёт ссылки на Библию, показывает текст стихов на одном из выбранных языков при наведении курсора и позволяет отслеживать время выступления с помощью обратного таймера.\nАвтор: Олег Лозинский'
     },
     es: {
         langLabel: 'Idioma',
@@ -306,7 +306,7 @@ const I18N = {
         toNotesBtn: 'Al resumen',
         menuBtn: 'Menú',
         menuLangLabel: 'Idioma de la interfaz',
-        menuLangBtn: 'Idioma',
+        menuLangBtn: 'Idioma de la interfaz',
         menuFontBtn: 'Tamaño de fuente',
         fontMainLabel: 'Texto principal',
         fontLinkLabel: 'Referencias',
@@ -327,12 +327,12 @@ const I18N = {
         abbrBtnTitle: 'Abreviaturas bíblicas',
         abbrDialogTitle: (langName) => `Abreviaturas (${langName})`,
         offlineUpdateError: 'Sin conexión a internet. La actualización requiere conexión; la versión actual sigue guardada para uso sin conexión.',
-        aboutLangHint: 'Puedes elegir el idioma de la interfaz en el menú «☰» («Idioma») y el idioma de las citas bíblicas en la esquina superior derecha.',
+        aboutLangHint: 'Puedes elegir el idioma de la interfaz en el menú «☰» («Idioma de la interfaz») y el idioma de las citas bíblicas en la esquina superior derecha.',
         aboutAddTitle: 'Cómo añadir tu primer texto',
         aboutAddHint: 'Pulsa el botón «añadir texto» a la izquierda, pega tu texto o sube un archivo Word (.docx), PDF o TXT y guarda la pestaña.',
         aboutInstallTitle: 'Cómo instalar la aplicación',
         aboutInstallHint: 'En ordenador o Android, pulsa «Instalar aplicación» abajo o arriba en la página (o el icono de instalar en la barra del navegador) para usarla sin conexión. En iPhone / iPad, toca Compartir en Safari y elige «Añadir a pantalla de inicio».',
-        aboutDescription: 'BibleLink es una herramienta práctica para leer textos y sermones con referencias bíblicas. La aplicación detecta automáticamente las citas bíblicas, muestra el texto de los versículos en uno de los idiomas elegidos al pasar el cursor y permite controlar el tiempo con un temporizador regresivo.\nAutor: Oleh Lozinskyi.'
+        aboutDescription: 'BibleLink es una herramienta para la lectura cómoda de textos y sermones con referencias bíblicas. La aplicación detecta automáticamente las citas bíblicas, muestra el texto de los versículos en uno de los idiomas elegidos al pasar el cursor y permite controlar el tiempo con un temporizador regresivo.\nAutor: Oleh Lozinskyi.'
     },
     pl: {
         langLabel: 'Język',
@@ -385,7 +385,7 @@ const I18N = {
         toNotesBtn: 'Do notatek',
         menuBtn: 'Menu',
         menuLangLabel: 'Język interfejsu',
-        menuLangBtn: 'Wybór języka',
+        menuLangBtn: 'Język interfejsu',
         menuFontBtn: 'Rozmiar czcionki',
         fontMainLabel: 'Tekst główny',
         fontLinkLabel: 'Odnośniki',
@@ -406,12 +406,12 @@ const I18N = {
         abbrBtnTitle: 'Skróty ksiąg biblijnych',
         abbrDialogTitle: (langName) => `Skróty (${langName})`,
         offlineUpdateError: 'Brak połączenia z internetem. Aktualizacja wymaga połączenia; bieżąca wersja pozostaje zapisana do pracy offline.',
-        aboutLangHint: 'Język interfejsu można wybrać w menu «☰» («Wybór języka»), a język podpowiedzi biblijnych — w prawym górnym rogu.',
+        aboutLangHint: 'Język interfejsu można wybrać w menu «☰» («Język interfejsu»), a język podpowiedzi biblijnych — w prawym górnym rogu.',
         aboutAddTitle: 'Jak dodać pierwszy tekst',
         aboutAddHint: 'Kliknij przycisk „dodaj tekst” po lewej, wklej tekst lub prześlij plik Word (.docx), PDF albo TXT i zapisz kartę.',
         aboutInstallTitle: 'Jak zainstalować aplikację',
         aboutInstallHint: 'Na komputerze lub Androidzie kliknij „Zainstaluj aplikację” poniżej lub u góry strony (albo ikonę instalacji na pasku adresu przeglądarki), aby korzystać z aplikacji offline. Na iPhone / iPad stuknij Udostępnij w Safari i wybierz „Do ekranu początkowego”.',
-        aboutDescription: 'BibleLink to wygodne narzędzie do czytania tekstów i kazań z odnośnikami biblijnymi. Aplikacja automatycznie rozpoznaje odsyłacze biblijne, wyświetla treść wersetów w jednym z wybranych języków po najechaniu kursorem oraz pozwala odliczać czas wystąpienia za pomocą minutnika.\nAutor: Oleh Lozinskyi.'
+        aboutDescription: 'BibleLink to narzędzie do wygodnego czytania tekstów i kazań z odnośnikami biblijnymi. Aplikacja automatycznie rozpoznaje odsyłacze biblijne, wyświetla treść wersetów w jednym z wybranych języków po najechaniu kursorem oraz pozwala odliczać czas wystąpienia za pomocą minutnika.\nAutor: Oleh Lozinskyi.'
     }
 };
 

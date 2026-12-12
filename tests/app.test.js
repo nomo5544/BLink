@@ -1051,7 +1051,7 @@ test('мова інтерфейсу змінюється в діалоговом
     assert.strictEqual($('menu-lang-list').hidden, true);
     assert.strictEqual($('menu-dialog-title').textContent, 'Menu');
     assert.strictEqual($('menu-abbr-toggle').textContent, 'Skróty');
-    assert.strictEqual($('menu-lang-toggle').textContent, 'Wybór języka');
+    assert.strictEqual($('menu-lang-toggle').textContent, 'Język interfejsu');
     assert.strictEqual($('about-btn').textContent, 'O programie');
     assert.deepStrictEqual(addBtnLines(), ['dodaj', 'tekst']);
     assert.strictEqual($('textcontent').innerHTML, '');
@@ -1059,7 +1059,7 @@ test('мова інтерфейсу змінюється в діалоговом
     // Англійська мова інтерфейсу в діалоговому меню
     $('menu-lang-toggle').click();
     a.document.querySelector('#menu-lang-list .menu-lang-btn[data-lang="en"]').click();
-    assert.strictEqual($('menu-lang-toggle').textContent, 'Language');
+    assert.strictEqual($('menu-lang-toggle').textContent, 'Interface language');
     assert.deepStrictEqual(addBtnLines(), ['add', 'text']);
     assert.strictEqual($('textcontent').innerHTML, '');
 
@@ -1209,7 +1209,7 @@ test('відсутня сторінка з фоном, кнопка «додат
     assert.deepStrictEqual([...a.document.querySelectorAll('#menuDialog .menu-item-btn')].map(el => el.id), ['menu-abbr-toggle', 'menu-lang-toggle', 'menu-font-toggle', 'menu-install-btn', 'about-btn']);
     assert.deepStrictEqual([...a.document.querySelectorAll('#menu-lang-list .menu-lang-btn')].map(b => b.dataset.lang), ['uk', 'en', 'ru', 'es', 'pl']);
     assert.strictEqual($('menu-abbr-toggle').textContent, 'Скорочення');
-    assert.strictEqual($('menu-lang-toggle').textContent, 'Вибір мови');
+    assert.strictEqual($('menu-lang-toggle').textContent, 'Мова інтерфейсу');
     assert.strictEqual($('menu-font-toggle').textContent, 'Розмір шрифту');
     assert.strictEqual($('menu-install-btn').textContent, 'Встановити програму');
     assert.strictEqual($('menu-install-btn').hidden, false);
@@ -1252,7 +1252,12 @@ test('відсутня сторінка з фоном, кнопка «додат
     $('about-btn').click();
     assert.strictEqual($('menuDialog').style.display, 'none');
     assert.strictEqual($('aboutDialog').style.display, 'flex');
-    assert.ok($('about-description').textContent.includes('BibleLink'));
+    assert.ok($('about-description').textContent.includes('BibleLink — це інструмент для зручного читання текстів'));
+    const subBtnCss = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
+    const subBtnRule = /\.abbr-lang-btn,\s*\.menu-lang-btn\s*\{([^}]*)\}/.exec(subBtnCss)[1];
+    assert.match(subBtnRule, /width:\s*calc\(100%\s*-\s*10px\)/);
+    const subHoverRule = /\.abbr-lang-btn:hover,\s*\.menu-lang-btn:hover:not\(\.active\)\s*\{([^}]*)\}/.exec(subBtnCss)[1];
+    assert.match(subHoverRule, /border-color:\s*rgba\(139,\s*69,\s*19/);
     assert.ok($('about-description').textContent.includes('віршів однією з обраних мов при наведенні курсора та дозволяє відстежувати'));
     assert.ok(!$('about-description').textContent.includes('завантажувати файли'));
     assert.ok($('about-description').closest('.welcome-block'));
@@ -1595,7 +1600,7 @@ test('вікно «Про програму»: містить інструкці�
     a.document.querySelector('#menu-lang-list .menu-lang-btn[data-lang="en"]').click();
     assert.strictEqual($('about-title').textContent, 'About');
     assert.ok($('about-description').textContent.includes('in one of the selected languages'));
-    assert.strictEqual($('about-lang-title').textContent, 'Language');
+    assert.strictEqual($('about-lang-title').textContent, 'Interface language');
     assert.strictEqual($('about-add-title').textContent, 'How to add your first text');
     assert.strictEqual($('about-install-title').textContent, 'How to install the app');
     assert.strictEqual($('about-install-btn').textContent, 'Install app');
@@ -1694,6 +1699,12 @@ test('регулювання розміру шрифту у меню зміню�
     assert.strictEqual(b.document.getElementById('font-reset-btn').textContent, '140%');
     assert.strictEqual(b.document.documentElement.style.getPropertyValue('--link-font-scale'), '1.25');
     assert.strictEqual(b.document.getElementById('link-font-reset-btn').textContent, '125%');
+
+    // Колір повзунків розміру шрифту відповідає кольору смуги прогресу
+    const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
+    const progressColor = /\.timer-progress-fill\s*\{[^}]*\bbackground:\s*(#[0-9a-fA-F]+)/.exec(css)[1];
+    const sliderColor = /\.menu-font-range\s*\{[^}]*\baccent-color:\s*(#[0-9a-fA-F]+)/.exec(css)[1];
+    assert.strictEqual(sliderColor.toLowerCase(), progressColor.toLowerCase());
 });
 
 (async () => {
