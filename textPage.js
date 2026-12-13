@@ -1407,6 +1407,8 @@ function loadBibleForLang(lang) {
                         if (lang === bibleLang) bibleData = cachedData;
                         return cachedData;
                     }
+                    delete biblePromises[lang];
+                    return null;
                 }
                 const r = await fetch(file);
                 if (!r || !r.ok) throw new Error('HTTP ' + (r && r.status));
@@ -2358,32 +2360,47 @@ function setupScrollSaving() {
 }
 
 /* ---------- Версія, service worker ---------- */
+const APP_VERSION = 'v1.0269';
+
 async function displayVersion() {
     const el = $('app-version');
     if (!el) return;
     try {
         let text = '';
+        let appKeys = [];
         if (window.caches && typeof caches.open === 'function' && typeof caches.keys === 'function') {
             const keys = await caches.keys();
-            const appKey = keys.find(k => k.startsWith('bible-app-'));
-            if (appKey) {
+            appKeys = keys.filter(k => k.startsWith('bible-app-')).reverse();
+            for (const appKey of appKeys) {
                 const c = await caches.open(appKey);
-                const cached = await c.match('sw.js', { ignoreSearch: true, ignoreVary: true });
-                if (cached) text = await cached.text();
+                const cached = (await c.match('./sw.js', { ignoreSearch: true, ignoreVary: true })) ||
+                    (await c.match('sw.js', { ignoreSearch: true, ignoreVary: true }));
+                if (cached) {
+                    text = await cached.text();
+                    if (text) break;
+                }
             }
         }
         if (!text && window.caches && typeof caches.match === 'function') {
-            const cached = await caches.match('sw.js', { ignoreSearch: true, ignoreVary: true });
+            const cached = (await caches.match('./sw.js', { ignoreSearch: true, ignoreVary: true })) ||
+                (await caches.match('sw.js', { ignoreSearch: true, ignoreVary: true }));
             if (cached) text = await cached.text();
         }
-        if (!text && typeof fetch === 'function') {
-            const response = await fetch('sw.js', { cache: 'no-store' });
+        if (!text && appKeys.length) {
+            const keyMatch = appKeys[0].match(/v\d+\.\d+/);
+            if (keyMatch) {
+                el.textContent = keyMatch[0];
+                return;
+            }
+        }
+        if (!text && typeof fetch === 'function' && (typeof navigator === 'undefined' || navigator.onLine !== false)) {
+            const response = await fetch('sw.js', { cache: 'no-cache' });
             if (response && response.ok) text = await response.text();
         }
         const m = text.match(/v\d+\.\d+/);
-        if (m) el.textContent = m[0];
+        el.textContent = m ? m[0] : APP_VERSION;
     } catch (e) {
-        console.warn('Не вдалося зчитати версію з sw.js');
+        el.textContent = APP_VERSION;
     }
 }
 
@@ -3117,7 +3134,7 @@ function init() {
         updateTimerDisplay();
         if (document.visibilityState === 'hidden') {
             saveCurrentPageScroll();
-        } else if (document.visibilityState === 'visible' && 'serviceWorker' in navigator && typeof navigator.serviceWorker.getRegistration === 'function') {
+        } else if (document.visibilityState === 'visible' && (typeof navigator === 'undefined' || navigator.onLine !== false) && 'serviceWorker' in navigator && typeof navigator.serviceWorker.getRegistration === 'function') {
             navigator.serviceWorker.getRegistration()
                 .then(reg => reg && typeof reg.update === 'function' && reg.update())
                 .catch(() => {});
@@ -3137,6 +3154,32 @@ function init() {
     loadBibleForLang(bibleLang);
     if (pages.length) loadPage(0); else showEmptyState();
 
+    const registerServiceWorker = () => {
+        if (!('serviceWorker' in navigator)) return;
+        if (navigator.onLine === false && navigator.serviceWorker.controller) return;
+        navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+            if (!reg) return;
+            const hadCtrl = !!navigator.serviceWorker.controller;
+            if (reg.waiting && hadCtrl && typeof reg.waiting.postMessage === 'function') {
+                reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+            }
+            if (typeof reg.addEventListener === 'function') {
+                reg.addEventListener('updatefound', () => {
+                    const nw = reg.installing;
+                    if (!nw || typeof nw.addEventListener !== 'function') return;
+                    nw.addEventListener('statechange', () => {
+                        if (nw.state === 'installed' && reg.waiting && hadCtrl && typeof reg.waiting.postMessage === 'function') {
+                            reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+                        }
+                    });
+                });
+            }
+            if (typeof reg.update === 'function' && navigator.onLine !== false) reg.update().catch(() => {});
+        }).catch(err => {
+            if (navigator.onLine !== false) console.error('SW:', err);
+        });
+    };
+
     if ('serviceWorker' in navigator) {
         const hadController = !!navigator.serviceWorker.controller;
         let refreshing = false;
@@ -3148,26 +3191,10 @@ function init() {
                 displayVersion();
             }
         });
-        navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
-            if (!reg) return;
-            if (reg.waiting && hadController && typeof reg.waiting.postMessage === 'function') {
-                reg.waiting.postMessage({ type: 'SKIP_WAITING' });
-            }
-            if (typeof reg.addEventListener === 'function') {
-                reg.addEventListener('updatefound', () => {
-                    const nw = reg.installing;
-                    if (!nw || typeof nw.addEventListener !== 'function') return;
-                    nw.addEventListener('statechange', () => {
-                        if (nw.state === 'installed' && reg.waiting && hadController && typeof reg.waiting.postMessage === 'function') {
-                            reg.waiting.postMessage({ type: 'SKIP_WAITING' });
-                        }
-                    });
-                });
-            }
-            if (typeof reg.update === 'function') reg.update().catch(() => {});
-        }).catch(err => console.error('SW:', err));
+        registerServiceWorker();
     }
     window.addEventListener('online', () => {
+        registerServiceWorker();
         if (!bibleCache[bibleLang]) loadBibleForLang(bibleLang);
         preloadOfflineFileSupport();
     });

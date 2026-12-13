@@ -1391,11 +1391,109 @@ test('офлайн: sw.js кешує оболонку й дані у розді�
     assert.ok(/importFile\.js/.test(swCode) && /pdf\.worker\.min\.js/.test(swCode), 'кешує завантаження файлів');
     assert.ok(/request\.mode\s*===\s*'navigate'/.test(swCode), 'офлайн-фолбек навігації');
     assert.ok(/request\.cache\s*===\s*'no-store'/.test(swCode) && /searchParams\.has\('_'\)/.test(swCode), 'sw.js пропускає cache-busting і no-store запити');
+    assert.ok(/bypassCacheRead[\s\S]*catch\s*\(err\)\s*\{[\s\S]*matchExactFromCache/.test(swCode), 'навіть при no-store/reload офлайн спрацьовує фолбек кешу');
+    assert.ok(!/event\.waitUntil[\s\S]*Promise\.allSettled\(DATA_ASSETS\.map/.test(swCode.split('activate')[0]), 'великі DATA_ASSETS не блокують інсталяцію оболонки');
     assert.ok(/SKIP_WAITING/.test(swCode), 'sw.js підтримує SKIP_WAITING для миттєвого оновлення');
     const serverCode = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
     assert.ok(/html\|js\|css\|webmanifest/.test(serverCode), 'server.js вимикає тривале кешування файлів оболонки');
 
+    const tpCode = fs.readFileSync(path.join(root, 'textPage.js'), 'utf8');
+    const swVer = /CACHE_NAME\s*=\s*'bible-app-(v\d+\.\d+)'/.exec(swCode)[1];
+    const tpVer = /APP_VERSION\s*=\s*'(v\d+\.\d+)'/.exec(tpCode)[1];
+    assert.strictEqual(tpVer, swVer, 'APP_VERSION у textPage.js збігається з версією у sw.js');
+
+    // Симуляція реального sw.js офлайн (у т.ч. при cache: no-store / reload)
+    const vm = require('vm');
+    const swListeners = {};
+    const store = new Map();
+    const mkHeaders = (ct) => ({ get: (k) => k.toLowerCase() === 'content-type' ? ct : null });
+    const makeRes = (body, ct = 'text/html; charset=utf-8', status = 200) => ({
+        ok: status >= 200 && status < 300,
+        status,
+        statusText: 'OK',
+        type: 'basic',
+        redirected: false,
+        headers: mkHeaders(ct),
+        text: async () => body,
+        clone() { return makeRes(body, ct, status); }
+    });
+    const normUrl = (u) => {
+        const s = typeof u === 'string' ? u : u.url;
+        return new URL(s, 'https://example.test/').pathname;
+    };
+    const mkCacheObj = (name) => {
+        if (!store.has(name)) store.set(name, new Map());
+        const m = store.get(name);
+        return {
+            match: async (req) => m.get(normUrl(req)) || null,
+            put: async (req, res) => { m.set(normUrl(req), res); }
+        };
+    };
+    let online = true;
+    const swSandbox = {
+        URL,
+        Headers: class {},
+        Response: class { constructor(b, o) { this.body = b; this.status = o.status; this.ok = o.status < 300; this.headers = mkHeaders((o.headers && o.headers['Content-Type']) || ''); } async text() { return this.body; } },
+        Request: class { constructor(u, o = {}) { this.url = new URL(u, 'https://example.test/').href; this.cache = o.cache || 'default'; this.method = 'GET'; } },
+        location: { origin: 'https://example.test' },
+        caches: {
+            open: async (n) => mkCacheObj(n),
+            keys: async () => [...store.keys()],
+            delete: async (n) => store.delete(n),
+            match: async (req) => {
+                for (const m of store.values()) {
+                    const hit = m.get(normUrl(req));
+                    if (hit) return hit;
+                }
+                return null;
+            }
+        },
+        fetch: async (req) => {
+            if (!online) throw new Error('ERR_INTERNET_DISCONNECTED');
+            const p = normUrl(req);
+            const ct = p.endsWith('.js') ? 'text/javascript' : (p.endsWith('.json') ? 'application/json' : 'text/html');
+            return makeRes('OK:' + p, ct, 200);
+        },
+        skipWaiting: async () => {},
+        clients: { claim: async () => {} },
+        addEventListener: (ev, fn) => { swListeners[ev] = fn; }
+    };
+    swSandbox.self = swSandbox;
+    vm.runInNewContext(swCode, swSandbox);
+    let waitP = Promise.resolve();
+    swListeners.install({ waitUntil: (p) => { waitP = p; } });
+    await waitP;
+    swListeners.activate({ waitUntil: (p) => { waitP = p; } });
+    await waitP;
+
+    online = false;
+    const dispatchSwFetch = async (url, opts = {}) => {
+        let respP = null;
+        swListeners.fetch({
+            request: { url: new URL(url, 'https://example.test/').href, method: 'GET', cache: opts.cache || 'default', mode: opts.mode || 'cors', destination: opts.destination || '' },
+            respondWith: (p) => { respP = p; }
+        });
+        return respP ? await respP : null;
+    };
+    const navOffline = await dispatchSwFetch('https://example.test/', { mode: 'navigate', destination: 'document', cache: 'no-store' });
+    assert.strictEqual(navOffline.ok, true, 'навігація офлайн працює навіть при cache: no-store');
+    assert.strictEqual(await navOffline.text(), 'OK:/');
+    const jsOffline = await dispatchSwFetch('https://example.test/textPage.js', { cache: 'reload' });
+    assert.strictEqual(jsOffline.ok, true, 'скрипти офлайн працюють навіть при cache: reload');
+    const probeBypass = await dispatchSwFetch('https://example.test/sw.js?_=123', { cache: 'no-store' });
+    assert.strictEqual(probeBypass, null, 'запити з ?_= все ще йдуть напряму в мережу для перевірки онлайну');
+
     const a = await makeApp();
+    let versionFetchedOffline = false;
+    Object.defineProperty(a.navigator, 'onLine', { value: false, configurable: true });
+    a.fetch = async (url) => {
+        if (String(url).includes('sw.js')) versionFetchedOffline = true;
+        throw new Error('ERR_INTERNET_DISCONNECTED');
+    };
+    a.caches = { keys: async () => [], match: async () => null };
+    await a.displayVersion();
+    assert.strictEqual(versionFetchedOffline, false, 'displayVersion не робить мережевий запит sw.js коли офлайн');
+    assert.match(a.document.getElementById('app-version').textContent, /^v\d+\.\d+$/, 'версія відображається навіть без мережі й порожнього кешу');
     let cachesDeleted = false;
     a.caches = {
         keys: async () => ['bible-app-v1.0226'],

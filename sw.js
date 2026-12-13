@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bible-app-v1.0268';
+const CACHE_NAME = 'bible-app-v1.0269';
 const DATA_CACHE = 'bible-data-v1';
 
 // Оболонка застосунку — невеликі файли, необхідні для миттєвого запуску офлайн
@@ -80,10 +80,6 @@ self.addEventListener('install', event => {
       const existing = await dataCache.match(url, MATCH_OPTS);
       if (!isValidResponseForUrl(url, existing)) await cacheInto(dataCache, url, false);
     }));
-    await Promise.allSettled(DATA_ASSETS.map(async (url) => {
-      const existing = await dataCache.match(url, MATCH_OPTS);
-      if (!isValidResponseForUrl(url, existing)) await cacheInto(dataCache, url, false);
-    }));
 
     await self.skipWaiting();
   })());
@@ -96,6 +92,11 @@ self.addEventListener('activate', event => {
       .filter(name => name.startsWith('bible-app-') && name !== CACHE_NAME)
       .map(name => caches.delete(name)));
     await self.clients.claim();
+    const dataCache = await caches.open(DATA_CACHE);
+    Promise.allSettled(DATA_ASSETS.map(async (url) => {
+      const existing = await dataCache.match(url, MATCH_OPTS);
+      if (!isValidResponseForUrl(url, existing)) await cacheInto(dataCache, url, false);
+    }));
   })());
 });
 
@@ -111,32 +112,29 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
   if (request.cache === 'only-if-cached' && request.mode !== 'same-origin') return;
-  if (request.cache === 'no-store' || request.cache === 'reload') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   if (url.searchParams.has('_')) return;
 
   const isDataAsset = DATA_PATH_RE.test(url.pathname);
+  const bypassCacheRead = request.cache === 'no-store' || request.cache === 'reload';
 
   event.respondWith((async () => {
     const targetCacheName = isDataAsset ? DATA_CACHE : CACHE_NAME;
     const targetCache = await caches.open(targetCacheName);
-    let cached = await targetCache.match(request, MATCH_OPTS);
-    if (!cached) {
-      cached = await caches.match(request, MATCH_OPTS);
-    }
-    if (cached && isValidResponseForUrl(url.pathname, cached)) {
-      return cached.redirected ? cleanResponse(cached) : cached;
-    }
 
-    try {
-      const response = await fetch(request);
-      if (isValidResponseForUrl(url.pathname, response) && (response.type === 'basic' || response.type === 'cors')) {
-        const clean = await cleanResponse(response.clone());
-        targetCache.put(request, clean).catch(() => {});
+    const matchExactFromCache = async () => {
+      let cached = await targetCache.match(request, MATCH_OPTS);
+      if (!cached) {
+        cached = await caches.match(request, MATCH_OPTS);
       }
-      return response;
-    } catch (err) {
+      if (cached && isValidResponseForUrl(url.pathname, cached)) {
+        return cached.redirected ? cleanResponse(cached) : cached;
+      }
+      return null;
+    };
+
+    const matchNavigationFallback = async () => {
       if (request.mode === 'navigate' || request.destination === 'document') {
         const appCache = await caches.open(CACHE_NAME);
         const fallback =
@@ -148,6 +146,28 @@ self.addEventListener('fetch', event => {
           return fallback.redirected ? cleanResponse(fallback) : fallback;
         }
       }
+      return null;
+    };
+
+    if (!bypassCacheRead) {
+      const cached = await matchExactFromCache();
+      if (cached) return cached;
+    }
+
+    try {
+      const response = await fetch(request);
+      if (isValidResponseForUrl(url.pathname, response) && (response.type === 'basic' || response.type === 'cors')) {
+        const clean = await cleanResponse(response.clone());
+        targetCache.put(request, clean).catch(() => {});
+      }
+      if (!isValidResponseForUrl(url.pathname, response)) {
+        const fallback = (await matchExactFromCache()) || (await matchNavigationFallback());
+        if (fallback) return fallback;
+      }
+      return response;
+    } catch (err) {
+      const fallback = (await matchExactFromCache()) || (await matchNavigationFallback());
+      if (fallback) return fallback;
       return new Response('Ресурс недоступний офлайн', {
         status: 503,
         headers: { 'Content-Type': 'text/plain; charset=utf-8' }
