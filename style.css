@@ -636,9 +636,10 @@ body {
     font-size: 15px;
     line-height: 1.45;
     color: #3b1c04;
-    overflow-y: auto;
+    overflow: hidden;
 }
 .about-modal h3 {
+    flex-shrink: 0;
     margin: 0;
     padding: 0 28px;
     text-align: center;
@@ -648,7 +649,16 @@ body {
     margin: 0;
     white-space: pre-line;
 }
+.about-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
 .about-version-row {
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -690,6 +700,9 @@ body {
     color: #3b1c04;
 }
 .about-update-icon {
+    flex-shrink: 0;
+}
+.about-install-buttons {
     flex-shrink: 0;
 }
 .about-install-buttons[hidden] {

@@ -2734,7 +2734,7 @@ function setupScrollSaving() {
 }
 
 /* ---------- Версія, service worker ---------- */
-const APP_VERSION = 'v1.0270';
+const APP_VERSION = 'v1.0271';
 
 async function displayVersion() {
     const el = $('app-version');

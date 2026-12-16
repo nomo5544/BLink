@@ -1822,6 +1822,28 @@ test('вікно «Про програму»: містить інструкці�
     assert.match(welcomeActionCss, /background:\s*transparent/);
     const aboutModalEl = a.document.querySelector('#aboutDialog .modal-content');
     assert.ok(aboutModalEl.classList.contains('about-modal') && aboutModalEl.classList.contains('welcome-modal'));
+    const aboutBodyEl = aboutModalEl.querySelector(':scope > .about-body');
+    assert.ok(aboutBodyEl);
+    assert.strictEqual(aboutBodyEl.querySelectorAll(':scope > .welcome-block').length, 4);
+    assert.deepStrictEqual(
+        [...aboutModalEl.children].map(el => el.id || el.className.split(/\s+/).find(c => c.startsWith('about-'))),
+        ['about-x-btn', 'about-title', 'about-body', 'about-version-row', 'about-install-buttons']
+    );
+    const aboutModalCss = /(?:^|\n)\.about-modal\s*\{([^}]*)\}/.exec(css)[1];
+    assert.match(aboutModalCss, /overflow:\s*hidden/);
+    const aboutTitleCss = /(?:^|\n)\.about-modal h3\s*\{([^}]*)\}/.exec(css)[1];
+    assert.match(aboutTitleCss, /flex-shrink:\s*0/);
+    assert.doesNotMatch(aboutTitleCss, /border|box-shadow|background/);
+    const aboutBodyCss = /(?:^|\n)\.about-body\s*\{([^}]*)\}/.exec(css)[1];
+    assert.match(aboutBodyCss, /overflow-y:\s*auto/);
+    assert.match(aboutBodyCss, /min-height:\s*0/);
+    assert.doesNotMatch(aboutBodyCss, /border|box-shadow|background/);
+    const aboutVersionCss = /(?:^|\n)\.about-version-row\s*\{([^}]*)\}/.exec(css)[1];
+    assert.match(aboutVersionCss, /flex-shrink:\s*0/);
+    assert.doesNotMatch(aboutVersionCss, /border|box-shadow|background/);
+    const aboutInstallBtnsCss = /(?:^|\n)\.about-install-buttons\s*\{([^}]*)\}/.exec(css)[1];
+    assert.match(aboutInstallBtnsCss, /flex-shrink:\s*0/);
+    assert.doesNotMatch(aboutInstallBtnsCss, /border|box-shadow|background/);
 
     // 4. Кнопка ✕ закриває вікно, а пункт меню «Встановити програму» відкриває «Про програму» з цими інструкціями
     $('about-x-btn').click();
