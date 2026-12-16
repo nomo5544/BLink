@@ -1271,7 +1271,8 @@ test('відсутня сторінка з фоном, кнопка «додат
     assert.match(subBtnRule, /width:\s*calc\(100%\s*-\s*10px\)/);
     const subHoverRule = /\.abbr-lang-btn:hover,\s*\.menu-lang-btn:hover:not\(\.active\)\s*\{([^}]*)\}/.exec(subBtnCss)[1];
     assert.match(subHoverRule, /border-color:\s*rgba\(139,\s*69,\s*19/);
-    assert.ok($('about-description').textContent.includes('віршів однією з обраних мов при наведенні курсора та дозволяє відстежувати'));
+    assert.ok($('about-description').textContent.includes('показує текст віршів обраною мовою при наведенні чи натисканні'));
+    assert.ok($('about-description').textContent.includes('зворотний таймер зі смугою прогресу вгорі та налаштування розміру шрифту'));
     assert.ok(!$('about-description').textContent.includes('завантажувати файли'));
     assert.ok($('about-description').closest('.welcome-block'));
     assert.ok($('about-description').textContent.includes('\nАвтор: Олег Лозінський'));
@@ -1790,7 +1791,7 @@ test('вікно «Про програму»: містить інструкці�
     $('about-btn').click();
     assert.strictEqual($('menuDialog').style.display, 'none');
     assert.strictEqual($('aboutDialog').style.display, 'flex');
-    assert.ok($('about-description').textContent.includes('віршів однією з обраних мов при наведенні курсора та дозволяє відстежувати'));
+    assert.ok($('about-description').textContent.includes('показує текст віршів обраною мовою при наведенні чи натисканні'));
     assert.ok(!$('about-description').textContent.includes('завантажувати файли'));
     assert.ok($('about-description').closest('.welcome-block'));
     assert.strictEqual(a.document.querySelectorAll('#aboutDialog .welcome-block').length, 4);
@@ -1799,7 +1800,9 @@ test('вікно «Про програму»: містить інструкці�
         ['about-lang-title', 'about-add-title', 'about-install-title']
     );
     assert.ok($('about-lang-hint').classList.contains('welcome-note'));
+    assert.ok($('about-lang-hint').textContent.includes('Розмір шрифту'));
     assert.ok($('about-add-hint').textContent.includes('додати текст'));
+    assert.ok($('about-add-hint').textContent.includes('сесія'));
     assert.ok($('about-install-hint').textContent.includes('Встановити додаток'));
     assert.ok($('about-x-btn'));
     assert.ok($('about-install-btn').classList.contains('welcome-action-btn'));
@@ -1860,9 +1863,9 @@ test('вікно «Про програму»: містить інструкці�
     $('menu-lang-toggle').click();
     a.document.querySelector('#menu-lang-list .menu-lang-btn[data-lang="en"]').click();
     assert.strictEqual($('about-title').textContent, 'About');
-    assert.ok($('about-description').textContent.includes('in one of the selected languages'));
-    assert.strictEqual($('about-lang-title').textContent, 'Interface language');
-    assert.strictEqual($('about-add-title').textContent, 'How to add your first text');
+    assert.ok($('about-description').textContent.includes('displays verse text in the selected language on hover or tap'));
+    assert.strictEqual($('about-lang-title').textContent, 'Language, font, and abbreviations');
+    assert.strictEqual($('about-add-title').textContent, 'Texts, tabs, and timer');
     assert.strictEqual($('about-install-title').textContent, 'How to install the app');
     assert.strictEqual($('about-install-btn').textContent, 'Install app');
     assert.strictEqual($('menu-install-btn').textContent, 'Install app');

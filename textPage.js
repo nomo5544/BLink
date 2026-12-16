@@ -98,12 +98,13 @@ const I18N = {
         abbrBtnTitle: 'Скорочення книг Біблії',
         abbrDialogTitle: (langName) => `Скорочення (${langName})`,
         offlineUpdateError: 'Немає підключення до інтернету. Оновлення можливе лише онлайн; поточна версія збережена для роботи офлайн.',
-        aboutLangHint: 'Мову інтерфейсу можна обрати в меню «☰» («Мова інтерфейсу»), а мову біблійних підказок — у верхньому правому куті.',
-        aboutAddTitle: 'Як додати перший текст',
-        aboutAddHint: 'Натисніть кнопку «додати текст» ліворуч, вставте текст або завантажте файл Word (.docx), PDF чи TXT — і збережіть вкладку.',
+        aboutLangTitle: 'Мова, шрифт і скорочення',
+        aboutLangHint: 'У меню «☰» угорі праворуч доступні перелік скорочень книг Біблії («Скорочення»), «Мова інтерфейсу» та «Розмір шрифту» окремо для основного тексту й посилань. Поруч розташована кнопка вибору мови біблійних підказок.',
+        aboutAddTitle: 'Тексти, вкладки та таймер',
+        aboutAddHint: 'Натисніть кнопку з трьома лініями ліворуч біля «сесія», щоб відкрити бокову панель: там кнопка «додати текст» дозволяє вставити текст або завантажити файл Word (.docx), PDF чи TXT у нову вкладку. У цій самій панелі задається тривалість таймера, прапорець «відображати» та перемикання або видалення вкладок («✕»); кнопка «сесія» запускає чи ставить таймер на паузу (подвійний клік — скидання).',
         aboutInstallTitle: 'Як встановити програму',
-        aboutInstallHint: 'На комп’ютері або Android натисніть «Встановити додаток» нижче або угорі сторінки (чи значок встановлення в адресному рядку браузера), щоб користуватися програмою офлайн. На iPhone / iPad відкрийте «Поділитися» в Safari та виберіть «На початковий екран».',
-        aboutDescription: 'BibleLink — це інструмент для зручного читання текстів і проповідей із біблійними посиланнями. Програма автоматично розпізнає посилання на Біблію, показує текст віршів однією з обраних мов при наведенні курсора та дозволяє відстежувати час виступу за допомогою зворотного таймера.\nАвтор: Олег Лозінський'
+        aboutInstallHint: 'На комп’ютері або Android натисніть «Встановити додаток» нижче, угорі сторінки чи в меню «☰» (або значок встановлення в адресному рядку браузера), щоб користуватися програмою офлайн. На iPhone / iPad відкрийте «Поділитися» в Safari та виберіть «На початковий екран».',
+        aboutDescription: 'BibleLink — це інструмент для зручного читання текстів, конспектів і проповідей із біблійними посиланнями. Програма зберігає додані документи у вкладках для роботи навіть офлайн, автоматично розпізнає посилання на Біблію й показує текст віршів обраною мовою при наведенні чи натисканні, а також має зворотний таймер зі смугою прогресу вгорі та налаштування розміру шрифту.\nАвтор: Олег Лозінський'
     },
     en: {
         langLabel: 'Language',
@@ -177,12 +178,13 @@ const I18N = {
         abbrBtnTitle: 'Bible book abbreviations',
         abbrDialogTitle: (langName) => `Abbreviations (${langName})`,
         offlineUpdateError: 'No internet connection. Updates require internet access; the current version remains saved for offline use.',
-        aboutLangHint: 'You can choose the interface language in the «☰» menu (“Interface language”) and the Bible tooltip language in the top-right corner.',
-        aboutAddTitle: 'How to add your first text',
-        aboutAddHint: 'Click the “add text” button on the left, paste your text or upload a Word (.docx), PDF, or TXT file, and save the tab.',
+        aboutLangTitle: 'Language, font, and abbreviations',
+        aboutLangHint: 'The “☰” menu in the top-right corner provides Bible book abbreviations (“Abbreviations”), “Interface language”, and “Font size” separately for main text and references. Next to it is the button to switch the Bible tooltip language.',
+        aboutAddTitle: 'Texts, tabs, and timer',
+        aboutAddHint: 'Click the three-line button at the top left next to “session” to open the side panel: the “add text” button lets you paste text or upload a Word (.docx), PDF, or TXT file as a tab. The same panel holds timer duration presets, the “display” checkbox, and tab switching or deletion (“✕”); the “session” button starts or pauses the timer (double-click to reset).',
         aboutInstallTitle: 'How to install the app',
-        aboutInstallHint: 'On desktop or Android, click “Install app” below or at the top of the page (or the install icon in your browser address bar) to use the app offline. On iPhone / iPad, tap Share in Safari and choose “Add to Home Screen”.',
-        aboutDescription: 'BibleLink is a tool for convenient reading of texts and sermons with Bible references. The app automatically detects scripture references, displays verse text in one of the selected languages on hover, and allows tracking speaking time with a countdown timer.\nAuthor: Oleh Lozinskyi.'
+        aboutInstallHint: 'On desktop or Android, click “Install app” below, at the top of the page, or in the “☰” menu (or the install icon in your browser address bar) to use the app offline. On iPhone / iPad, tap Share in Safari and choose “Add to Home Screen”.',
+        aboutDescription: 'BibleLink is a tool for convenient reading of texts, notes, and sermons with Bible references. The app saves your documents in tabs for offline use, automatically detects scripture references and displays verse text in the selected language on hover or tap, and includes a countdown timer with a top progress bar and font size controls.\nAuthor: Oleh Lozinskyi.'
     },
     ru: {
         langLabel: 'Выбор языка',
@@ -256,12 +258,13 @@ const I18N = {
         abbrBtnTitle: 'Сокращения книг Библии',
         abbrDialogTitle: (langName) => `Сокращения (${langName})`,
         offlineUpdateError: 'Нет подключения к интернету. Обновление возможно только онлайн; текущая версия сохранена для работы офлайн.',
-        aboutLangHint: 'Язык интерфейса можно выбрать в меню «☰» («Язык интерфейса»), а язык библейских подсказок — в правом верхнем углу.',
-        aboutAddTitle: 'Как добавить первый текст',
-        aboutAddHint: 'Нажмите кнопку «добавить текст» слева, вставьте текст или загрузите файл Word (.docx), PDF или TXT и сохраните вкладку.',
+        aboutLangTitle: 'Язык, шрифт и сокращения',
+        aboutLangHint: 'В меню «☰» в правом верхнем углу доступны список сокращений книг Библии («Сокращения»), «Язык интерфейса» и «Размер шрифта» отдельно для основного текста и ссылок. Рядом находится кнопка выбора языка библейских подсказок.',
+        aboutAddTitle: 'Тексты, вкладки и таймер',
+        aboutAddHint: 'Нажмите кнопку с тремя линиями слева возле «сессия», чтобы открыть боковую панель: кнопка «добавить текст» позволяет вставить текст или загрузить файл Word (.docx), PDF или TXT в новую вкладку. В этой же панели настраивается длительность таймера, флажок «показывать», переключение и удаление вкладок («✕»); кнопка «сессия» запускает или ставит таймер на паузу (двойной клик — сброс).',
         aboutInstallTitle: 'Как установить приложение',
-        aboutInstallHint: 'На компьютере или Android нажмите «Установить приложение» ниже или вверху страницы (либо значок установки в адресной строке браузера) для работы офлайн. На iPhone / iPad нажмите «Поделиться» в Safari и выберите «На экран „Домой“».',
-        aboutDescription: 'BibleLink — это инструмент для удобного чтения текстов и проповедей с библейскими ссылками. Программа автоматически распознаёт ссылки на Библию, показывает текст стихов на одном из выбранных языков при наведении курсора и позволяет отслеживать время выступления с помощью обратного таймера.\nАвтор: Олег Лозинский'
+        aboutInstallHint: 'На компьютере или Android нажмите «Установить приложение» ниже, вверху страницы или в меню «☰» (либо значок установки в адресной строке браузера) для работы офлайн. На iPhone / iPad нажмите «Поделиться» в Safari и выберите «На экран „Домой“».',
+        aboutDescription: 'BibleLink — это инструмент для удобного чтения текстов, конспектов и проповедей с библейскими ссылками. Программа сохраняет добавленные документы во вкладках для работы даже офлайн, автоматически распознаёт ссылки на Библию и показывает текст стихов на выбранном языке при наведении или нажатии, а также оснащена обратным таймером с полосой прогресса вверху и настройкой размера шрифта.\nАвтор: Олег Лозинский'
     },
     es: {
         langLabel: 'Idioma',
@@ -335,12 +338,13 @@ const I18N = {
         abbrBtnTitle: 'Abreviaturas bíblicas',
         abbrDialogTitle: (langName) => `Abreviaturas (${langName})`,
         offlineUpdateError: 'Sin conexión a internet. La actualización requiere conexión; la versión actual sigue guardada para uso sin conexión.',
-        aboutLangHint: 'Puedes elegir el idioma de la interfaz en el menú «☰» («Idioma de la interfaz») y el idioma de las citas bíblicas en la esquina superior derecha.',
-        aboutAddTitle: 'Cómo añadir tu primer texto',
-        aboutAddHint: 'Pulsa el botón «añadir texto» a la izquierda, pega tu texto o sube un archivo Word (.docx), PDF o TXT y guarda la pestaña.',
+        aboutLangTitle: 'Idioma, fuente y abreviaturas',
+        aboutLangHint: 'En el menú «☰» arriba a la derecha encontrarás las abreviaturas bíblicas («Abreviaturas»), el «Idioma de la interfaz» y el «Tamaño de fuente» por separado para el texto principal y las referencias. Al lado está el selector del idioma de las citas.',
+        aboutAddTitle: 'Textos, pestañas y temporizador',
+        aboutAddHint: 'Pulsa el botón de tres líneas arriba a la izquierda junto a «sesión» para abrir el panel lateral: el botón «añadir texto» permite pegar texto o subir un archivo Word (.docx), PDF o TXT como pestaña. En el mismo panel puedes ajustar la duración, marcar «mostrar», cambiar o eliminar pestañas («✕»); el botón «sesión» inicia o pausa el temporizador (doble clic para reiniciar).',
         aboutInstallTitle: 'Cómo instalar la aplicación',
-        aboutInstallHint: 'En ordenador o Android, pulsa «Instalar aplicación» abajo o arriba en la página (o el icono de instalar en la barra del navegador) para usarla sin conexión. En iPhone / iPad, toca Compartir en Safari y elige «Añadir a pantalla de inicio».',
-        aboutDescription: 'BibleLink es una herramienta para la lectura cómoda de textos y sermones con referencias bíblicas. La aplicación detecta automáticamente las citas bíblicas, muestra el texto de los versículos en uno de los idiomas elegidos al pasar el cursor y permite controlar el tiempo con un temporizador regresivo.\nAutor: Oleh Lozinskyi.'
+        aboutInstallHint: 'En ordenador o Android, pulsa «Instalar aplicación» abajo, arriba en la página o en el menú «☰» (o el icono de instalar en la barra del navegador) para usarla sin conexión. En iPhone / iPad, toca Compartir en Safari y elige «Añadir a pantalla de inicio».',
+        aboutDescription: 'BibleLink es una herramienta para leer textos, apuntes y sermones con referencias bíblicas. La aplicación guarda los documentos en pestañas para usarlos sin conexión, detecta automáticamente las citas bíblicas y muestra los versículos en el idioma elegido al pasar el cursor o tocar, e incluye un temporizador regresivo con barra de progreso superior y ajuste de tamaño de fuente.\nAutor: Oleh Lozinskyi.'
     },
     pl: {
         langLabel: 'Język',
@@ -414,12 +418,13 @@ const I18N = {
         abbrBtnTitle: 'Skróty ksiąg biblijnych',
         abbrDialogTitle: (langName) => `Skróty (${langName})`,
         offlineUpdateError: 'Brak połączenia z internetem. Aktualizacja wymaga połączenia; bieżąca wersja pozostaje zapisana do pracy offline.',
-        aboutLangHint: 'Język interfejsu można wybrać w menu «☰» («Język interfejsu»), a język podpowiedzi biblijnych — w prawym górnym rogu.',
-        aboutAddTitle: 'Jak dodać pierwszy tekst',
-        aboutAddHint: 'Kliknij przycisk „dodaj tekst” po lewej, wklej tekst lub prześlij plik Word (.docx), PDF albo TXT i zapisz kartę.',
+        aboutLangTitle: 'Język, czcionka i skróty',
+        aboutLangHint: 'W menu «☰» w prawym górnym rogu dostępne są skróty ksiąg biblijnych („Skróty”), „Język interfejsu” oraz „Rozmiar czcionki” osobno dla tekstu głównego i odnośników. Obok znajduje się przycisk wyboru języka podpowiedzi biblijnych.',
+        aboutAddTitle: 'Teksty, karty i minutnik',
+        aboutAddHint: 'Kliknij przycisk z trzema liniami w lewym górnym rogu obok „sesja”, aby otworzyć panel boczny: przycisk „dodaj tekst” pozwala wkleić tekst lub wgrać plik Word (.docx), PDF albo TXT jako kartę. W tym samym panelu ustawisz czas minutnika, pole „pokazuj” oraz przełączysz lub usuniesz karty („✕”); przycisk „sesja” uruchamia lub wstrzymuje minutnik (podwójne kliknięcie resetuje).',
         aboutInstallTitle: 'Jak zainstalować aplikację',
-        aboutInstallHint: 'Na komputerze lub Androidzie kliknij „Zainstaluj aplikację” poniżej lub u góry strony (albo ikonę instalacji na pasku adresu przeglądarki), aby korzystać z aplikacji offline. Na iPhone / iPad stuknij Udostępnij w Safari i wybierz „Do ekranu początkowego”.',
-        aboutDescription: 'BibleLink to narzędzie do wygodnego czytania tekstów i kazań z odnośnikami biblijnymi. Aplikacja automatycznie rozpoznaje odsyłacze biblijne, wyświetla treść wersetów w jednym z wybranych języków po najechaniu kursorem oraz pozwala odliczać czas wystąpienia za pomocą minutnika.\nAutor: Oleh Lozinskyi.'
+        aboutInstallHint: 'Na komputerze lub Androidzie kliknij „Zainstaluj aplikację” poniżej, u góry strony albo w menu «☰» (lub ikonę instalacji na pasku adresu przeglądarki), aby korzystać z aplikacji offline. Na iPhone / iPad stuknij Udostępnij w Safari i wybierz „Do ekranu początkowego”.',
+        aboutDescription: 'BibleLink to narzędzie do wygodnego czytania tekstów, notatek i kazań z odnośnikami biblijnymi. Aplikacja zapisuje dokumenty w kartach do pracy offline, automatycznie rozpoznaje odsyłacze biblijne i wyświetla treść wersetów w wybranym języku po najechaniu lub stuknięciu, a także oferuje minutnik z górnym paskiem postępu i regulację rozmiaru czcionki.\nAutor: Oleh Lozinskyi.'
     }
 };
 
@@ -2734,7 +2739,7 @@ function setupScrollSaving() {
 }
 
 /* ---------- Версія, service worker ---------- */
-const APP_VERSION = 'v1.0271';
+const APP_VERSION = 'v1.0272';
 
 async function displayVersion() {
     const el = $('app-version');
@@ -3310,7 +3315,7 @@ function applyLanguage(lang, opts) {
     const aboutDesc = $('about-description');
     if (aboutDesc) aboutDesc.textContent = t('aboutDescription');
     const aboutLangTitle = $('about-lang-title');
-    if (aboutLangTitle) aboutLangTitle.textContent = t('menuLangBtn');
+    if (aboutLangTitle) aboutLangTitle.textContent = t('aboutLangTitle');
     const aboutLangHint = $('about-lang-hint');
     if (aboutLangHint) aboutLangHint.textContent = t('aboutLangHint');
     const aboutAddTitle = $('about-add-title');
