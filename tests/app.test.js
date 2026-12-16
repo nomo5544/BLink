@@ -12,7 +12,7 @@ const fixture = (name) => fs.readFileSync(path.join(__dirname, 'fixtures', name)
 const toArrayBuffer = (b) => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
 const bible = JSON.parse(fs.readFileSync(path.join(root, 'bibleText.json'), 'utf8'));
 
-async function makeApp(store, touch) {
+async function makeApp(store, touch, envSetup) {
     const dom = new JSDOM(html, { runScripts: 'outside-only', url: 'http://localhost/' });
     await new Promise(r => dom.window.addEventListener('load', r));
     if (touch) dom.window.matchMedia = (q) => ({ matches: !/hover:\s*hover/.test(q) });
@@ -24,7 +24,8 @@ async function makeApp(store, touch) {
         dom.window.scrollY = top;
         dom.window.document.documentElement.scrollTop = top;
     };
-    dom.window.eval(script + '\nwindow.__bookLookup = bookLookup; window.__bibleBooks = BIBLE_BOOKS;');
+    if (envSetup) envSetup(dom.window);
+    dom.window.eval(script + '\nwindow.__bookLookup = bookLookup; window.__bibleBooks = BIBLE_BOOKS; window.__pagesPersistPromise = () => pagesPersistPromise; window.__pagesHydratePromise = () => pagesHydratePromise;');
     dom.window.eval(importScript);
     return dom.window;
 }
@@ -1383,6 +1384,131 @@ test('сторінки зберігаються синхронно в localStora
     assert.strictEqual(JSON.parse(b.localStorage.getItem('bible_pages')).length, 0);
     const c = await makeApp({ bible_pages: b.localStorage.getItem('bible_pages') });
     assert.strictEqual(c.document.querySelectorAll('#side-tabs .side-tab').length, 0);
+});
+test('надійне збереження файлів у IndexedDB + CacheStorage: відновлення після очищення localStorage та збереження великих файлів при переповненні', async () => {
+    const idbData = new Map();
+    const cacheData = new Map();
+    let persistCalled = false;
+    const attachDurableEnv = (win, opts = {}) => {
+        win.Response = class {
+            constructor(body, init = {}) {
+                this._body = body;
+                this.status = init.status || 200;
+                this.ok = this.status >= 200 && this.status < 300;
+            }
+            async json() { return JSON.parse(this._body); }
+        };
+        win.caches = {
+            open: async (name) => ({
+                match: async (k) => cacheData.get(name + '|' + String(k)) || null,
+                put: async (k, v) => { cacheData.set(name + '|' + String(k), v); }
+            })
+        };
+        win.indexedDB = {
+            open: (name) => {
+                const req = {};
+                setTimeout(() => {
+                    const db = {
+                        objectStoreNames: { contains: () => true },
+                        createObjectStore: () => {},
+                        close: () => {},
+                        transaction: (store) => {
+                            const tx = {
+                                objectStore: () => ({
+                                    get: (k) => {
+                                        const r = {};
+                                        setTimeout(() => {
+                                            r.result = idbData.get(name + '|' + store + '|' + k);
+                                            if (r.onsuccess) r.onsuccess();
+                                        }, 0);
+                                        return r;
+                                    },
+                                    put: (val, k) => {
+                                        const r = {};
+                                        idbData.set(name + '|' + store + '|' + k, JSON.parse(JSON.stringify(val)));
+                                        setTimeout(() => {
+                                            if (r.onsuccess) r.onsuccess();
+                                            if (tx.oncomplete) tx.oncomplete();
+                                        }, 0);
+                                        return r;
+                                    }
+                                })
+                            };
+                            return tx;
+                        }
+                    };
+                    req.result = db;
+                    if (req.onupgradeneeded) req.onupgradeneeded();
+                    if (req.onsuccess) req.onsuccess();
+                }, 0);
+                return req;
+            }
+        };
+        Object.defineProperty(win.navigator, 'storage', {
+            value: { persist: async () => { persistCalled = true; return true; } },
+            configurable: true
+        });
+        if (opts.failLocalStorage) {
+            const origSet = win.Storage.prototype.setItem;
+            win.Storage.prototype.setItem = function (k, v) {
+                if (k === 'bible_pages') throw new Error('QuotaExceededError');
+                return origSet.call(this, k, v);
+            };
+        }
+    };
+
+    // 1. Звичайне збереження записується в localStorage, IndexedDB, CacheStorage і запитує persistent storage
+    const a = await makeApp(null, false, (win) => attachDurableEnv(win));
+    a.document.getElementById('add-tab-btn').click();
+    a.document.getElementById('pageTitle').value = 'Документ 1';
+    a.document.getElementById('inputArea').innerHTML = '<p>Ів 3:16 перший файл</p>';
+    a.saveNewPage();
+    await a.__pagesPersistPromise();
+    assert.strictEqual(persistCalled, true, 'запитується navigator.storage.persist()');
+    assert.ok(idbData.size > 0 && cacheData.size > 0, 'копія збережена в IndexedDB і CacheStorage');
+
+    // 2. Якщо браузер очистив localStorage, при наступному запуску документи автоматично відновлюються з IndexedDB/CacheStorage
+    const b = await makeApp({}, false, (win) => attachDurableEnv(win));
+    await b.__pagesHydratePromise();
+    assert.strictEqual(b.document.querySelectorAll('#side-tabs .side-tab').length, 1, 'файл відновлено після втрати localStorage');
+    assert.ok(b.document.getElementById('textcontent').textContent.includes('перший файл'));
+    assert.strictEqual(JSON.parse(b.localStorage.getItem('bible_pages')).length, 1, 'localStorage також відновлено');
+
+    // 3. Великий файл, що перевищує ліміт localStorage (QuotaExceededError), зберігається в IndexedDB/CacheStorage без помилки і відкривається після перезапуску
+    const c = await makeApp({
+        bible_pages: b.localStorage.getItem('bible_pages'),
+        bible_pages_rev: b.localStorage.getItem('bible_pages_rev')
+    }, false, (win) => attachDurableEnv(win, { failLocalStorage: true }));
+    c.document.getElementById('add-tab-btn').click();
+    c.document.getElementById('pageTitle').value = 'Великий PDF';
+    c.document.getElementById('inputArea').innerHTML = '<p>Мт 5:3 великий документ</p>';
+    c.saveNewPage();
+    await c.__pagesPersistPromise();
+    assert.strictEqual(c.document.getElementById('confirmDialog').style.display, 'none', 'великий файл зберігається без помилки квоти');
+    assert.strictEqual(c.document.querySelectorAll('#side-tabs .side-tab').length, 2);
+    assert.strictEqual(c.localStorage.getItem('bible_pages_overflow'), '1');
+
+    const d = await makeApp({
+        bible_pages_overflow: c.localStorage.getItem('bible_pages_overflow'),
+        bible_pages_rev: c.localStorage.getItem('bible_pages_rev')
+    }, false, (win) => attachDurableEnv(win));
+    await d.__pagesHydratePromise();
+    assert.strictEqual(d.document.querySelectorAll('#side-tabs .side-tab').length, 2, 'обидва документи завантажуються після перезапуску в режимі overflow');
+    assert.ok(d.document.querySelectorAll('#side-tabs .tab-title-primary')[1].textContent.includes('Великий PDF'));
+
+    // 4. Навмисне видалення всіх документів фіксується в усіх сховищах і не повертає видалені файли при запуску
+    d.document.querySelectorAll('#side-tabs .delete-tab')[1].click();
+    d.document.getElementById('confirmOkBtn').click();
+    await d.__pagesPersistPromise();
+    d.document.querySelectorAll('#side-tabs .delete-tab')[0].click();
+    d.document.getElementById('confirmOkBtn').click();
+    await d.__pagesPersistPromise();
+    const e = await makeApp({
+        bible_pages: d.localStorage.getItem('bible_pages'),
+        bible_pages_rev: d.localStorage.getItem('bible_pages_rev')
+    }, false, (win) => attachDurableEnv(win));
+    await e.__pagesHydratePromise();
+    assert.strictEqual(e.document.querySelectorAll('#side-tabs .side-tab').length, 0, 'видалені документи не повертаються');
 });
 test('офлайн: sw.js кешує оболонку й дані у роздільних кешах, а resetAppCache не стирає кеш офлайн', async () => {
     const swCode = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
