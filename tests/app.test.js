@@ -745,13 +745,14 @@ test('операційне меню, чекбокс «відображати т�
     assert.strictEqual($('timer-limit-btn').hidden, false);
     assert.strictEqual($('op-menu-btn').hidden, false);
 
-    // 2. У верхньому лівому ряду: «сесія» + кнопка операційного меню з 3 рисками (верхня найширша, нижня найвужча)
+    // 2. У верхньому лівому ряду: «сесія» + кнопка операційного меню зі значком повзунків (3 риски з регуляторами)
     const topBar = $('op-top-bar');
     assert.deepStrictEqual([...topBar.children].map(el => el.id), ['timer-limit-btn', 'op-menu-btn']);
     const lines = [...$('op-menu-btn').querySelectorAll('svg.op-menu-icon line')];
+    const knobs = [...$('op-menu-btn').querySelectorAll('svg.op-menu-icon circle')];
     assert.strictEqual(lines.length, 3);
-    const widths = lines.map(l => Number(l.getAttribute('x2')) - Number(l.getAttribute('x1')));
-    assert.ok(widths[0] > widths[1] && widths[1] > widths[2], 'верхня риска найширша, нижня найвужча');
+    assert.strictEqual(knobs.length, 3);
+    assert.strictEqual(new Set(knobs.map(k => k.getAttribute('cx'))).size, 3, 'регулятори розташовані на різних позиціях');
 
     // 3. Панель операційного меню містить у порядку: вибір ліміту -> таймер -> додати текст -> вкладки
     const panel = $('op-menu-panel');
