@@ -1,7 +1,7 @@
 {
   "id": "bible-text-preview",
-  "short_name": "BiblePreview",
-  "name": "Bible Text Preview",
+  "short_name": "Bible Text Viewer",
+  "name": "Bible Text Viewer",
   "description": "Підсвічування Біблійних текстів у конспекті.",
   "lang": "uk",
   "icons": [

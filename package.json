@@ -1,5 +1,5 @@
 {
-  "name": "biblelink-pwa",
+  "name": "bible-text-viewer",
   "private": true,
   "scripts": {
     "dev": "node server.js",

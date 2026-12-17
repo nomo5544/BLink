@@ -21,5 +21,5 @@ app.use((req, res, next) => {
 });
 
 app.listen(PORT, '0.0.0.0', () => {
-  console.log(`BibleLink server running at http://0.0.0.0:${PORT}`);
+  console.log(`Bible Text Viewer server running at http://0.0.0.0:${PORT}`);
 });

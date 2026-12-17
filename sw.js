@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bible-app-v1.0273';
+const CACHE_NAME = 'bible-app-v1.0275';
 const DATA_CACHE = 'bible-data-v1';
 
 // Оболонка застосунку — невеликі файли, необхідні для миттєвого запуску офлайн
@@ -117,7 +117,10 @@ self.addEventListener('fetch', event => {
   if (url.searchParams.has('_')) return;
 
   const isDataAsset = DATA_PATH_RE.test(url.pathname);
-  const bypassCacheRead = request.cache === 'no-store' || request.cache === 'reload';
+  const bypassCacheRead = request.cache === 'no-store' || (request.cache === 'reload' && request.mode !== 'navigate');
+  if (request.mode === 'navigate' && request.cache === 'reload' && self.registration && typeof self.registration.update === 'function') {
+    self.registration.update().catch(() => {});
+  }
 
   event.respondWith((async () => {
     const targetCacheName = isDataAsset ? DATA_CACHE : CACHE_NAME;

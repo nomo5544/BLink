@@ -657,6 +657,11 @@ body {
     flex-direction: column;
     gap: 12px;
 }
+.about-author {
+    text-align: left;
+    font-size: 14px;
+    color: #6b5b4b;
+}
 .about-version-row {
     flex-shrink: 0;
     display: flex;

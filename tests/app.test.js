@@ -652,7 +652,8 @@ test('manifest.webmanifest валідний, зберігає повну адр�
     assert.strictEqual(manifest.scope, './');
     assert.strictEqual(new URL(manifest.start_url, 'https://nomo5544.github.io/BL-2/manifest.webmanifest').href, 'https://nomo5544.github.io/BL-2/');
     assert.strictEqual(new URL(manifest.scope, 'https://nomo5544.github.io/BL-2/manifest.webmanifest').href, 'https://nomo5544.github.io/BL-2/');
-    assert.ok(manifest.short_name && manifest.short_name.length <= 12);
+    assert.strictEqual(manifest.name, 'Bible Text Viewer');
+    assert.strictEqual(manifest.short_name, 'Bible Text Viewer');
     assert.ok(Array.isArray(manifest.icons) && manifest.icons.length >= 2);
     for (const icon of manifest.icons) {
         const rel = icon.src.replace(/^\.?\//, '');
@@ -1266,7 +1267,9 @@ test('відсутня сторінка з фоном, кнопка «додат
     $('about-btn').click();
     assert.strictEqual($('menuDialog').style.display, 'none');
     assert.strictEqual($('aboutDialog').style.display, 'flex');
-    assert.ok($('about-description').textContent.includes('BibleLink — це інструмент для зручного читання текстів'));
+    assert.ok($('about-description').textContent.includes('Bible Text Viewer — це інструмент для зручного читання текстів'));
+    assert.ok(!$('about-description').textContent.includes('BibleLink'));
+    assert.strictEqual(a.document.title, 'Bible Text Viewer');
     const subBtnCss = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
     const subBtnRule = /\.abbr-lang-btn,\s*\.menu-lang-btn\s*\{([^}]*)\}/.exec(subBtnCss)[1];
     assert.match(subBtnRule, /width:\s*calc\(100%\s*-\s*10px\)/);
@@ -1275,8 +1278,10 @@ test('відсутня сторінка з фоном, кнопка «додат
     assert.ok($('about-description').textContent.includes('показує текст віршів обраною мовою при наведенні чи натисканні'));
     assert.ok($('about-description').textContent.includes('зворотний таймер зі смугою прогресу вгорі та налаштування розміру шрифту'));
     assert.ok(!$('about-description').textContent.includes('завантажувати файли'));
+    assert.ok(!$('about-description').textContent.includes('Автор: Олег Лозінський'));
     assert.ok($('about-description').closest('.welcome-block'));
-    assert.ok($('about-description').textContent.includes('\nАвтор: Олег Лозінський'));
+    assert.strictEqual($('about-author').textContent, 'Автор: Олег Лозінський');
+    assert.ok($('about-lang-hint').textContent.includes('не збігається зі скороченнями'));
     assert.ok($('aboutDialog').querySelector('#app-version'));
     assert.strictEqual($('about-close'), null);
     assert.ok($('about-x-btn'));
@@ -1576,12 +1581,16 @@ test('офлайн: sw.js кешує оболонку й дані у розді�
                 return null;
             }
         },
+        fetchCalls: [],
         fetch: async (req) => {
+            swSandbox.fetchCalls.push(normUrl(req));
             if (!online) throw new Error('ERR_INTERNET_DISCONNECTED');
             const p = normUrl(req);
             const ct = p.endsWith('.js') ? 'text/javascript' : (p.endsWith('.json') ? 'application/json' : 'text/html');
             return makeRes('OK:' + p, ct, 200);
         },
+        registrationUpdates: 0,
+        registration: { update: async () => { swSandbox.registrationUpdates++; } },
         skipWaiting: async () => {},
         clients: { claim: async () => {} },
         addEventListener: (ev, fn) => { swListeners[ev] = fn; }
@@ -1595,6 +1604,7 @@ test('офлайн: sw.js кешує оболонку й дані у розді�
     await waitP;
 
     online = false;
+    swSandbox.fetchCalls.length = 0;
     const dispatchSwFetch = async (url, opts = {}) => {
         let respP = null;
         swListeners.fetch({
@@ -1606,6 +1616,13 @@ test('офлайн: sw.js кешує оболонку й дані у розді�
     const navOffline = await dispatchSwFetch('https://example.test/', { mode: 'navigate', destination: 'document', cache: 'no-store' });
     assert.strictEqual(navOffline.ok, true, 'навігація офлайн працює навіть при cache: no-store');
     assert.strictEqual(await navOffline.text(), 'OK:/');
+    online = true;
+    swSandbox.fetchCalls.length = 0;
+    const navReloadOnline = await dispatchSwFetch('https://example.test/', { mode: 'navigate', destination: 'document', cache: 'reload' });
+    assert.strictEqual(await navReloadOnline.text(), 'OK:/');
+    assert.strictEqual(swSandbox.fetchCalls.length, 0, 'перезавантаження сторінки не змішує новий HTML із закешованим JS');
+    assert.strictEqual(swSandbox.registrationUpdates, 1, 'перезавантаження сторінки ініціює перевірку оновлення sw.js');
+    online = false;
     const jsOffline = await dispatchSwFetch('https://example.test/textPage.js', { cache: 'reload' });
     assert.strictEqual(jsOffline.ok, true, 'скрипти офлайн працюють навіть при cache: reload');
     const probeBypass = await dispatchSwFetch('https://example.test/sw.js?_=123', { cache: 'no-store' });
@@ -1802,9 +1819,12 @@ test('вікно «Про програму»: містить інструкці�
     );
     assert.ok($('about-lang-hint').classList.contains('welcome-note'));
     assert.ok($('about-lang-hint').textContent.includes('Розмір шрифту'));
+    assert.ok($('about-lang-hint').textContent.includes('не збігається зі скороченнями'));
     assert.ok($('about-add-hint').textContent.includes('додати текст'));
     assert.ok($('about-add-hint').textContent.includes('сесія'));
     assert.ok($('about-install-hint').textContent.includes('Встановити додаток'));
+    assert.strictEqual($('about-author').textContent, 'Автор: Олег Лозінський');
+    assert.ok(!$('about-author').closest('.welcome-block'));
     assert.ok($('about-x-btn'));
     assert.ok($('about-install-btn').classList.contains('welcome-action-btn'));
     assert.strictEqual($('about-install-btn').hidden, false);
@@ -1829,6 +1849,9 @@ test('вікно «Про програму»: містить інструкці�
     const aboutBodyEl = aboutModalEl.querySelector(':scope > .about-body');
     assert.ok(aboutBodyEl);
     assert.strictEqual(aboutBodyEl.querySelectorAll(':scope > .welcome-block').length, 4);
+    assert.strictEqual(aboutBodyEl.lastElementChild.id, 'about-author');
+    const aboutAuthorCss = /(?:^|\n)\.about-author\s*\{([^}]*)\}/.exec(css)[1];
+    assert.match(aboutAuthorCss, /text-align:\s*left/);
     assert.deepStrictEqual(
         [...aboutModalEl.children].map(el => el.id || el.className.split(/\s+/).find(c => c.startsWith('about-'))),
         ['about-x-btn', 'about-title', 'about-body', 'about-version-row', 'about-install-buttons']
@@ -1866,8 +1889,10 @@ test('вікно «Про програму»: містить інструкці�
     assert.strictEqual($('about-title').textContent, 'About');
     assert.ok($('about-description').textContent.includes('displays verse text in the selected language on hover or tap'));
     assert.strictEqual($('about-lang-title').textContent, 'Language, font, and abbreviations');
+    assert.ok($('about-lang-hint').textContent.includes('not match the abbreviations'));
     assert.strictEqual($('about-add-title').textContent, 'Texts, tabs, and timer');
     assert.strictEqual($('about-install-title').textContent, 'How to install the app');
+    assert.strictEqual($('about-author').textContent, 'Author: Oleh Lozinskyi');
     assert.strictEqual($('about-install-btn').textContent, 'Install app');
     assert.strictEqual($('menu-install-btn').textContent, 'Install app');
     $('menuDialog').click();
