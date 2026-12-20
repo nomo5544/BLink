@@ -2744,7 +2744,7 @@ function setupScrollSaving() {
 }
 
 /* ---------- Версія, service worker ---------- */
-const APP_VERSION = '1.12.120';
+const APP_VERSION = '1.12.275';
 
 function parseVersionText(str) {
     if (!str) return '';
