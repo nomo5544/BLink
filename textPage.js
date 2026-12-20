@@ -2744,7 +2744,16 @@ function setupScrollSaving() {
 }
 
 /* ---------- Версія, service worker ---------- */
-const APP_VERSION = 'v1.0275';
+const APP_VERSION = '1.12.120';
+
+function parseVersionText(str) {
+    if (!str) return '';
+    const s = String(str);
+    const cacheMatch = s.match(/bible-app-v?(\d+\.\d+(?:\.\d+)?)/);
+    if (cacheMatch) return cacheMatch[1];
+    const verMatch = s.match(/\bv?(\d+\.\d+(?:\.\d+)?)\b/);
+    return verMatch ? verMatch[1] : '';
+}
 
 async function displayVersion() {
     const el = $('app-version');
@@ -2771,9 +2780,9 @@ async function displayVersion() {
             if (cached) text = await cached.text();
         }
         if (!text && appKeys.length) {
-            const keyMatch = appKeys[0].match(/v\d+\.\d+/);
-            if (keyMatch) {
-                el.textContent = keyMatch[0];
+            const keyVer = parseVersionText(appKeys[0]);
+            if (keyVer) {
+                el.textContent = keyVer;
                 return;
             }
         }
@@ -2781,8 +2790,7 @@ async function displayVersion() {
             const response = await fetch('sw.js', { cache: 'no-cache' });
             if (response && response.ok) text = await response.text();
         }
-        const m = text.match(/v\d+\.\d+/);
-        el.textContent = m ? m[0] : APP_VERSION;
+        el.textContent = parseVersionText(text) || APP_VERSION;
     } catch (e) {
         el.textContent = APP_VERSION;
     }

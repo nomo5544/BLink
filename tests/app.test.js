@@ -1531,9 +1531,10 @@ test('офлайн: sw.js кешує оболонку й дані у розді�
     assert.ok(/html\|js\|css\|webmanifest/.test(serverCode), 'server.js вимикає тривале кешування файлів оболонки');
 
     const tpCode = fs.readFileSync(path.join(root, 'textPage.js'), 'utf8');
-    const swVer = /CACHE_NAME\s*=\s*'bible-app-(v\d+\.\d+)'/.exec(swCode)[1];
-    const tpVer = /APP_VERSION\s*=\s*'(v\d+\.\d+)'/.exec(tpCode)[1];
+    const swVer = /CACHE_NAME\s*=\s*'bible-app-(\d+\.\d+\.\d+)'/.exec(swCode)[1];
+    const tpVer = /APP_VERSION\s*=\s*'(\d+\.\d+\.\d+)'/.exec(tpCode)[1];
     assert.strictEqual(tpVer, swVer, 'APP_VERSION у textPage.js збігається з версією у sw.js');
+    assert.strictEqual(tpVer, '1.12.120');
 
     // Симуляція реального sw.js офлайн (у т.ч. при cache: no-store / reload)
     const vm = require('vm');
@@ -1638,7 +1639,16 @@ test('офлайн: sw.js кешує оболонку й дані у розді�
     a.caches = { keys: async () => [], match: async () => null };
     await a.displayVersion();
     assert.strictEqual(versionFetchedOffline, false, 'displayVersion не робить мережевий запит sw.js коли офлайн');
-    assert.match(a.document.getElementById('app-version').textContent, /^v\d+\.\d+$/, 'версія відображається навіть без мережі й порожнього кешу');
+    assert.strictEqual(a.document.getElementById('app-version').textContent, '1.12.120', 'версія відображається без літери v навіть без мережі й порожнього кешу');
+    assert.match(a.document.getElementById('app-version').textContent, /^\d+\.\d+\.\d+$/);
+    // Навіть якщо в кеші старий ключ із префіксом v, у вікні «Про програму» показується без v
+    a.caches = {
+        keys: async () => ['bible-app-v1.0226'],
+        open: async () => ({ match: async () => null }),
+        match: async () => null
+    };
+    await a.displayVersion();
+    assert.strictEqual(a.document.getElementById('app-version').textContent, '1.0226');
     let cachesDeleted = false;
     a.caches = {
         keys: async () => ['bible-app-v1.0226'],
