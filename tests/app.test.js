@@ -1,4 +1,4 @@
-// Запуск: npm install && npm test   (потрібен jsdom; bibleText.json має лежати в корені проєкту)
+// Запуск: npm install && npm test   (потрібен jsdom; bibleTextUK.json має лежати в корені проєкту)
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
@@ -10,7 +10,7 @@ const script = fs.readFileSync(path.join(root, 'textPage.js'), 'utf8');
 const importScript = fs.readFileSync(path.join(root, 'importFile.js'), 'utf8');
 const fixture = (name) => fs.readFileSync(path.join(__dirname, 'fixtures', name));
 const toArrayBuffer = (b) => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
-const bible = JSON.parse(fs.readFileSync(path.join(root, 'bibleText.json'), 'utf8'));
+const bible = JSON.parse(fs.readFileSync(path.join(root, 'bibleTextUK.json'), 'utf8'));
 
 async function makeApp(store, touch, envSetup) {
     const dom = new JSDOM(html, { runScripts: 'outside-only', url: 'http://localhost/' });
@@ -425,7 +425,7 @@ test('діапазон, список і розділ', () => {
     assert.strictEqual(ch.verses.length, 10);
     assert.strictEqual(ch.more, true);
 });
-test('усі книги зі словника існують у bibleText.json', () => {
+test('усі книги зі словника існують у bibleTextUK.json', () => {
     const books = new Set(Object.keys(bible).map(k => k.replace(/ \d+:\d+$/, '')));
     const used = new Set(Object.values(w.__bookLookup));
     const missing = [...used].filter(b => !books.has(b));
@@ -506,7 +506,7 @@ test('у розмітці немає кнопок експорту/імпорт�
 });
 
 section('Багатомовне розпізнавання та бази Біблії (uk / en / ru / es / pl)');
-test('усі книги відповідають ключам bibleText.json, bibleTextEN.json, bibleTextRU.json, bibleTextES.json та bibleTextPL.json', () => {
+test('усі книги відповідають ключам bibleTextUK.json, bibleTextEN.json, bibleTextRU.json, bibleTextES.json та bibleTextPL.json', () => {
     const bibleEN = JSON.parse(fs.readFileSync(path.join(root, 'bibleTextEN.json'), 'utf8'));
     const bibleRU = JSON.parse(fs.readFileSync(path.join(root, 'bibleTextRU.json'), 'utf8'));
     const bibleES = JSON.parse(fs.readFileSync(path.join(root, 'bibleTextES.json'), 'utf8'));
@@ -565,7 +565,7 @@ test('розпізнавання та підказка залежать від �
     a.fetch = async (url) => {
         fetched.push(url);
         const map = {
-            'bibleText.json': bible,
+            'bibleTextUK.json': bible,
             'bibleTextEN.json': bibleEN,
             'bibleTextRU.json': bibleRU,
             'bibleTextES.json': bibleES,
@@ -1534,7 +1534,7 @@ test('офлайн: sw.js кешує оболонку й дані у розді�
     const swVer = /CACHE_NAME\s*=\s*'bible-app-(\d+\.\d+\.\d+)'/.exec(swCode)[1];
     const tpVer = /APP_VERSION\s*=\s*'(\d+\.\d+\.\d+)'/.exec(tpCode)[1];
     assert.strictEqual(tpVer, swVer, 'APP_VERSION у textPage.js збігається з версією у sw.js');
-    assert.strictEqual(tpVer, '1.12.275');
+    assert.strictEqual(tpVer, '1.12.276');
 
     // Симуляція реального sw.js офлайн (у т.ч. при cache: no-store / reload)
     const vm = require('vm');
@@ -1639,7 +1639,7 @@ test('офлайн: sw.js кешує оболонку й дані у розді�
     a.caches = { keys: async () => [], match: async () => null };
     await a.displayVersion();
     assert.strictEqual(versionFetchedOffline, false, 'displayVersion не робить мережевий запит sw.js коли офлайн');
-    assert.strictEqual(a.document.getElementById('app-version').textContent, '1.12.275', 'версія відображається без літери v навіть без мережі й порожнього кешу');
+    assert.strictEqual(a.document.getElementById('app-version').textContent, '1.12.276', 'версія відображається без літери v навіть без мережі й порожнього кешу');
     assert.match(a.document.getElementById('app-version').textContent, /^\d+\.\d+\.\d+$/);
     // Навіть якщо в кеші старий ключ із префіксом v, у вікні «Про програму» показується без v
     a.caches = {

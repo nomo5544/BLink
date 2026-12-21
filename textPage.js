@@ -1,5 +1,5 @@
 /* Bible Text Viewer — логіка застосунку.
-   Сторінки зберігаються в localStorage, біблійний текст береться з bibleText.json / bibleTextEN.json / bibleTextRU.json. */
+   Сторінки зберігаються в localStorage, біблійний текст береться з bibleTextUK.json / bibleTextEN.json / bibleTextRU.json / bibleTextES.json / bibleTextPL.json. */
 
 const STORAGE_KEY = 'bible_pages';
 const STORAGE_REV_KEY = 'bible_pages_rev';
@@ -475,7 +475,7 @@ window.BibleI18n = {
 };
 
 const BIBLE_FILES = {
-    uk: 'bibleText.json',
+    uk: 'bibleTextUK.json',
     en: 'bibleTextEN.json',
     ru: 'bibleTextRU.json',
     es: 'bibleTextES.json',
@@ -1048,7 +1048,7 @@ const RECOGNIZERS = {
     pl: buildRecognizer(PL_BOOK_ALIASES, [[EN_BOOK_ALIASES, ES_CONFLICT_IN_EN], [UK_BOOK_ALIASES], [RU_BOOK_ALIASES, RU_CONFLICT_IN_UK], [ES_BOOK_ALIASES, ES_CONFLICT_IN_PL]])
 };
 
-// Зберігаємо bookLookup для сумісності (усі значення — канонічні ключі bibleText.json)
+// Зберігаємо bookLookup для сумісності (усі значення — канонічні ключі bibleTextUK.json)
 const bookLookup = {};
 for (const n in RECOGNIZERS.uk.lookup) {
     bookLookup[n] = BIBLE_BOOKS[RECOGNIZERS.uk.lookup[n]].uk;
@@ -2744,7 +2744,7 @@ function setupScrollSaving() {
 }
 
 /* ---------- Версія, service worker ---------- */
-const APP_VERSION = '1.12.275';
+const APP_VERSION = '1.12.276';
 
 function parseVersionText(str) {
     if (!str) return '';
