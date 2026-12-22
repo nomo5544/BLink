@@ -101,7 +101,33 @@
             <h3 id="about-title">Про програму</h3>
             <div class="about-body">
                 <div class="welcome-block">
-                    <p id="about-description" class="welcome-note">Bible Text Viewer — це інструмент для зручного читання текстів, конспектів і проповідей із біблійними посиланнями. Програма зберігає додані документи у вкладках для роботи навіть офлайн, автоматично розпізнає посилання на Біблію й показує текст віршів обраною мовою при наведенні чи натисканні, а також має зворотний таймер зі смугою прогресу вгорі та налаштування розміру шрифту.</p>
+                    <p id="about-description" class="welcome-note">Bible Text Viewer задуманий для використання під час проповіді чи лекції: він допомагає залишатися зосередженим на думці й Слові, тримаючи текст і біблійні посилання поруч, без зайвого перемикання. Водночас програмою зручно користуватися і як звичайною читалкою для конспектів, статей чи роздумів — навіть без інтернету.</p>
+                </div>
+                <p id="about-author" class="about-author">Творча ідея: Олег Лозінський</p>
+            </div>
+            <div class="about-version-row">
+                <div class="about-version-info">
+                    <span id="app-version-label">Версія:</span> <span id="app-version" class="about-version-link">...</span>
+                </div>
+                <div class="about-version-actions">
+                    <button type="button" id="about-update-btn" class="about-update-btn"><svg class="about-update-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" /><path d="M16 16h5v5" /></svg><span id="about-update-text">Оновити</span></button>
+                    <button type="button" id="about-help-btn" class="about-update-btn about-help-btn"><svg class="about-update-icon about-help-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /><path d="M12 17h.01" /></svg><span id="about-help-text">Довідка</span></button>
+                </div>
+            </div>
+            <div class="modal-buttons about-install-buttons">
+                <button type="button" id="about-install-btn" class="welcome-action-btn">Встановити додаток</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="helpDialog" class="modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="help-title">
+        <div class="modal-content about-modal welcome-modal help-modal">
+            <button type="button" id="help-x-btn" class="welcome-x-btn" aria-label="Закрити">✕</button>
+            <h3 id="help-title">Довідка</h3>
+            <div class="about-body help-body">
+                <div class="welcome-block">
+                    <div id="help-features-title" class="welcome-block-title">Можливості</div>
+                    <p id="help-features-hint" class="welcome-note">Вставляйте текст вручну або імпортуйте файли Word (.docx), PDF та TXT зі збереженням базового форматування (у тому числі з Google Docs). Програма автоматично знаходить біблійні посилання п’ятьма мовами (66 книг) і показує текст віршів при наведенні чи натисканні, зберігає документи у вкладках, пам’ятає місце прокрутки для кожної вкладки та працює офлайн.</p>
                 </div>
                 <div class="welcome-block">
                     <div id="about-lang-title" class="welcome-block-title">Мова, шрифт і скорочення</div>
@@ -109,22 +135,19 @@
                 </div>
                 <div class="welcome-block">
                     <div id="about-add-title" class="welcome-block-title">Тексти, вкладки та таймер</div>
-                    <p id="about-add-hint" class="welcome-note">Натисніть кнопку з повзунками ліворуч біля «сесія», щоб відкрити бокову панель: там кнопка «додати текст» дозволяє вставити текст або завантажити файл Word (.docx), PDF чи TXT у нову вкладку. У цій самій панелі задається тривалість таймера, прапорець «відображати» та перемикання або видалення вкладок («✕»); кнопка «сесія» запускає чи ставить таймер на паузу (подвійний клік — скидання).</p>
+                    <p id="about-add-hint" class="welcome-note">Натисніть кнопку з повзунками ліворуч біля «сесія», щоб відкрити бокову панель: там кнопка «додати текст» дозволяє вставити текст або завантажити файл Word (.docx), PDF чи TXT у нову вкладку. У цій самій панелі задається тривалість таймера (готові пресети або власне значення), прапорець «відображати» та перемикання або видалення вкладок («✕»); кнопка «сесія» запускає чи ставить таймер на паузу (подвійний клік — скидання). Угорі відображається смуга прогресу з позначенням перевищення часу.</p>
                 </div>
                 <div class="welcome-block">
                     <div id="about-install-title" class="welcome-block-title">Як встановити програму</div>
-                    <p id="about-install-hint" class="welcome-note">На комп’ютері або Android натисніть «Встановити додаток» нижче, угорі сторінки чи в меню «☰» (або значок встановлення в адресному рядку браузера), щоб користуватися програмою офлайн. На iPhone / iPad відкрийте «Поділитися» в Safari та виберіть «На початковий екран».</p>
+                    <p id="about-install-hint" class="welcome-note">На комп’ютері або Android натисніть «Встановити додаток» у вікні «Про програму», угорі сторінки чи в меню «☰» (або значок встановлення в адресному рядку браузера), щоб користуватися програмою офлайн. На iPhone / iPad відкрийте «Поділитися» в Safari та виберіть «На початковий екран».</p>
                 </div>
-                <p id="about-author" class="about-author">Автор: Олег Лозінський</p>
-            </div>
-            <div class="about-version-row">
-                <div class="about-version-info">
-                    <span id="app-version-label">Версія:</span> <span id="app-version" class="about-version-link">...</span>
+                <div class="welcome-block">
+                    <div id="help-limits-title" class="welcome-block-title">Особливості та обмеження</div>
+                    <p id="help-limits-hint" class="welcome-note">Старий формат Word (.doc) та ярлики Google Docs (.gdoc) не підтримуються — збережіть документ як .docx. Відскановані PDF без текстового шару не розпізнаються. Локальні зображення, колонтитули, коментарі й виправлення з Word пропускаються. Максимальний розмір файлу — 40 МБ. Для першого кешування бази Біблії й імпорту файлів потрібно один раз відкрити програму онлайн; оновлення версії теж виконується лише онлайн (вкладки при цьому зберігаються). Дані зберігаються локально на пристрої без хмарної синхронізації.</p>
                 </div>
-                <button type="button" id="about-update-btn" class="about-update-btn"><svg class="about-update-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" /><path d="M16 16h5v5" /></svg><span id="about-update-text">Оновити версію</span></button>
             </div>
-            <div class="modal-buttons about-install-buttons">
-                <button type="button" id="about-install-btn" class="welcome-action-btn">Встановити додаток</button>
+            <div class="modal-buttons help-buttons">
+                <button type="button" id="help-back-btn" class="welcome-action-btn">Назад</button>
             </div>
         </div>
     </div>

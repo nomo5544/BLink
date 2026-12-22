@@ -93,19 +93,26 @@ const I18N = {
         timerStopTitle: 'Зупинити відлік часу',
         aboutBtn: 'Про програму',
         aboutTitle: 'Про програму',
-        aboutUpdateBtn: 'Оновити версію',
+        aboutHelpBtn: 'Довідка',
+        helpTitle: 'Довідка',
+        helpBackBtn: 'Назад',
+        aboutUpdateBtn: 'Оновити',
         abbrBtn: 'Скорочення',
         abbrBtnTitle: 'Скорочення книг Біблії',
         abbrDialogTitle: (langName) => `Скорочення (${langName})`,
         offlineUpdateError: 'Немає підключення до інтернету. Оновлення можливе лише онлайн; поточна версія збережена для роботи офлайн.',
+        helpFeaturesTitle: 'Можливості',
+        helpFeaturesHint: 'Вставляйте текст вручну або імпортуйте файли Word (.docx), PDF та TXT зі збереженням базового форматування (у тому числі з Google Docs). Програма автоматично знаходить біблійні посилання п’ятьма мовами (66 книг) і показує текст віршів при наведенні чи натисканні, зберігає документи у вкладках, пам’ятає місце прокрутки для кожної вкладки та працює офлайн.',
         aboutLangTitle: 'Мова, шрифт і скорочення',
         aboutLangHint: 'У меню «☰» угорі праворуч доступні перелік скорочень книг Біблії («Скорочення»), «Мова інтерфейсу» та «Розмір шрифту» окремо для основного тексту й посилань. Поруч розташована кнопка вибору мови біблійних підказок. Якщо посилання в тексті не активне, можливо, воно не збігається зі скороченнями, заданими програмою, — варто звіритися зі списком у «Скорочення».',
         aboutAddTitle: 'Тексти, вкладки та таймер',
-        aboutAddHint: 'Натисніть кнопку з повзунками ліворуч біля «сесія», щоб відкрити бокову панель: там кнопка «додати текст» дозволяє вставити текст або завантажити файл Word (.docx), PDF чи TXT у нову вкладку. У цій самій панелі задається тривалість таймера, прапорець «відображати» та перемикання або видалення вкладок («✕»); кнопка «сесія» запускає чи ставить таймер на паузу (подвійний клік — скидання).',
+        aboutAddHint: 'Натисніть кнопку з повзунками ліворуч біля «сесія», щоб відкрити бокову панель: там кнопка «додати текст» дозволяє вставити текст або завантажити файл Word (.docx), PDF чи TXT у нову вкладку. У цій самій панелі задається тривалість таймера (готові пресети або власне значення), прапорець «відображати» та перемикання або видалення вкладок («✕»); кнопка «сесія» запускає чи ставить таймер на паузу (подвійний клік — скидання). Угорі відображається смуга прогресу з позначенням перевищення часу.',
         aboutInstallTitle: 'Як встановити програму',
-        aboutInstallHint: 'На комп’ютері або Android натисніть «Встановити додаток» нижче, угорі сторінки чи в меню «☰» (або значок встановлення в адресному рядку браузера), щоб користуватися програмою офлайн. На iPhone / iPad відкрийте «Поділитися» в Safari та виберіть «На початковий екран».',
-        aboutDescription: 'Bible Text Viewer — це інструмент для зручного читання текстів, конспектів і проповідей із біблійними посиланнями. Програма зберігає додані документи у вкладках для роботи навіть офлайн, автоматично розпізнає посилання на Біблію й показує текст віршів обраною мовою при наведенні чи натисканні, а також має зворотний таймер зі смугою прогресу вгорі та налаштування розміру шрифту.',
-        aboutAuthor: 'Автор: Олег Лозінський'
+        aboutInstallHint: 'На комп’ютері або Android натисніть «Встановити додаток» у вікні «Про програму», угорі сторінки чи в меню «☰» (або значок встановлення в адресному рядку браузера), щоб користуватися програмою офлайн. На iPhone / iPad відкрийте «Поділитися» в Safari та виберіть «На початковий екран».',
+        helpLimitsTitle: 'Особливості та обмеження',
+        helpLimitsHint: 'Старий формат Word (.doc) та ярлики Google Docs (.gdoc) не підтримуються — збережіть документ як .docx. Відскановані PDF без текстового шару не розпізнаються. Локальні зображення, колонтитули, коментарі й виправлення з Word пропускаються. Максимальний розмір файлу — 40 МБ. Для першого кешування бази Біблії й імпорту файлів потрібно один раз відкрити програму онлайн; оновлення версії теж виконується лише онлайн (вкладки при цьому зберігаються). Дані зберігаються локально на пристрої без хмарної синхронізації.',
+        aboutDescription: 'Bible Text Viewer задуманий для використання під час проповіді чи лекції: він допомагає залишатися зосередженим на думці й Слові, тримаючи текст і біблійні посилання поруч, без зайвого перемикання. Водночас програмою зручно користуватися і як звичайною читалкою для конспектів, статей чи роздумів — навіть без інтернету.',
+        aboutAuthor: 'Творча ідея: Олег Лозінський'
     },
     en: {
         langLabel: 'Language',
@@ -174,19 +181,26 @@ const I18N = {
         timerStopTitle: 'Stop countdown timer',
         aboutBtn: 'About',
         aboutTitle: 'About',
-        aboutUpdateBtn: 'Update version',
+        aboutHelpBtn: 'Help',
+        helpTitle: 'Help',
+        helpBackBtn: 'Back',
+        aboutUpdateBtn: 'Update',
         abbrBtn: 'Abbreviations',
         abbrBtnTitle: 'Bible book abbreviations',
         abbrDialogTitle: (langName) => `Abbreviations (${langName})`,
         offlineUpdateError: 'No internet connection. Updates require internet access; the current version remains saved for offline use.',
+        helpFeaturesTitle: 'Features',
+        helpFeaturesHint: 'Paste text manually or import Word (.docx), PDF, and TXT files while preserving basic formatting (including from Google Docs). The app automatically detects Bible references in 5 languages (66 books), shows verse text on hover or tap, saves documents in tabs, remembers the scroll position for each tab, and works offline.',
         aboutLangTitle: 'Language, font, and abbreviations',
         aboutLangHint: 'The “☰” menu in the top-right corner provides Bible book abbreviations (“Abbreviations”), “Interface language”, and “Font size” separately for main text and references. Next to it is the button to switch the Bible tooltip language. If a reference in the text is not active, it may not match the abbreviations configured in the app — check the list under “Abbreviations”.',
         aboutAddTitle: 'Texts, tabs, and timer',
-        aboutAddHint: 'Click the sliders button at the top left next to “session” to open the side panel: the “add text” button lets you paste text or upload a Word (.docx), PDF, or TXT file as a tab. The same panel holds timer duration presets, the “display” checkbox, and tab switching or deletion (“✕”); the “session” button starts or pauses the timer (double-click to reset).',
+        aboutAddHint: 'Click the sliders button at the top left next to “session” to open the side panel: the “add text” button lets you paste text or upload a Word (.docx), PDF, or TXT file as a tab. The same panel holds timer duration presets or a custom value, the “display” checkbox, and tab switching or deletion (“✕”); the “session” button starts or pauses the timer (double-click to reset). A progress bar at the top shows elapsed time and overtime.',
         aboutInstallTitle: 'How to install the app',
-        aboutInstallHint: 'On desktop or Android, click “Install app” below, at the top of the page, or in the “☰” menu (or the install icon in your browser address bar) to use the app offline. On iPhone / iPad, tap Share in Safari and choose “Add to Home Screen”.',
-        aboutDescription: 'Bible Text Viewer is a tool for convenient reading of texts, notes, and sermons with Bible references. The app saves your documents in tabs for offline use, automatically detects scripture references and displays verse text in the selected language on hover or tap, and includes a countdown timer with a top progress bar and font size controls.',
-        aboutAuthor: 'Author: Oleh Lozinskyi'
+        aboutInstallHint: 'On desktop or Android, click “Install app” in the About dialog, at the top of the page, or in the “☰” menu (or the install icon in your browser address bar) to use the app offline. On iPhone / iPad, tap Share in Safari and choose “Add to Home Screen”.',
+        helpLimitsTitle: 'Notes and limitations',
+        helpLimitsHint: 'Legacy Word (.doc) files and Google Docs shortcuts (.gdoc) are not supported — export as .docx first. Scanned PDFs without a text layer cannot be read. Local Word images, headers/footers, comments, and tracked changes are skipped. Maximum file size is 40 MB. Open the app once while online to cache the Bible database and file importer; version updates also require an internet connection (your saved tabs remain intact). All data is stored locally on your device with no cloud sync.',
+        aboutDescription: 'Bible Text Viewer is designed for use during a sermon or lecture: it helps you stay focused on your message and Scripture, keeping your notes and Bible references right at hand without switching apps. It also works comfortably as an everyday reader for study notes, articles, or personal reflection — even offline.',
+        aboutAuthor: 'Creative idea: Oleh Lozinskyi'
     },
     ru: {
         langLabel: 'Выбор языка',
@@ -255,19 +269,26 @@ const I18N = {
         timerStopTitle: 'Остановить отсчёт времени',
         aboutBtn: 'О программе',
         aboutTitle: 'О программе',
-        aboutUpdateBtn: 'Обновить версию',
+        aboutHelpBtn: 'Справка',
+        helpTitle: 'Справка',
+        helpBackBtn: 'Назад',
+        aboutUpdateBtn: 'Обновить',
         abbrBtn: 'Сокращения',
         abbrBtnTitle: 'Сокращения книг Библии',
         abbrDialogTitle: (langName) => `Сокращения (${langName})`,
         offlineUpdateError: 'Нет подключения к интернету. Обновление возможно только онлайн; текущая версия сохранена для работы офлайн.',
+        helpFeaturesTitle: 'Возможности',
+        helpFeaturesHint: 'Вставляйте текст вручную или импортируйте файлы Word (.docx), PDF и TXT с сохранением базового форматирования (в том числе из Google Docs). Программа автоматически находит библейские ссылки на пяти языках (66 книг) и показывает текст стихов при наведении или нажатии, сохраняет документы во вкладках, запоминает место прокрутки каждой вкладки и работает офлайн.',
         aboutLangTitle: 'Язык, шрифт и сокращения',
         aboutLangHint: 'В меню «☰» в правом верхнем углу доступны список сокращений книг Библии («Сокращения»), «Язык интерфейса» и «Размер шрифта» отдельно для основного текста и ссылок. Рядом находится кнопка выбора языка библейских подсказок. Если какая-то ссылка в тексте неактивна, возможно, она не совпадает с сокращениями, заданными программой, — сверьтесь со списком в разделе «Сокращения».',
         aboutAddTitle: 'Тексты, вкладки и таймер',
-        aboutAddHint: 'Нажмите кнопку с ползунками слева возле «сессия», чтобы открыть боковую панель: кнопка «добавить текст» позволяет вставить текст или загрузить файл Word (.docx), PDF или TXT в новую вкладку. В этой же панели настраивается длительность таймера, флажок «показывать», переключение и удаление вкладок («✕»); кнопка «сессия» запускает или ставит таймер на паузу (двойной клик — сброс).',
+        aboutAddHint: 'Нажмите кнопку с ползунками слева возле «сессия», чтобы открыть боковую панель: кнопка «добавить текст» позволяет вставить текст или загрузить файл Word (.docx), PDF или TXT в новую вкладку. В этой же панели настраивается длительность таймера (готовые пресеты или своё значение), флажок «показывать», переключение и удаление вкладок («✕»); кнопка «сессия» запускает или ставит таймер на паузу (двойной клик — сброс). Вверху отображается полоса прогресса с индикатором превышения времени.',
         aboutInstallTitle: 'Как установить приложение',
-        aboutInstallHint: 'На компьютере или Android нажмите «Установить приложение» ниже, вверху страницы или в меню «☰» (либо значок установки в адресной строке браузера) для работы офлайн. На iPhone / iPad нажмите «Поделиться» в Safari и выберите «На экран „Домой“».',
-        aboutDescription: 'Bible Text Viewer — это инструмент для удобного чтения текстов, конспектов и проповедей с библейскими ссылками. Программа сохраняет добавленные документы во вкладках для работы даже офлайн, автоматически распознаёт ссылки на Библию и показывает текст стихов на выбранном языке при наведении или нажатии, а также оснащена обратным таймером с полосой прогресса вверху и настройкой размера шрифта.',
-        aboutAuthor: 'Автор: Олег Лозинский'
+        aboutInstallHint: 'На компьютере или Android нажмите «Установить приложение» в окне «О программе», вверху страницы или в меню «☰» (либо значок установки в адресной строке браузера) для работы офлайн. На iPhone / iPad нажмите «Поделиться» в Safari и выберите «На экран „Домой“».',
+        helpLimitsTitle: 'Особенности и ограничения',
+        helpLimitsHint: 'Старый формат Word (.doc) и ярлыки Google Docs (.gdoc) не поддерживаются — сохраните документ как .docx. Отсканированные PDF без текстового слоя не распознаются. Локальные изображения, колонтитулы, комментарии и правки из Word пропускаются. Максимальный размер файла — 40 МБ. Для первичного кэширования базы Библии и импорта файлов откройте приложение один раз онлайн; обновление версии также выполняется только онлайн (вкладки сохраняются). Данные хранятся локально на устройстве без облачной синхронизации.',
+        aboutDescription: 'Bible Text Viewer задуман для использования во время проповеди или лекции: он помогает оставаться сосредоточенным на мысли и Слове, держа текст и библейские ссылки рядом, без лишних переключений. В то же время программой удобно пользоваться и как обычной читалкой для конспектов, статей или размышлений — даже без интернета.',
+        aboutAuthor: 'Творческая идея: Олег Лозинский'
     },
     es: {
         langLabel: 'Idioma',
@@ -336,19 +357,26 @@ const I18N = {
         timerStopTitle: 'Detener cuenta regresiva',
         aboutBtn: 'Acerca de',
         aboutTitle: 'Acerca de',
-        aboutUpdateBtn: 'Actualizar versión',
+        aboutHelpBtn: 'Ayuda',
+        helpTitle: 'Ayuda',
+        helpBackBtn: 'Volver',
+        aboutUpdateBtn: 'Actualizar',
         abbrBtn: 'Abreviaturas',
         abbrBtnTitle: 'Abreviaturas bíblicas',
         abbrDialogTitle: (langName) => `Abreviaturas (${langName})`,
         offlineUpdateError: 'Sin conexión a internet. La actualización requiere conexión; la versión actual sigue guardada para uso sin conexión.',
+        helpFeaturesTitle: 'Funciones',
+        helpFeaturesHint: 'Pega texto manualmente o importa archivos Word (.docx), PDF y TXT conservando el formato básico (incluido desde Google Docs). La aplicación detecta automáticamente referencias bíblicas en 5 idiomas (66 libros), muestra el texto de los versículos al pasar el cursor o tocar, guarda documentos en pestañas, recuerda la posición de lectura de cada pestaña y funciona sin conexión.',
         aboutLangTitle: 'Idioma, fuente y abreviaturas',
         aboutLangHint: 'En el menú «☰» arriba a la derecha encontrarás las abreviaturas bíblicas («Abreviaturas»), el «Idioma de la interfaz» y el «Tamaño de fuente» por separado para el texto principal y las referencias. Al lado está el selector del idioma de las citas. Si una referencia del texto no está activa, es posible que no coincida con las abreviaturas configuradas en la aplicación: consulta la lista en «Abreviaturas».',
         aboutAddTitle: 'Textos, pestañas y temporizador',
-        aboutAddHint: 'Pulsa el botón con deslizadores arriba a la izquierda junto a «sesión» para abrir el panel lateral: el botón «añadir texto» permite pegar texto o subir un archivo Word (.docx), PDF o TXT como pestaña. En el mismo panel puedes ajustar la duración, marcar «mostrar», cambiar o eliminar pestañas («✕»); el botón «sesión» inicia o pausa el temporizador (doble clic para reiniciar).',
+        aboutAddHint: 'Pulsa el botón con deslizadores arriba a la izquierda junto a «sesión» para abrir el panel lateral: el botón «añadir texto» permite pegar texto o subir un archivo Word (.docx), PDF o TXT como pestaña. En el mismo panel puedes ajustar la duración (valores predefinidos o personalizados), marcar «mostrar», cambiar o eliminar pestañas («✕»); el botón «sesión» inicia o pausa el temporizador (doble clic para reiniciar). Arriba se muestra una barra de progreso con aviso de tiempo excedido.',
         aboutInstallTitle: 'Cómo instalar la aplicación',
-        aboutInstallHint: 'En ordenador o Android, pulsa «Instalar aplicación» abajo, arriba en la página o en el menú «☰» (o el icono de instalar en la barra del navegador) para usarla sin conexión. En iPhone / iPad, toca Compartir en Safari y elige «Añadir a pantalla de inicio».',
-        aboutDescription: 'Bible Text Viewer es una herramienta para leer textos, apuntes y sermones con referencias bíblicas. La aplicación guarda los documentos en pestañas para usarlos sin conexión, detecta automáticamente las citas bíblicas y muestra los versículos en el idioma elegido al pasar el cursor o tocar, e incluye un temporizador regresivo con barra de progreso superior y ajuste de tamaño de fuente.',
-        aboutAuthor: 'Autor: Oleh Lozinskyi'
+        aboutInstallHint: 'En ordenador o Android, pulsa «Instalar aplicación» en el diálogo «Acerca de», arriba en la página o en el menú «☰» (o el icono de instalar en la barra del navegador) para usarla sin conexión. En iPhone / iPad, toca Compartir en Safari y elige «Añadir a pantalla de inicio».',
+        helpLimitsTitle: 'Detalles y limitaciones',
+        helpLimitsHint: 'No se admiten archivos antiguos de Word (.doc) ni accesos directos de Google Docs (.gdoc): expórtalos como .docx. Los PDF escaneados sin capa de texto no se pueden leer. Se omiten imágenes locales, encabezados/pies, comentarios y control de cambios de Word. El tamaño máximo de archivo es de 40 MB. Abre la aplicación una vez con conexión para almacenar en caché la base bíblica y el importador; las actualizaciones también requieren conexión (tus pestañas se conservan). Los datos se guardan localmente sin sincronización en la nube.',
+        aboutDescription: 'Bible Text Viewer está pensado para usarse durante un sermón o una conferencia: ayuda a mantener la atención en el mensaje y en las Escrituras, con el texto y las citas bíblicas siempre a mano y sin distracciones. Al mismo tiempo, resulta muy cómodo como lector habitual para apuntes, artículos o reflexiones personales, incluso sin conexión.',
+        aboutAuthor: 'Idea creativa: Oleh Lozinskyi'
     },
     pl: {
         langLabel: 'Język',
@@ -417,19 +445,26 @@ const I18N = {
         timerStopTitle: 'Zatrzymaj odliczanie czasu',
         aboutBtn: 'O programie',
         aboutTitle: 'O programie',
-        aboutUpdateBtn: 'Aktualizuj wersję',
+        aboutHelpBtn: 'Pomoc',
+        helpTitle: 'Pomoc',
+        helpBackBtn: 'Wstecz',
+        aboutUpdateBtn: 'Aktualizuj',
         abbrBtn: 'Skróty',
         abbrBtnTitle: 'Skróty ksiąg biblijnych',
         abbrDialogTitle: (langName) => `Skróty (${langName})`,
         offlineUpdateError: 'Brak połączenia z internetem. Aktualizacja wymaga połączenia; bieżąca wersja pozostaje zapisana do pracy offline.',
+        helpFeaturesTitle: 'Możliwości',
+        helpFeaturesHint: 'Wklejaj tekst ręcznie lub importuj pliki Word (.docx), PDF i TXT z zachowaniem podstawowego formatowania (także z Google Docs). Program automatycznie wykrywa odnośniki biblijne w 5 językach (66 ksiąg), wyświetla treść wersetów po najechaniu lub stuknięciu, zapisuje dokumenty w kartach, pamięta pozycję przewijania każdej karty i działa offline.',
         aboutLangTitle: 'Język, czcionka i skróty',
         aboutLangHint: 'W menu «☰» w prawym górnym rogu dostępne są skróty ksiąg biblijnych („Skróty”), „Język interfejsu” oraz „Rozmiar czcionki” osobno dla tekstu głównego i odnośników. Obok znajduje się przycisk wyboru języka podpowiedzi biblijnych. Jeśli któryś odnośnik w tekście jest nieaktywny, możliwe, że nie pasuje do skrótów obsługiwanych przez program — warto sprawdzić listę w „Skróty”.',
         aboutAddTitle: 'Teksty, karty i minutnik',
-        aboutAddHint: 'Kliknij przycisk z suwakami w lewym górnym rogu obok „sesja”, aby otworzyć panel boczny: przycisk „dodaj tekst” pozwala wkleić tekst lub wgrać plik Word (.docx), PDF albo TXT jako kartę. W tym samym panelu ustawisz czas minutnika, pole „pokazuj” oraz przełączysz lub usuniesz karty („✕”); przycisk „sesja” uruchamia lub wstrzymuje minutnik (podwójne kliknięcie resetuje).',
+        aboutAddHint: 'Kliknij przycisk z suwakami w lewym górnym rogu obok „sesja”, aby otworzyć panel boczny: przycisk „dodaj tekst” pozwala wkleić tekst lub wgrać plik Word (.docx), PDF albo TXT jako kartę. W tym samym panelu ustawisz czas minutnika (gotowe wartości lub własny czas), pole „pokazuj” oraz przełączysz lub usuniesz karty («✕»); przycisk „sesja” uruchamia lub wstrzymuje minutnik (podwójne kliknięcie resetuje). U góry widoczny jest pasek postępu z oznaczeniem przekroczenia czasu.',
         aboutInstallTitle: 'Jak zainstalować aplikację',
-        aboutInstallHint: 'Na komputerze lub Androidzie kliknij „Zainstaluj aplikację” poniżej, u góry strony albo w menu «☰» (lub ikonę instalacji na pasku adresu przeglądarki), aby korzystać z aplikacji offline. Na iPhone / iPad stuknij Udostępnij w Safari i wybierz „Do ekranu początkowego”.',
-        aboutDescription: 'Bible Text Viewer to narzędzie do wygodnego czytania tekstów, notatek i kazań z odnośnikami biblijnymi. Aplikacja zapisuje dokumenty w kartach do pracy offline, automatycznie rozpoznaje odsyłacze biblijne i wyświetla treść wersetów w wybranym języku po najechaniu lub stuknięciu, a także oferuje minutnik z górnym paskiem postępu i regulację rozmiaru czcionki.',
-        aboutAuthor: 'Autor: Oleh Lozinskyi'
+        aboutInstallHint: 'Na komputerze lub Androidzie kliknij „Zainstaluj aplikację” w oknie „O programie”, u góry strony albo w menu «☰» (lub ikonę instalacji na pasku adresu przeglądarki), aby korzystać z aplikacji offline. Na iPhone / iPad stuknij Udostępnij w Safari i wybierz „Do ekranu początkowego”.',
+        helpLimitsTitle: 'Szczegóły i ograniczenia',
+        helpLimitsHint: 'Starszy format Word (.doc) i skróty Google Docs (.gdoc) nie są obsługiwane — zapisz plik jako .docx. Zeskanowane pliki PDF bez warstwy tekstowej nie są rozpoznawane. Lokalne obrazy, nagłówki/stopki, komentarze i śledzone zmiany z Worda są pomijane. Maksymalny rozmiar pliku to 40 MB. Aby zapisać bazę Biblii i moduł importu w pamięci podręcznej, otwórz aplikację raz online; aktualizacja wersji również wymaga internetu (zapisane karty pozostają nienaruszone). Dane są przechowywane lokalnie bez synchronizacji w chmurze.',
+        aboutDescription: 'Bible Text Viewer został zaprojektowany z myślą o użyciu podczas kazania lub wykładu: pomaga skupić się na myśli i Słowie, mając tekst i odnośniki biblijne zawsze pod ręką, bez zbędnego przełączania się. Jednocześnie świetnie sprawdza się jako wygodny czytnik do notatek, artykułów i osobistych rozważań — nawet offline.',
+        aboutAuthor: 'Pomysł twórczy: Oleh Lozinskyi'
     }
 };
 
@@ -2744,7 +2779,7 @@ function setupScrollSaving() {
 }
 
 /* ---------- Версія, service worker ---------- */
-const APP_VERSION = '1.12.276';
+const APP_VERSION = '1.12.280';
 
 function parseVersionText(str) {
     if (!str) return '';
@@ -2902,6 +2937,23 @@ function openAboutDialog() {
 
 function closeAboutDialog() {
     const dialog = $('aboutDialog');
+    if (dialog) dialog.style.display = 'none';
+}
+
+function openHelpDialog() {
+    closeMenuDialog();
+    closeLangMenu();
+    closeAboutDialog();
+    const dialog = $('helpDialog');
+    if (dialog) {
+        const body = dialog.querySelector('.help-body');
+        if (body) body.scrollTop = 0;
+        dialog.style.display = 'flex';
+    }
+}
+
+function closeHelpDialog() {
+    const dialog = $('helpDialog');
     if (dialog) dialog.style.display = 'none';
 }
 
@@ -3352,6 +3404,27 @@ function applyLanguage(lang, opts) {
     }
     const aboutXBtn = $('about-x-btn');
     if (aboutXBtn) aboutXBtn.setAttribute('aria-label', t('iosInstallClose'));
+    const aboutHelpText = $('about-help-text');
+    if (aboutHelpText) {
+        aboutHelpText.textContent = t('aboutHelpBtn');
+    } else {
+        const aboutHelpBtn = $('about-help-btn');
+        if (aboutHelpBtn) aboutHelpBtn.textContent = t('aboutHelpBtn');
+    }
+    const helpTitle = $('help-title');
+    if (helpTitle) helpTitle.textContent = t('helpTitle');
+    const helpBackBtn = $('help-back-btn');
+    if (helpBackBtn) helpBackBtn.textContent = t('helpBackBtn');
+    const helpXBtn = $('help-x-btn');
+    if (helpXBtn) helpXBtn.setAttribute('aria-label', t('iosInstallClose'));
+    const helpFeaturesTitle = $('help-features-title');
+    if (helpFeaturesTitle) helpFeaturesTitle.textContent = t('helpFeaturesTitle');
+    const helpFeaturesHint = $('help-features-hint');
+    if (helpFeaturesHint) helpFeaturesHint.textContent = t('helpFeaturesHint');
+    const helpLimitsTitle = $('help-limits-title');
+    if (helpLimitsTitle) helpLimitsTitle.textContent = t('helpLimitsTitle');
+    const helpLimitsHint = $('help-limits-hint');
+    if (helpLimitsHint) helpLimitsHint.textContent = t('helpLimitsHint');
 
     const abbrClose = $('abbr-close');
     if (abbrClose) abbrClose.textContent = t('iosInstallClose');
@@ -3455,6 +3528,7 @@ function init() {
     }
     on('menu-install-btn', 'click', () => { closeMenuDialog(); openAboutDialog(); });
     on('about-btn', 'click', openAboutDialog);
+    on('about-help-btn', 'click', openHelpDialog);
     on('about-install-btn', 'click', handleInstallClick);
     on('about-update-btn', 'click', () => { closeAboutDialog(); resetAppCache(); });
     on('about-x-btn', 'click', closeAboutDialog);
@@ -3462,6 +3536,14 @@ function init() {
     if (aboutDialog) {
         aboutDialog.addEventListener('click', (e) => {
             if (e.target === aboutDialog) closeAboutDialog();
+        });
+    }
+    on('help-x-btn', 'click', closeHelpDialog);
+    on('help-back-btn', 'click', () => { closeHelpDialog(); openAboutDialog(); });
+    const helpDialog = $('helpDialog');
+    if (helpDialog) {
+        helpDialog.addEventListener('click', (e) => {
+            if (e.target === helpDialog) closeHelpDialog();
         });
     }
     on('abbr-close', 'click', closeAbbrDialog);
@@ -3505,6 +3587,7 @@ function init() {
         if ($('menuDialog') && $('menuDialog').style.display === 'flex') { closeMenuDialog(); closedModal = true; }
         if ($('iosInstallDialog') && $('iosInstallDialog').style.display === 'flex') { closeIosInstallDialog(); closedModal = true; }
         if ($('aboutDialog') && $('aboutDialog').style.display === 'flex') { closeAboutDialog(); closedModal = true; }
+        if ($('helpDialog') && $('helpDialog').style.display === 'flex') { closeHelpDialog(); closedModal = true; }
         if ($('abbrDialog') && $('abbrDialog').style.display === 'flex') { closeAbbrDialog(); closedModal = true; }
         if ($('confirmDialog') && $('confirmDialog').style.display === 'flex') { closeConfirmDialog(); closedModal = true; }
         if ($('lang-menu') && !$('lang-menu').hidden) { closeLangMenu(); closedModal = true; }

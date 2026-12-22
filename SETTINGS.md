@@ -17,9 +17,9 @@
 
 | Константа | Файл | Значення | Призначення |
 | --- | --- | --- | --- |
-| `CACHE_NAME` | `sw.js` | `'bible-app-1.12.276'` | Кеш оболонки; при зміні попередні `bible-app-*` видаляються на етапі `activate` |
+| `CACHE_NAME` | `sw.js` | `'bible-app-1.12.280'` | Кеш оболонки; при зміні попередні `bible-app-*` видаляються на етапі `activate` |
 | `DATA_CACHE` | `sw.js` | `'bible-data-v1'` | Постійний кеш для `bibleText*.json` і `vendor/*.js` |
-| `APP_VERSION` | `textPage.js` | `'1.12.276'` | Версія застосунку (мусить збігатися з `CACHE_NAME` без префікса `bible-app-`) |
+| `APP_VERSION` | `textPage.js` | `'1.12.280'` | Версія застосунку (мусить збігатися з `CACHE_NAME` без префікса `bible-app-`) |
 | `CORE_ASSETS` | `sw.js` | `./`, `index.html`, `style.css`, `textPage.js`, `importFile.js`, `manifest.webmanifest`, `sw.js` | Обов'язкові файли оболонки (кешуються під час `install` з `cache: 'reload'`) |
 | `OPTIONAL_ASSETS` | `sw.js` | `icon192.png`, `icon512.png` | Другорядні файли (помилка не блокує установку) |
 | `VENDOR_ASSETS` | `sw.js` | `vendor/fflate.min.js`, `vendor/pdf.min.js`, `vendor/pdf.worker.min.js` | Обов'язкові бібліотеки для офлайн-імпорту |

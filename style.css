@@ -693,7 +693,7 @@ body {
     color: #5d2e0a;
     font-family: inherit;
     font-size: 15px;
-    font-weight: 600;
+    font-weight: 400;
     cursor: pointer;
     transition: background-color 0.2s ease, color 0.2s ease;
 }
@@ -707,11 +707,23 @@ body {
 .about-update-icon {
     flex-shrink: 0;
 }
+.about-version-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
 .about-install-buttons {
     flex-shrink: 0;
 }
 .about-install-buttons[hidden] {
     display: none;
+}
+.help-modal {
+    max-width: 560px;
+}
+.help-buttons {
+    flex-shrink: 0;
 }
 .abbr-modal {
     max-width: 560px;
