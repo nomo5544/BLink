@@ -11,6 +11,7 @@ const PAGES_DB_RECORD_KEY = 'pages_snapshot';
 const PAGES_BACKUP_CACHE = 'bible-user-data-v1';
 const PAGES_BACKUP_URL = './__bible_pages_snapshot__.json';
 const SCROLLS_STORAGE_KEY = 'bible_page_scrolls';
+const LAST_PAGE_STORAGE_KEY = 'bible_last_page_index';
 const LANG_STORAGE_KEY = 'bible_ui_lang';
 const BIBLE_LANG_STORAGE_KEY = 'bible_text_lang';
 const FONT_SCALE_STORAGE_KEY = 'bible_font_scale';
@@ -1663,11 +1664,14 @@ function normalizeSnapshot(raw) {
     const rev = Number.isFinite(revNum) && revNum >= 0 ? revNum : 0;
     const updatedAtNum = Number(raw.updatedAt);
     const updatedAt = Number.isFinite(updatedAtNum) && updatedAtNum > 0 ? updatedAtNum : 0;
+    const activeRaw = Number(raw.activeIndex);
+    const activeIndex = Number.isInteger(activeRaw) && activeRaw >= 0 && activeRaw < normPages.length ? activeRaw : 0;
     return {
         rev,
         updatedAt,
         pages: normPages,
-        scrolls: normalizeScrollsList(raw.scrolls, normPages.length)
+        scrolls: normalizeScrollsList(raw.scrolls, normPages.length),
+        activeIndex
     };
 }
 
@@ -1682,11 +1686,15 @@ function readLocalRev() {
 
 function buildSnapshot(rev) {
     const normPages = normalizePagesList(pages);
+    const activeIndex = currentPageIndex !== null && currentPageIndex >= 0 && currentPageIndex < normPages.length
+        ? currentPageIndex
+        : loadLastPageIndex(normPages.length);
     return {
         rev,
         updatedAt: Date.now(),
         pages: normPages,
-        scrolls: normalizeScrollsList(pageScrolls, normPages.length)
+        scrolls: normalizeScrollsList(pageScrolls, normPages.length),
+        activeIndex
     };
 }
 
@@ -1930,8 +1938,11 @@ function hydrateDurablePages() {
                 if (!idbSnap || idbSnap.rev < pagesRevision) writeSnapshotToIdb(snap);
                 if (!cacheSnap || cacheSnap.rev < pagesRevision) writeSnapshotToCache(snap);
                 if (pages.length > 0) {
+                    const restoredIdx = (Number.isInteger(bestDurable.activeIndex) && bestDurable.activeIndex >= 0 && bestDurable.activeIndex < pages.length)
+                        ? bestDurable.activeIndex
+                        : loadLastPageIndex(pages.length);
                     requestPersistentStorage();
-                    loadPage(0);
+                    loadPage(restoredIdx);
                 } else {
                     showEmptyState();
                 }
@@ -1999,10 +2010,63 @@ function scheduleSavePageScrolls() {
     scrollSaveTimer = setTimeout(savePageScrolls, 120);
 }
 
+function loadLastPageIndex(count) {
+    if (!Number.isFinite(count) || count <= 0) return 0;
+    try {
+        const raw = localStorage.getItem(LAST_PAGE_STORAGE_KEY);
+        if (raw === null || raw === '') return 0;
+        const idx = Number(raw);
+        if (Number.isInteger(idx) && idx >= 0 && idx < count) return idx;
+    } catch (_) { /* ignore */ }
+    return 0;
+}
+
+function saveLastPageIndex(index) {
+    try {
+        if (index === null || !Number.isInteger(index) || index < 0) {
+            localStorage.removeItem(LAST_PAGE_STORAGE_KEY);
+        } else {
+            localStorage.setItem(LAST_PAGE_STORAGE_KEY, String(index));
+        }
+    } catch (_) { /* немає місця */ }
+}
+
 function saveCurrentPageScroll() {
     if (currentPageIndex !== null && pages[currentPageIndex]) {
-        pageScrolls[currentPageIndex] = getScrollY();
-        savePageScrolls();
+        if (!pendingRestoreScroll) {
+            pageScrolls[currentPageIndex] = getScrollY();
+            savePageScrolls();
+        }
+        saveLastPageIndex(currentPageIndex);
+    }
+}
+
+let scrollRestoreToken = 0;
+let pendingRestoreScroll = null;
+
+function cancelPendingScrollRestore() {
+    scrollRestoreToken++;
+    pendingRestoreScroll = null;
+}
+
+function applyScrollRestore(index, targetY) {
+    const y = Number.isFinite(targetY) && targetY > 0 ? Math.round(targetY) : 0;
+    const token = ++scrollRestoreToken;
+    if (y > 0 && typeof requestAnimationFrame === 'function') {
+        pendingRestoreScroll = { token, index, target: y };
+        scrollToY(y);
+        requestAnimationFrame(() => {
+            if (!pendingRestoreScroll || pendingRestoreScroll.token !== token || currentPageIndex !== index) return;
+            scrollToY(y);
+            requestAnimationFrame(() => {
+                if (!pendingRestoreScroll || pendingRestoreScroll.token !== token || currentPageIndex !== index) return;
+                scrollToY(y);
+                pendingRestoreScroll = null;
+            });
+        });
+    } else {
+        pendingRestoreScroll = null;
+        scrollToY(y);
     }
 }
 
@@ -2120,10 +2184,12 @@ function renderTabs() {
         tab.className = 'side-tab' + (index === currentPageIndex ? ' active' : '');
         tab.dataset.index = index;
         tab.tabIndex = 0;
+        tab.draggable = pages.length > 1;
         tab.setAttribute('role', 'button');
         const del = document.createElement('span');
         del.className = 'delete-tab';
         del.textContent = '✕';
+        del.draggable = false;
         del.title = t('deleteTabAria');
         del.setAttribute('aria-label', t('deleteTabAria'));
         const viewport = document.createElement('span');
@@ -2150,9 +2216,37 @@ function renderTabs() {
     syncSidebarWidth();
 }
 
+function reorderPages(fromIndex, toIndex) {
+    if (!Number.isInteger(fromIndex) || !Number.isInteger(toIndex)) return false;
+    if (fromIndex < 0 || fromIndex >= pages.length || toIndex < 0 || toIndex >= pages.length) return false;
+    if (fromIndex === toIndex) return false;
+    saveCurrentPageScroll();
+    pagesMutatedAction = 'reorder';
+    const [movedPage] = pages.splice(fromIndex, 1);
+    pages.splice(toIndex, 0, movedPage);
+    const [movedScroll] = pageScrolls.splice(fromIndex, 1);
+    pageScrolls.splice(toIndex, 0, Number.isFinite(movedScroll) && movedScroll > 0 ? Math.round(movedScroll) : 0);
+    if (currentPageIndex === fromIndex) {
+        currentPageIndex = toIndex;
+    } else if (currentPageIndex !== null) {
+        if (fromIndex < currentPageIndex && toIndex >= currentPageIndex) currentPageIndex--;
+        else if (fromIndex > currentPageIndex && toIndex <= currentPageIndex) currentPageIndex++;
+    }
+    if (currentPageIndex !== null) {
+        lastPageIndex = currentPageIndex;
+        saveLastPageIndex(currentPageIndex);
+    }
+    savePageScrolls();
+    savePages();
+    renderTabs();
+    return true;
+}
+
 function showEmptyState() {
+    cancelPendingScrollRestore();
     hideTooltip();
     currentPageIndex = null;
+    saveLastPageIndex(null);
     $('textcontent').innerHTML = '';
     resetTimer();
     renderTabs();
@@ -2164,14 +2258,16 @@ function loadPage(index) {
     const page = pages[index];
     if (!page) { showEmptyState(); return; }
     saveCurrentPageScroll();
+    cancelPendingScrollRestore();
     hideTooltip();
     currentPageIndex = index;
     lastPageIndex = index;
+    saveLastPageIndex(index);
     const root = linkifyReferences(scaleDocUnits(sanitizeHtml(page.content)), bibleLang);
     $('textcontent').replaceChildren(...root.childNodes);
     renderTabs();
     updateTimerVisibility();
-    scrollToY(pageScrolls[index] || 0);
+    applyScrollRestore(index, pageScrolls[index] || 0);
 }
 
 let pendingConfirmAction = null;
@@ -2222,7 +2318,11 @@ function performDeletePage(index) {
         currentPageIndex = null;
         loadPage(Math.min(index, pages.length - 1));
     } else {
-        if (index < currentPageIndex) currentPageIndex--;
+        if (index < currentPageIndex) {
+            currentPageIndex--;
+            lastPageIndex = currentPageIndex;
+            saveLastPageIndex(currentPageIndex);
+        }
         renderTabs();
     }
 }
@@ -2758,8 +2858,15 @@ function updateTimerVisibility() {
 /* ---------- Збереження позиції прокрутки (кнопки не ховаються при гортанні) ---------- */
 function setupScrollSaving() {
     let waiting = false;
+    const cancelOnUserInput = () => {
+        if (pendingRestoreScroll) cancelPendingScrollRestore();
+    };
+    ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach((evt) => {
+        window.addEventListener(evt, cancelOnUserInput, { passive: true });
+    });
     const update = () => {
         waiting = false;
+        if (pendingRestoreScroll) return;
         const y = getScrollY();
         if (currentPageIndex !== null && pages[currentPageIndex]) {
             pageScrolls[currentPageIndex] = y;
@@ -2779,7 +2886,7 @@ function setupScrollSaving() {
 }
 
 /* ---------- Версія, service worker ---------- */
-const APP_VERSION = '1.12.280';
+const APP_VERSION = '1.12.281';
 
 function parseVersionText(str) {
     if (!str) return '';
@@ -3595,7 +3702,84 @@ function init() {
     });
 
     const tabs = $('side-tabs');
+    let draggingTabIndex = null;
+    let suppressTabClick = false;
+    const clearTabDragIndicators = () => {
+        tabs.querySelectorAll('.side-tab').forEach((el) => {
+            el.classList.remove('drag-over-before', 'drag-over-after');
+        });
+    };
+    const clearAllTabDragState = () => {
+        draggingTabIndex = null;
+        tabs.querySelectorAll('.side-tab').forEach((el) => {
+            el.classList.remove('is-dragging', 'drag-over-before', 'drag-over-after');
+        });
+    };
+    const getDropInsertAfter = (tabEl, clientY, fromIdx, targetIdx) => {
+        const rect = typeof tabEl.getBoundingClientRect === 'function' ? tabEl.getBoundingClientRect() : null;
+        if (rect && rect.height > 0 && Number.isFinite(clientY)) {
+            return clientY > rect.top + rect.height / 2;
+        }
+        return fromIdx < targetIdx;
+    };
+    tabs.addEventListener('dragstart', (e) => {
+        const tab = e.target.closest('.side-tab');
+        if (!tab || e.target.closest('.delete-tab') || pages.length <= 1) {
+            e.preventDefault();
+            return;
+        }
+        draggingTabIndex = Number(tab.dataset.index);
+        tab.classList.add('is-dragging');
+        if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = 'move';
+            try { e.dataTransfer.setData('text/plain', String(draggingTabIndex)); } catch (_) { /* ignore */ }
+        }
+    });
+    tabs.addEventListener('dragover', (e) => {
+        if (draggingTabIndex === null) return;
+        const tab = e.target.closest('.side-tab');
+        if (!tab) return;
+        e.preventDefault();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+        const targetIdx = Number(tab.dataset.index);
+        clearTabDragIndicators();
+        if (targetIdx === draggingTabIndex) return;
+        const insertAfter = getDropInsertAfter(tab, e.clientY, draggingTabIndex, targetIdx);
+        tab.classList.add(insertAfter ? 'drag-over-after' : 'drag-over-before');
+    });
+    tabs.addEventListener('dragleave', (e) => {
+        const tab = e.target.closest('.side-tab');
+        if (!tab) return;
+        if (!e.relatedTarget || !tab.contains(e.relatedTarget)) {
+            tab.classList.remove('drag-over-before', 'drag-over-after');
+        }
+    });
+    tabs.addEventListener('drop', (e) => {
+        if (draggingTabIndex === null) return;
+        const tab = e.target.closest('.side-tab');
+        if (!tab) {
+            clearAllTabDragState();
+            return;
+        }
+        e.preventDefault();
+        const fromIdx = draggingTabIndex;
+        const targetIdx = Number(tab.dataset.index);
+        const insertAfter = getDropInsertAfter(tab, e.clientY, fromIdx, targetIdx);
+        let toIdx = targetIdx + (insertAfter ? 1 : 0);
+        if (fromIdx < toIdx) toIdx--;
+        clearAllTabDragState();
+        if (fromIdx !== toIdx) {
+            reorderPages(fromIdx, toIdx);
+        }
+        suppressTabClick = true;
+        setTimeout(() => { suppressTabClick = false; }, 0);
+    });
+    tabs.addEventListener('dragend', clearAllTabDragState);
     tabs.addEventListener('click', (e) => {
+        if (suppressTabClick) {
+            suppressTabClick = false;
+            return;
+        }
         const tab = e.target.closest('.side-tab');
         if (!tab) return;
         const index = Number(tab.dataset.index);
@@ -3618,6 +3802,10 @@ function init() {
         }
     });
     window.addEventListener('pagehide', saveCurrentPageScroll);
+    window.addEventListener('beforeunload', saveCurrentPageScroll);
+    if (typeof history !== 'undefined' && 'scrollRestoration' in history) {
+        try { history.scrollRestoration = 'manual'; } catch (_) { /* ignore */ }
+    }
     setupScrollSaving();
     setupFileImport();
     setupTimerProgress();
@@ -3629,7 +3817,7 @@ function init() {
     applyLinkFontScale(loadLinkFontScale(), { skipSave: true });
     applyLanguage(currentLang, { skipPageReload: true });
     loadBibleForLang(bibleLang);
-    if (pages.length) loadPage(0); else showEmptyState();
+    if (pages.length) loadPage(loadLastPageIndex(pages.length)); else showEmptyState();
     hydrateDurablePages();
 
     const registerServiceWorker = () => {

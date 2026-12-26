@@ -91,7 +91,8 @@ body {
     font-weight: normal !important;
     color: #5d2e0a;
     overflow: hidden;
-    transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    user-select: none;
+    transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, opacity 0.15s ease;
 }
 
 .side-tab.active {
@@ -101,6 +102,27 @@ body {
     border-color: #8b4513;
     box-shadow: 0 3px 8px rgba(0,0,0,0.14);
     z-index: 11;
+}
+
+.side-tab.is-dragging {
+    opacity: 0.45;
+    cursor: grabbing;
+}
+
+.side-tab.drag-over-before {
+    box-shadow: inset 0 2px 0 #8b4513;
+}
+
+.side-tab.drag-over-after {
+    box-shadow: inset 0 -2px 0 #8b4513;
+}
+
+.side-tab.active.drag-over-before {
+    box-shadow: inset 0 2px 0 #8b4513, 0 3px 8px rgba(0,0,0,0.14);
+}
+
+.side-tab.active.drag-over-after {
+    box-shadow: inset 0 -2px 0 #8b4513, 0 3px 8px rgba(0,0,0,0.14);
 }
 
 .tab-title-viewport {

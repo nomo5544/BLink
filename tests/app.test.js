@@ -859,12 +859,90 @@ test('позиція прокрутки зберігається для кожн
     a.document.getElementById('confirmOkBtn').click();
     assert.strictEqual(a.window.scrollY, 150, 'після видалення першої вкладки Сторінка 2 лишається на 150px');
 
-    // Перезавантаження застосунку з тим самим localStorage відновлює збережений прогрес першої відкритої сторінки
+    // Перезавантаження застосунку з тим самим localStorage відновлює збережений прогрес останньої відкритої сторінки
     const reloaded = await makeApp({
         bible_pages: a.localStorage.getItem('bible_pages'),
-        bible_page_scrolls: a.localStorage.getItem('bible_page_scrolls')
+        bible_page_scrolls: a.localStorage.getItem('bible_page_scrolls'),
+        bible_last_page_index: a.localStorage.getItem('bible_last_page_index')
     });
     assert.strictEqual(reloaded.window.scrollY, 150, 'після перезавантаження відновлюється збережена позиція');
+});
+test('відкриває останній активний документ на збереженому місці та підтримує зміну порядку вкладок перетягуванням мишкою', async () => {
+    const a = await makeApp({
+        bible_pages: JSON.stringify([
+            { title: 'Перший', content: '<p>Текст 1</p>' },
+            { title: 'Другий', content: '<p>Текст 2</p>' },
+            { title: 'Третій', content: '<p>Текст 3</p>' }
+        ])
+    });
+    const getTabs = (win) => [...win.document.querySelectorAll('#side-tabs .side-tab')];
+    const titles = (win) => getTabs(win).map(el => el.querySelector('.tab-title-primary').textContent);
+
+    assert.strictEqual(getTabs(a)[0].draggable, true);
+    assert.strictEqual(getTabs(a)[0].querySelector('.delete-tab').draggable, false);
+
+    // Прокручуємо кожну вкладку окремо й залишаємося на «Третій» (індекс 2)
+    a.window.scrollY = 120;
+    a.window.dispatchEvent(new a.Event('scroll'));
+    getTabs(a)[1].click();
+    a.window.scrollY = 340;
+    a.window.dispatchEvent(new a.Event('scroll'));
+    getTabs(a)[2].click();
+    a.window.scrollY = 560;
+    a.window.dispatchEvent(new a.Event('scroll'));
+    a.window.dispatchEvent(new a.Event('beforeunload'));
+    assert.strictEqual(a.localStorage.getItem('bible_last_page_index'), '2');
+
+    // Повторне відкриття має одразу відкрити «Третій» на позиції 560px
+    const reopened = await makeApp({
+        bible_pages: a.localStorage.getItem('bible_pages'),
+        bible_page_scrolls: a.localStorage.getItem('bible_page_scrolls'),
+        bible_last_page_index: a.localStorage.getItem('bible_last_page_index')
+    });
+    assert.ok(getTabs(reopened)[2].classList.contains('active'), 'відкривається остання активна вкладка');
+    assert.ok(reopened.document.getElementById('textcontent').textContent.includes('Текст 3'));
+    assert.strictEqual(reopened.window.scrollY, 560, 'відновлюється точне місце прокрутки останнього документа');
+
+    // Перетягування «Третій» (2) на «Перший» (0) має змінити порядок, зберегти активність і позицію прокрутки
+    const fireDrag = (win, el, type) => {
+        const ev = new win.Event(type, { bubbles: true, cancelable: true });
+        ev.dataTransfer = { effectAllowed: '', dropEffect: '', setData() {}, getData() { return ''; } };
+        el.dispatchEvent(ev);
+    };
+    fireDrag(reopened, getTabs(reopened)[2], 'dragstart');
+    assert.ok(getTabs(reopened)[2].classList.contains('is-dragging'));
+    fireDrag(reopened, getTabs(reopened)[0], 'dragover');
+    fireDrag(reopened, getTabs(reopened)[0], 'drop');
+    fireDrag(reopened, getTabs(reopened)[0], 'dragend');
+
+    assert.deepStrictEqual(titles(reopened), ['Третій', 'Перший', 'Другий']);
+    assert.ok(getTabs(reopened)[0].classList.contains('active'), 'активною залишається перетягнута вкладка «Третій»');
+    assert.strictEqual(reopened.localStorage.getItem('bible_last_page_index'), '0');
+    assert.deepStrictEqual(JSON.parse(reopened.localStorage.getItem('bible_page_scrolls')), [560, 120, 340]);
+
+    // Після перезапуску новий порядок, активна вкладка та її прокрутка зберігаються
+    const afterReorder = await makeApp({
+        bible_pages: reopened.localStorage.getItem('bible_pages'),
+        bible_page_scrolls: reopened.localStorage.getItem('bible_page_scrolls'),
+        bible_last_page_index: reopened.localStorage.getItem('bible_last_page_index')
+    });
+    assert.deepStrictEqual(titles(afterReorder), ['Третій', 'Перший', 'Другий']);
+    assert.ok(getTabs(afterReorder)[0].classList.contains('active'));
+    assert.strictEqual(afterReorder.window.scrollY, 560);
+
+    // Клік на «Другий» і перевірка її прокрутки (340px)
+    getTabs(afterReorder)[2].click();
+    assert.strictEqual(afterReorder.window.scrollY, 340);
+
+    // Перетягування неактивної вкладки «Перший» (1) нижче «Другий» (2) не скидає активну вкладку «Другий»
+    fireDrag(afterReorder, getTabs(afterReorder)[1], 'dragstart');
+    fireDrag(afterReorder, getTabs(afterReorder)[2], 'dragover');
+    fireDrag(afterReorder, getTabs(afterReorder)[2], 'drop');
+    fireDrag(afterReorder, getTabs(afterReorder)[2], 'dragend');
+    assert.deepStrictEqual(titles(afterReorder), ['Третій', 'Другий', 'Перший']);
+    assert.ok(getTabs(afterReorder)[1].classList.contains('active'), 'активною лишається «Другий» на новому індексі 1');
+    assert.strictEqual(afterReorder.localStorage.getItem('bible_last_page_index'), '1');
+    assert.deepStrictEqual(JSON.parse(afterReorder.localStorage.getItem('bible_page_scrolls')), [560, 340, 120]);
 });
 test('інверсія кольорів вкладок, зафарбування кнопки ліміту при старті та єдиний колір як у активної мови', async () => {
     const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
@@ -1539,7 +1617,7 @@ test('офлайн: sw.js кешує оболонку й дані у розді�
     const swVer = /CACHE_NAME\s*=\s*'bible-app-(\d+\.\d+\.\d+)'/.exec(swCode)[1];
     const tpVer = /APP_VERSION\s*=\s*'(\d+\.\d+\.\d+)'/.exec(tpCode)[1];
     assert.strictEqual(tpVer, swVer, 'APP_VERSION у textPage.js збігається з версією у sw.js');
-    assert.strictEqual(tpVer, '1.12.280');
+    assert.strictEqual(tpVer, '1.12.281');
 
     // Симуляція реального sw.js офлайн (у т.ч. при cache: no-store / reload)
     const vm = require('vm');
@@ -1644,7 +1722,7 @@ test('офлайн: sw.js кешує оболонку й дані у розді�
     a.caches = { keys: async () => [], match: async () => null };
     await a.displayVersion();
     assert.strictEqual(versionFetchedOffline, false, 'displayVersion не робить мережевий запит sw.js коли офлайн');
-    assert.strictEqual(a.document.getElementById('app-version').textContent, '1.12.280', 'версія відображається без літери v навіть без мережі й порожнього кешу');
+    assert.strictEqual(a.document.getElementById('app-version').textContent, '1.12.281', 'версія відображається без літери v навіть без мережі й порожнього кешу');
     assert.match(a.document.getElementById('app-version').textContent, /^\d+\.\d+\.\d+$/);
     // Навіть якщо в кеші старий ключ із префіксом v, у вікні «Про програму» показується без v
     a.caches = {
