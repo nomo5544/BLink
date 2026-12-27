@@ -35,7 +35,7 @@ const I18N = {
         addBtnTop: 'додати',
         addBtnBottom: 'текст',
         addBtnAria: 'Додати сторінку',
-        pageTitlePlaceholder: 'Назва вкладки (напр. Частина 1)',
+        pageTitlePlaceholder: 'Назва вкладки',
         inputPlaceholder: 'Вставте або напишіть текст тут...',
         saveBtn: 'Зберегти',
         cancelBtn: 'Скасувати',
@@ -48,7 +48,7 @@ const I18N = {
         fileGenericError: 'Не вдалося прочитати файл.',
         fileOfflineUnavailable: 'Немає підключення до інтернету, а модуль імпорту ще не кешовано. Відкрийте програму один раз онлайн.',
         untitled: 'Без назви',
-        defaultLesson: (n) => `Урок ${n}`,
+        defaultLesson: (n) => `Вкладка ${n}`,
         deleteTabAria: 'видалити документ',
         deleteConfirm: (title) => `Видалити «${title}»?`,
         deleteBtn: 'Видалити',
@@ -123,7 +123,7 @@ const I18N = {
         addBtnTop: 'add',
         addBtnBottom: 'text',
         addBtnAria: 'Add page',
-        pageTitlePlaceholder: 'Tab title (e.g. Part 1)',
+        pageTitlePlaceholder: 'Tab title',
         inputPlaceholder: 'Paste or write text here...',
         saveBtn: 'Save',
         cancelBtn: 'Cancel',
@@ -136,7 +136,7 @@ const I18N = {
         fileGenericError: 'Failed to read the file.',
         fileOfflineUnavailable: 'No internet connection and the file importer is not cached yet. Open the app once while online.',
         untitled: 'Untitled',
-        defaultLesson: (n) => `Lesson ${n}`,
+        defaultLesson: (n) => `Tab ${n}`,
         deleteTabAria: 'delete document',
         deleteConfirm: (title) => `Delete “${title}”?`,
         deleteBtn: 'Delete',
@@ -211,7 +211,7 @@ const I18N = {
         addBtnTop: 'добавить',
         addBtnBottom: 'текст',
         addBtnAria: 'Добавить страницу',
-        pageTitlePlaceholder: 'Название вкладки (напр. Часть 1)',
+        pageTitlePlaceholder: 'Название вкладки',
         inputPlaceholder: 'Вставьте или напишите текст здесь...',
         saveBtn: 'Сохранить',
         cancelBtn: 'Отменить',
@@ -224,7 +224,7 @@ const I18N = {
         fileGenericError: 'Не удалось прочитать файл.',
         fileOfflineUnavailable: 'Нет подключения к интернету, а модуль импорта ещё не кэширован. Откройте приложение один раз с интернетом.',
         untitled: 'Без названия',
-        defaultLesson: (n) => `Урок ${n}`,
+        defaultLesson: (n) => `Вкладка ${n}`,
         deleteTabAria: 'удалить документ',
         deleteConfirm: (title) => `Удалить «${title}»?`,
         deleteBtn: 'Удалить',
@@ -299,7 +299,7 @@ const I18N = {
         addBtnTop: 'añadir',
         addBtnBottom: 'texto',
         addBtnAria: 'Añadir página',
-        pageTitlePlaceholder: 'Título de la pestaña (ej. Parte 1)',
+        pageTitlePlaceholder: 'Título de la pestaña',
         inputPlaceholder: 'Pegue o escriba el texto aquí...',
         saveBtn: 'Guardar',
         cancelBtn: 'Cancelar',
@@ -312,7 +312,7 @@ const I18N = {
         fileGenericError: 'No se pudo leer el archivo.',
         fileOfflineUnavailable: 'Sin conexión a internet y el importador de archivos aún no está en caché. Abra la aplicación una vez con conexión.',
         untitled: 'Sin título',
-        defaultLesson: (n) => `Lección ${n}`,
+        defaultLesson: (n) => `Pestaña ${n}`,
         deleteTabAria: 'eliminar documento',
         deleteConfirm: (title) => `¿Eliminar «${title}»?`,
         deleteBtn: 'Eliminar',
@@ -387,7 +387,7 @@ const I18N = {
         addBtnTop: 'dodaj',
         addBtnBottom: 'tekst',
         addBtnAria: 'Dodaj stronę',
-        pageTitlePlaceholder: 'Nazwa karty (np. Część 1)',
+        pageTitlePlaceholder: 'Nazwa karty',
         inputPlaceholder: 'Wklej lub napisz tekst tutaj...',
         saveBtn: 'Zapisz',
         cancelBtn: 'Anuluj',
@@ -400,7 +400,7 @@ const I18N = {
         fileGenericError: 'Nie udało się odczytać pliku.',
         fileOfflineUnavailable: 'Brak połączenia z internetem, a moduł importu nie został jeszcze zapisany w pamięci podręcznej. Otwórz aplikację raz online.',
         untitled: 'Bez tytułu',
-        defaultLesson: (n) => `Lekcja ${n}`,
+        defaultLesson: (n) => `Karta ${n}`,
         deleteTabAria: 'usuń dokument',
         deleteConfirm: (title) => `Usunąć «${title}»?`,
         deleteBtn: 'Usuń',
@@ -2886,7 +2886,7 @@ function setupScrollSaving() {
 }
 
 /* ---------- Версія, service worker ---------- */
-const APP_VERSION = '1.12.281';
+const APP_VERSION = '1.12.282';
 
 function parseVersionText(str) {
     if (!str) return '';

@@ -255,6 +255,7 @@ test('Діалог: кнопка «Завантажити» перша в ряд
     assert.ok(/docx/.test(w.document.getElementById('fileInput').accept) && /pdf/.test(w.document.getElementById('fileInput').accept));
     assert.strictEqual(header.firstElementChild, btn, 'кнопка «Завантажити» перша в рядку');
     assert.strictEqual(btn.nextElementSibling, w.document.getElementById('pageTitle'), 'далі поле назви');
+    assert.strictEqual(w.document.getElementById('pageTitle').placeholder, 'Назва вкладки', 'підказка поля назви містить лише «Назва вкладки»');
     assert.strictEqual(btn.nextElementSibling.nextElementSibling, w.document.querySelector('#addDialog .modal-buttons'), 'далі кнопки Зберегти та Скасувати');
     assert.strictEqual(w.document.getElementById('fileStatus').hidden, true, 'підказка під рядком прихована до завантаження');
     const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
@@ -1617,7 +1618,7 @@ test('офлайн: sw.js кешує оболонку й дані у розді�
     const swVer = /CACHE_NAME\s*=\s*'bible-app-(\d+\.\d+\.\d+)'/.exec(swCode)[1];
     const tpVer = /APP_VERSION\s*=\s*'(\d+\.\d+\.\d+)'/.exec(tpCode)[1];
     assert.strictEqual(tpVer, swVer, 'APP_VERSION у textPage.js збігається з версією у sw.js');
-    assert.strictEqual(tpVer, '1.12.281');
+    assert.strictEqual(tpVer, '1.12.282');
 
     // Симуляція реального sw.js офлайн (у т.ч. при cache: no-store / reload)
     const vm = require('vm');
@@ -1722,7 +1723,7 @@ test('офлайн: sw.js кешує оболонку й дані у розді�
     a.caches = { keys: async () => [], match: async () => null };
     await a.displayVersion();
     assert.strictEqual(versionFetchedOffline, false, 'displayVersion не робить мережевий запит sw.js коли офлайн');
-    assert.strictEqual(a.document.getElementById('app-version').textContent, '1.12.281', 'версія відображається без літери v навіть без мережі й порожнього кешу');
+    assert.strictEqual(a.document.getElementById('app-version').textContent, '1.12.282', 'версія відображається без літери v навіть без мережі й порожнього кешу');
     assert.match(a.document.getElementById('app-version').textContent, /^\d+\.\d+\.\d+$/);
     // Навіть якщо в кеші старий ключ із префіксом v, у вікні «Про програму» показується без v
     a.caches = {
@@ -2133,6 +2134,44 @@ test('регулювання розміру шрифту у меню зміню�
     const progressColor = /\.timer-progress-fill\s*\{[^}]*\bbackground:\s*(#[0-9a-fA-F]+)/.exec(css)[1];
     const sliderColor = /\.menu-font-range\s*\{[^}]*\baccent-color:\s*(#[0-9a-fA-F]+)/.exec(css)[1];
     assert.strictEqual(sliderColor.toLowerCase(), progressColor.toLowerCase());
+});
+
+test('порожня назва при збереженні вкладки генерує «Вкладка N» і підказка має вигляд «Назва вкладки»', async () => {
+    const a = await makeApp();
+    const $ = (id) => a.document.getElementById(id);
+
+    $('add-tab-btn').click();
+    assert.strictEqual($('pageTitle').placeholder, 'Назва вкладки');
+    $('pageTitle').value = '';
+    $('inputArea').innerHTML = 'Текст без назви';
+    $('inputArea').dispatchEvent(new a.Event('input', { bubbles: true }));
+    $('saveBtn').click();
+
+    const firstTitle = a.document.querySelector('#side-tabs .side-tab .tab-title-primary');
+    assert.strictEqual(firstTitle.textContent, 'Вкладка 1');
+
+    $('add-tab-btn').click();
+    $('pageTitle').value = '   ';
+    $('inputArea').innerHTML = 'Другий текст без назви';
+    $('inputArea').dispatchEvent(new a.Event('input', { bubbles: true }));
+    $('saveBtn').click();
+
+    const titles = [...a.document.querySelectorAll('#side-tabs .side-tab .tab-title-primary')].map((el) => el.textContent);
+    assert.deepStrictEqual(titles, ['Вкладка 1', 'Вкладка 2']);
+
+    $('menu-btn').click();
+    $('menu-lang-toggle').click();
+    a.document.querySelector('#menu-lang-list .menu-lang-btn[data-lang="en"]').click();
+    assert.strictEqual($('pageTitle').placeholder, 'Tab title');
+    $('menuDialog').click();
+
+    $('add-tab-btn').click();
+    $('pageTitle').value = '';
+    $('inputArea').innerHTML = 'Third tab text';
+    $('inputArea').dispatchEvent(new a.Event('input', { bubbles: true }));
+    $('saveBtn').click();
+    const titlesAfterEn = [...a.document.querySelectorAll('#side-tabs .side-tab .tab-title-primary')].map((el) => el.textContent);
+    assert.strictEqual(titlesAfterEn[2], 'Tab 3');
 });
 
 (async () => {
