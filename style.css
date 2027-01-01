@@ -117,7 +117,13 @@ body {
     color: var(--color-ink);
     overflow: hidden;
     user-select: none;
+    -webkit-user-select: none;
     transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, opacity 0.15s ease;
+}
+
+.side-tab[draggable="true"] {
+    touch-action: none;
+    -webkit-touch-callout: none;
 }
 
 .side-tab.active {

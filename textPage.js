@@ -835,7 +835,7 @@ function setupScrollSaving() {
 }
 
 /* ---------- Версія, service worker ---------- */
-const APP_VERSION = '1.12.288';
+const APP_VERSION = '1.12.289';
 
 function parseVersionText(str) {
     if (!str) return '';
@@ -1724,11 +1724,11 @@ function init() {
         if (!pointerDrag) return;
         const pd = pointerDrag;
         pointerDrag = null;
-        if (pd.touchTimer) clearTimeout(pd.touchTimer);
         window.removeEventListener('pointermove', onTabPointerMove);
         window.removeEventListener('pointerup', onTabPointerUp);
         window.removeEventListener('pointercancel', onTabPointerCancel);
         window.removeEventListener('blur', onTabPointerCancel);
+        window.removeEventListener('touchmove', onTabTouchMove);
         if (pd.ghost && pd.ghost.parentNode) pd.ghost.parentNode.removeChild(pd.ghost);
         tabs.classList.remove('is-sorting', 'is-outside-drop-zone');
         if (document.body) document.body.classList.remove('is-tab-dragging');
@@ -1742,6 +1742,11 @@ function init() {
             try { tabs.releasePointerCapture(pd.pointerId); } catch (_) { /* ignore */ }
         }
     };
+    function onTabTouchMove(e) {
+        if (pointerDrag && pointerDrag.active && e.cancelable) {
+            e.preventDefault();
+        }
+    }
     function onTabPointerMove(e) {
         if (!pointerDrag) return;
         if (pointerDrag.pointerId !== undefined && e.pointerId !== undefined && e.pointerId !== pointerDrag.pointerId) return;
@@ -1749,11 +1754,8 @@ function init() {
         const clientY = Number.isFinite(e.clientY) ? e.clientY : pointerDrag.startY;
         if (!pointerDrag.active) {
             const dist = Math.hypot(clientX - pointerDrag.startX, clientY - pointerDrag.startY);
-            if (pointerDrag.isTouch) {
-                if (dist > 7) clearPointerDrag();
-                return;
-            }
-            if (dist < 5) return;
+            const threshold = pointerDrag.isTouch ? 8 : 5;
+            if (dist < threshold) return;
             activatePointerDrag(pointerDrag, clientX, clientY);
             return;
         }
@@ -1799,6 +1801,11 @@ function init() {
         }
         return fromIdx < targetIdx;
     };
+    tabs.addEventListener('contextmenu', (e) => {
+        if (pointerDrag && (pointerDrag.active || pointerDrag.isTouch)) {
+            e.preventDefault();
+        }
+    });
     tabs.addEventListener('mousedown', (e) => {
         if (e.button !== 0 || pages.length <= 1) return;
         const tab = e.target.closest('.side-tab');
@@ -1817,25 +1824,19 @@ function init() {
         const startX = Number.isFinite(e.clientX) ? e.clientX : 0;
         const startY = Number.isFinite(e.clientY) ? e.clientY : 0;
         const isTouch = e.pointerType === 'touch';
-        const pd = {
+        pointerDrag = {
             pointerId: e.pointerId,
             fromIdx,
             startX,
             startY,
             isTouch,
-            active: false,
-            touchTimer: null
+            active: false
         };
-        if (isTouch) {
-            pd.touchTimer = setTimeout(() => {
-                if (pointerDrag === pd) activatePointerDrag(pd, pd.startX, pd.startY);
-            }, 220);
-        }
-        pointerDrag = pd;
         window.addEventListener('pointermove', onTabPointerMove);
         window.addEventListener('pointerup', onTabPointerUp);
         window.addEventListener('pointercancel', onTabPointerCancel);
         window.addEventListener('blur', onTabPointerCancel);
+        window.addEventListener('touchmove', onTabTouchMove, { passive: false });
     });
     tabs.addEventListener('dragstart', (e) => {
         if (e.isTrusted) {

@@ -1624,7 +1624,7 @@ test('офлайн: sw.js кешує оболонку й дані у розді�
     const swVer = /CACHE_NAME\s*=\s*'bible-app-(\d+\.\d+\.\d+)'/.exec(swCode)[1];
     const tpVer = /APP_VERSION\s*=\s*'(\d+\.\d+\.\d+)'/.exec(tpCode)[1];
     assert.strictEqual(tpVer, swVer, 'APP_VERSION у textPage.js збігається з версією у sw.js');
-    assert.strictEqual(tpVer, '1.12.288');
+    assert.strictEqual(tpVer, '1.12.289');
 
     // Симуляція реального sw.js офлайн (у т.ч. при cache: no-store / reload)
     const vm = require('vm');
@@ -1729,7 +1729,7 @@ test('офлайн: sw.js кешує оболонку й дані у розді�
     a.caches = { keys: async () => [], match: async () => null };
     await a.displayVersion();
     assert.strictEqual(versionFetchedOffline, false, 'displayVersion не робить мережевий запит sw.js коли офлайн');
-    assert.strictEqual(a.document.getElementById('app-version').textContent, '1.12.288', 'версія відображається без літери v навіть без мережі й порожнього кешу');
+    assert.strictEqual(a.document.getElementById('app-version').textContent, '1.12.289', 'версія відображається без літери v навіть без мережі й порожнього кешу');
     assert.match(a.document.getElementById('app-version').textContent, /^\d+\.\d+\.\d+$/);
     // Навіть якщо в кеші старий ключ із префіксом v, у вікні «Про програму» показується без v
     a.caches = {
@@ -2332,6 +2332,24 @@ test('живе перетягування вкладок рухає вкладк
     doc.dispatchEvent(esc);
     assert.strictEqual(doc.querySelector('.side-tab-drag-ghost'), null);
     assert.deepStrictEqual(titles(), ['Перша', 'Третя', 'Друга']);
+
+    // 6. Перетягування пальцем (pointerType: 'touch') одразу активує перенесення без очікування таймера
+    assert.ok(/\.side-tab\[draggable="true"\]\s*\{[^}]*touch-action:\s*none/.test(css), 'для вкладок вимкнено перехоплення жесту прокрутки браузером');
+    mockRects();
+    const fireTouch = (target, type, opts = {}) => {
+        const ev = new a.Event(type, { bubbles: true, cancelable: true });
+        ev.pointerId = 7;
+        ev.pointerType = 'touch';
+        ev.button = 0;
+        ev.clientX = opts.clientX ?? 80;
+        ev.clientY = opts.clientY ?? 242;
+        target.dispatchEvent(ev);
+    };
+    fireTouch(getTabs()[2], 'pointerdown', { clientX: 80, clientY: 242 });
+    fireTouch(a.window, 'pointermove', { clientX: 80, clientY: 170 });
+    assert.ok(doc.querySelector('.side-tab-drag-ghost'), 'пальцем вкладка одразу підхоплюється без паузи');
+    fireTouch(a.window, 'pointerup', { clientX: 80, clientY: 170 });
+    assert.deepStrictEqual(titles(), ['Друга', 'Перша', 'Третя']);
 });
 
 (async () => {
