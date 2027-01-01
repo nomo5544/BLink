@@ -474,12 +474,29 @@ let bibleLang = DEFAULT_LANG;
 let currentFontScale = FONT_SCALE_DEFAULT;
 let currentLinkFontScale = FONT_SCALE_DEFAULT;
 
+function detectDeviceLang() {
+    try {
+        const candidates = [];
+        if (typeof navigator !== 'undefined') {
+            if (Array.isArray(navigator.languages)) candidates.push(...navigator.languages);
+            if (navigator.language) candidates.push(navigator.language);
+            if (navigator.userLanguage) candidates.push(navigator.userLanguage);
+        }
+        for (const raw of candidates) {
+            const base = String(raw || '').trim().toLowerCase().split(/[-_]/)[0];
+            const normalized = base === 'ua' ? 'uk' : base;
+            if (SUPPORTED_LANGS.includes(normalized)) return normalized;
+        }
+    } catch (e) { /* ignore */ }
+    return DEFAULT_LANG;
+}
+
 function loadLang() {
     try {
         const saved = localStorage.getItem(LANG_STORAGE_KEY);
         if (SUPPORTED_LANGS.includes(saved)) return saved;
     } catch (e) { /* ignore */ }
-    return DEFAULT_LANG;
+    return detectDeviceLang();
 }
 
 function hasCustomBibleLang() {
@@ -2886,7 +2903,7 @@ function setupScrollSaving() {
 }
 
 /* ---------- Версія, service worker ---------- */
-const APP_VERSION = '1.12.282';
+const APP_VERSION = '1.12.283';
 
 function parseVersionText(str) {
     if (!str) return '';
@@ -3345,7 +3362,9 @@ function applyBibleLanguage(lang, opts) {
 function applyLanguage(lang, opts) {
     if (!SUPPORTED_LANGS.includes(lang)) lang = DEFAULT_LANG;
     currentLang = lang;
-    try { localStorage.setItem(LANG_STORAGE_KEY, lang); } catch (e) { /* ignore */ }
+    if (!opts || !opts.skipSave) {
+        try { localStorage.setItem(LANG_STORAGE_KEY, lang); } catch (e) { /* ignore */ }
+    }
     if (document.documentElement) document.documentElement.lang = lang;
 
     if (!hasCustomBibleLang()) {
@@ -3815,7 +3834,7 @@ function init() {
     applyTimerPinned(loadTimerPinned(), { skipSave: true });
     applyFontScale(loadFontScale(), { skipSave: true });
     applyLinkFontScale(loadLinkFontScale(), { skipSave: true });
-    applyLanguage(currentLang, { skipPageReload: true });
+    applyLanguage(currentLang, { skipPageReload: true, skipSave: true });
     loadBibleForLang(bibleLang);
     if (pages.length) loadPage(loadLastPageIndex(pages.length)); else showEmptyState();
     hydrateDurablePages();

@@ -17,9 +17,9 @@
 
 | Константа | Файл | Значення | Призначення |
 | --- | --- | --- | --- |
-| `CACHE_NAME` | `sw.js` | `'bible-app-1.12.282'` | Кеш оболонки; при зміні попередні `bible-app-*` видаляються на етапі `activate` |
+| `CACHE_NAME` | `sw.js` | `'bible-app-1.12.283'` | Кеш оболонки; при зміні попередні `bible-app-*` видаляються на етапі `activate` |
 | `DATA_CACHE` | `sw.js` | `'bible-data-v1'` | Постійний кеш для `bibleText*.json` і `vendor/*.js` |
-| `APP_VERSION` | `textPage.js` | `'1.12.282'` | Версія застосунку (мусить збігатися з `CACHE_NAME` без префікса `bible-app-`) |
+| `APP_VERSION` | `textPage.js` | `'1.12.283'` | Версія застосунку (мусить збігатися з `CACHE_NAME` без префікса `bible-app-`) |
 | `CORE_ASSETS` | `sw.js` | `./`, `index.html`, `style.css`, `textPage.js`, `importFile.js`, `manifest.webmanifest`, `sw.js` | Обов'язкові файли оболонки (кешуються під час `install` з `cache: 'reload'`) |
 | `OPTIONAL_ASSETS` | `sw.js` | `icon192.png`, `icon512.png` | Другорядні файли (помилка не блокує установку) |
 | `VENDOR_ASSETS` | `sw.js` | `vendor/fflate.min.js`, `vendor/pdf.min.js`, `vendor/pdf.worker.min.js` | Обов'язкові бібліотеки для офлайн-імпорту |
@@ -41,7 +41,7 @@
 | `bible_pages_overflow` | `STORAGE_OVERFLOW_KEY` | `'1'` або відсутній | Прапорець переповнення квоти `localStorage` |
 | `bible_pages_corrupt_backup` | — | рядок | Резервна копія пошкодженого `bible_pages` при помилці парсингу JSON |
 | `bible_page_scrolls` | `SCROLLS_STORAGE_KEY` | JSON `number[]` | Позиція прокрутки для кожної вкладки |
-| `bible_ui_lang` | `LANG_STORAGE_KEY` | `'uk' \| 'en' \| 'ru' \| 'es' \| 'pl'` | Мова інтерфейсу (типово `'uk'`) |
+| `bible_ui_lang` | `LANG_STORAGE_KEY` | `'uk' \| 'en' \| 'ru' \| 'es' \| 'pl'` | Збережена мова інтерфейсу (до вибору вручну визначається за мовою пристрою, інакше `DEFAULT_LANG`) |
 | `bible_text_lang` | `BIBLE_LANG_STORAGE_KEY` | `'uk' \| 'en' \| 'ru' \| 'es' \| 'pl'` | Мова біблійних підказок |
 | `bible_font_scale` | `FONT_SCALE_STORAGE_KEY` | `60–180` | Масштаб основного тексту, `%` (типово `100`) |
 | `bible_link_font_scale` | `LINK_FONT_SCALE_STORAGE_KEY` | `60–180` | Масштаб тексту посилань/підказок, `%` (типово `100`) |
@@ -68,7 +68,7 @@
 | Константа | Значення | Опис |
 | --- | --- | --- |
 | `SUPPORTED_LANGS` | `['uk', 'en', 'ru', 'es', 'pl']` | Підтримувані коди мов |
-| `DEFAULT_LANG` | `'uk'` | Мова за замовчуванням |
+| `DEFAULT_LANG` | `'uk'` | Базова мова за замовчуванням (якщо мова пристрою не входить до `SUPPORTED_LANGS`) |
 | `BIBLE_FILES` | `uk`: `bibleTextUK.json` (`6.8 МБ`), `en`: `bibleTextEN.json` (`4.6 МБ`), `ru`: `bibleTextRU.json` (`6.7 МБ`), `es`: `bibleTextES.json` (`4.5 МБ`), `pl`: `bibleTextPL.json` (`4.8 МБ`) | Файли біблійних баз |
 | `MAX_VERSES` | `40` | Максимум віршів у підказці для діапазону |
 | `CHAPTER_PREVIEW` | `10` | Максимум віршів для посилання лише на розділ |

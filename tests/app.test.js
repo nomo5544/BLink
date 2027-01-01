@@ -24,6 +24,8 @@ async function makeApp(store, touch, envSetup) {
         dom.window.scrollY = top;
         dom.window.document.documentElement.scrollTop = top;
     };
+    Object.defineProperty(dom.window.navigator, 'language', { value: 'uk', configurable: true });
+    Object.defineProperty(dom.window.navigator, 'languages', { value: ['uk'], configurable: true });
     if (envSetup) envSetup(dom.window);
     dom.window.eval(script + '\nwindow.__bookLookup = bookLookup; window.__bibleBooks = BIBLE_BOOKS; window.__pagesPersistPromise = () => pagesPersistPromise; window.__pagesHydratePromise = () => pagesHydratePromise;');
     dom.window.eval(importScript);
@@ -1618,7 +1620,7 @@ test('офлайн: sw.js кешує оболонку й дані у розді�
     const swVer = /CACHE_NAME\s*=\s*'bible-app-(\d+\.\d+\.\d+)'/.exec(swCode)[1];
     const tpVer = /APP_VERSION\s*=\s*'(\d+\.\d+\.\d+)'/.exec(tpCode)[1];
     assert.strictEqual(tpVer, swVer, 'APP_VERSION у textPage.js збігається з версією у sw.js');
-    assert.strictEqual(tpVer, '1.12.282');
+    assert.strictEqual(tpVer, '1.12.283');
 
     // Симуляція реального sw.js офлайн (у т.ч. при cache: no-store / reload)
     const vm = require('vm');
@@ -1723,7 +1725,7 @@ test('офлайн: sw.js кешує оболонку й дані у розді�
     a.caches = { keys: async () => [], match: async () => null };
     await a.displayVersion();
     assert.strictEqual(versionFetchedOffline, false, 'displayVersion не робить мережевий запит sw.js коли офлайн');
-    assert.strictEqual(a.document.getElementById('app-version').textContent, '1.12.282', 'версія відображається без літери v навіть без мережі й порожнього кешу');
+    assert.strictEqual(a.document.getElementById('app-version').textContent, '1.12.283', 'версія відображається без літери v навіть без мережі й порожнього кешу');
     assert.match(a.document.getElementById('app-version').textContent, /^\d+\.\d+\.\d+$/);
     // Навіть якщо в кеші старий ключ із префіксом v, у вікні «Про програму» показується без v
     a.caches = {
@@ -2172,6 +2174,43 @@ test('порожня назва при збереженні вкладки ге�
     $('saveBtn').click();
     const titlesAfterEn = [...a.document.querySelectorAll('#side-tabs .side-tab .tab-title-primary')].map((el) => el.textContent);
     assert.strictEqual(titlesAfterEn[2], 'Tab 3');
+});
+
+test('при першому запуску застосунок відкривається мовою пристрою, а для непідтримуваної мови бере українську', async () => {
+    const setNavLangs = (lang, langs) => (win) => {
+        Object.defineProperty(win.navigator, 'language', { value: lang, configurable: true });
+        Object.defineProperty(win.navigator, 'languages', { value: langs, configurable: true });
+    };
+
+    // 1. Англійський пристрій
+    const enWin = await makeApp(null, false, setNavLangs('en-US', ['en-US', 'en']));
+    assert.strictEqual(enWin.BibleI18n.getLang(), 'en');
+    assert.strictEqual(enWin.BibleI18n.getBibleLang(), 'en');
+    assert.strictEqual(enWin.document.getElementById('saveBtn').textContent, 'Save');
+    assert.strictEqual(enWin.document.getElementById('pageTitle').placeholder, 'Tab title');
+    assert.strictEqual(enWin.localStorage.getItem('bible_ui_lang'), null, 'перший запуск не затирає автовизначення фіксованим записом');
+
+    // 2. Пріоритетний список: перша непідтримувана (fr), друга підтримувана (pl-PL) -> польська
+    const plWin = await makeApp(null, false, setNavLangs('fr-FR', ['fr-FR', 'pl-PL']));
+    assert.strictEqual(plWin.BibleI18n.getLang(), 'pl');
+    assert.strictEqual(plWin.document.getElementById('saveBtn').textContent, 'Zapisz');
+
+    // 3. Іспанський та російський пристрої
+    const esWin = await makeApp(null, false, setNavLangs('es-419', ['es-419']));
+    assert.strictEqual(esWin.BibleI18n.getLang(), 'es');
+    const ruWin = await makeApp(null, false, setNavLangs('ru-RU', ['ru-RU']));
+    assert.strictEqual(ruWin.BibleI18n.getLang(), 'ru');
+
+    // 4. Непідтримувана мова (de-DE) -> базова українська
+    const deWin = await makeApp(null, false, setNavLangs('de-DE', ['de-DE', 'fr']));
+    assert.strictEqual(deWin.BibleI18n.getLang(), 'uk');
+    assert.strictEqual(deWin.BibleI18n.getBibleLang(), 'uk');
+    assert.strictEqual(deWin.document.getElementById('saveBtn').textContent, 'Зберегти');
+
+    // 5. Явно збережена користувачем мова має вищий пріоритет за мову пристрою
+    const savedWin = await makeApp({ bible_ui_lang: 'uk' }, false, setNavLangs('en-US', ['en-US']));
+    assert.strictEqual(savedWin.BibleI18n.getLang(), 'uk');
+    assert.strictEqual(savedWin.document.getElementById('saveBtn').textContent, 'Зберегти');
 });
 
 (async () => {
