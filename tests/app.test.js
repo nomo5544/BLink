@@ -24,6 +24,8 @@ async function makeApp(store, touch, envSetup) {
         dom.window.scrollY = top;
         dom.window.document.documentElement.scrollTop = top;
     };
+    dom.window.requestAnimationFrame = (fn) => dom.window.setTimeout(fn, 0);
+    dom.window.cancelAnimationFrame = (id) => dom.window.clearTimeout(id);
     Object.defineProperty(dom.window.navigator, 'language', { value: 'uk', configurable: true });
     Object.defineProperty(dom.window.navigator, 'languages', { value: ['uk'], configurable: true });
     if (envSetup) envSetup(dom.window);
@@ -1017,10 +1019,10 @@ test('відступи .paper-page: у телефоні (15px портрет, 20
     assert.ok(landscapeBlock, 'має бути правило для горизонтального положення телефону');
     assert.ok(/padding:\s*56px 10px 30px 20px;/.test(landscapeBlock[1]), 'у горизонтальному положенні телефону лівий відступ має бути 20px');
 });
-test('в блоці таймера: цифри вгорі, під ними чекбокс «відображати», під ними кнопки', () => {
+test('в блоці таймера: цифри вгорі, під ними кнопки, а під кнопками чекбокс «відображати»', () => {
     const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
     const timerChildren = Array.from(w.document.getElementById('pwa-timer').children).map(el => el.className);
-    assert.deepStrictEqual(timerChildren, ['timer-display', 'timer-pin-row', 'timer-controls'], 'цифри вгорі над чекбоксом, під чекбоксом — кнопки');
+    assert.deepStrictEqual(timerChildren, ['timer-display', 'timer-controls', 'timer-pin-row'], 'цифри вгорі над кнопками, під кнопками — чекбокс «відображати»');
 
     // Перевірка збільшеного розміру шрифту для «відображати» та прозорого чекбокса з чорною галочкою
     const pinTextRule = /(?:^|\n)\.timer-pin-text\s*\{([^}]*)\}/.exec(css)[1];
@@ -1407,7 +1409,7 @@ test('відсутня сторінка з фоном, кнопка «додат
     assert.strictEqual($('confirmDialog').style.display, 'none');
 
     // Додавання тексту відкриває документ і знімає клас no-pages
-    assert.strictEqual($('lang-current-btn').title, 'Змінити мову');
+    assert.strictEqual($('lang-current-btn').title, 'Змінити мову посилань');
     $('add-tab-btn').click();
     assert.strictEqual($('addDialog').style.display, 'flex');
     assert.strictEqual($('saveBtn').disabled, true, 'кнопка Зберегти неактивна, поки поле тексту порожнє');
@@ -1620,7 +1622,7 @@ test('офлайн: sw.js кешує оболонку й дані у розді�
     const swVer = /CACHE_NAME\s*=\s*'bible-app-(\d+\.\d+\.\d+)'/.exec(swCode)[1];
     const tpVer = /APP_VERSION\s*=\s*'(\d+\.\d+\.\d+)'/.exec(tpCode)[1];
     assert.strictEqual(tpVer, swVer, 'APP_VERSION у textPage.js збігається з версією у sw.js');
-    assert.strictEqual(tpVer, '1.12.283');
+    assert.strictEqual(tpVer, '1.12.287');
 
     // Симуляція реального sw.js офлайн (у т.ч. при cache: no-store / reload)
     const vm = require('vm');
@@ -1725,7 +1727,7 @@ test('офлайн: sw.js кешує оболонку й дані у розді�
     a.caches = { keys: async () => [], match: async () => null };
     await a.displayVersion();
     assert.strictEqual(versionFetchedOffline, false, 'displayVersion не робить мережевий запит sw.js коли офлайн');
-    assert.strictEqual(a.document.getElementById('app-version').textContent, '1.12.283', 'версія відображається без літери v навіть без мережі й порожнього кешу');
+    assert.strictEqual(a.document.getElementById('app-version').textContent, '1.12.287', 'версія відображається без літери v навіть без мережі й порожнього кешу');
     assert.match(a.document.getElementById('app-version').textContent, /^\d+\.\d+\.\d+$/);
     // Навіть якщо в кеші старий ключ із префіксом v, у вікні «Про програму» показується без v
     a.caches = {
@@ -2211,6 +2213,120 @@ test('при першому запуску застосунок відкрива
     const savedWin = await makeApp({ bible_ui_lang: 'uk' }, false, setNavLangs('en-US', ['en-US']));
     assert.strictEqual(savedWin.BibleI18n.getLang(), 'uk');
     assert.strictEqual(savedWin.document.getElementById('saveBtn').textContent, 'Зберегти');
+});
+
+test('централізована синхронізація UI оновлює таймер при поверненні сторінки та зміні мови без розсинхрону', async () => {
+    const a = await makeApp({ bible_pages: JSON.stringify([{ title: 'A', content: '<p>x</p>' }]) });
+    const $ = (id) => a.document.getElementById(id);
+    let now = 2000000;
+    a.Date.now = () => now;
+
+    $('timer-toggle').click();
+    assert.ok($('timer-toggle').classList.contains('stop'));
+    assert.ok($('timer-limit-btn').classList.contains('active'));
+
+    // Емулюємо перебування вкладки у фоні на 65 секунд і повернення через pageshow
+    now += 65000;
+    a.window.dispatchEvent(new a.Event('pageshow'));
+    assert.strictEqual($('timer-display').textContent, '28:55');
+    assert.ok($('timer-toggle').classList.contains('stop'));
+
+    // Зміна мови інтерфейсу під час активного таймера синхронізує кнопку старт/стоп і ліміт
+    a.BibleI18n.setLang('en');
+    assert.strictEqual($('timer-toggle').textContent, 'Stop');
+    assert.ok($('timer-limit-btn').textContent.includes('session:'));
+    assert.ok($('timer-limit-btn').classList.contains('active'));
+});
+
+test('живе перетягування вкладок рухає вкладки під час утримання миші й показує вихід за межі поля', async () => {
+    const a = await makeApp({
+        bible_pages: JSON.stringify([
+            { title: 'Перша', content: '<p>1</p>' },
+            { title: 'Друга', content: '<p>2</p>' },
+            { title: 'Третя', content: '<p>3</p>' }
+        ])
+    });
+    const doc = a.document;
+    const panel = doc.querySelector('.op-menu-panel');
+    const tabsEl = doc.getElementById('side-tabs');
+    const getTabs = () => [...tabsEl.querySelectorAll('.side-tab')];
+    const titles = () => getTabs().map((el) => el.querySelector('.tab-title-primary').textContent);
+
+    const mockRects = () => {
+        panel.getBoundingClientRect = () => ({ left: 5, right: 185, top: 44, bottom: 300, width: 180, height: 256 });
+        tabsEl.getBoundingClientRect = () => ({ left: 15, right: 175, top: 160, bottom: 256, width: 160, height: 96 });
+        getTabs().forEach((el, idx) => {
+            const top = 160 + idx * 34;
+            el.getBoundingClientRect = () => ({ left: 15, right: 175, top, bottom: top + 28, width: 160, height: 28 });
+        });
+    };
+    const firePointer = (target, type, opts = {}) => {
+        const ev = new a.Event(type, { bubbles: true, cancelable: true });
+        ev.pointerId = 1;
+        ev.pointerType = 'mouse';
+        ev.button = 0;
+        ev.clientX = opts.clientX ?? 80;
+        ev.clientY = opts.clientY ?? 242;
+        target.dispatchEvent(ev);
+    };
+
+    mockRects();
+    // 1. Тягнемо «Третю» (індекс 2) вгору на перше місце без відпускання миші
+    firePointer(getTabs()[2], 'pointerdown', { clientX: 80, clientY: 242 });
+    firePointer(a.window, 'pointermove', { clientX: 80, clientY: 170 });
+
+    const ghost = doc.querySelector('.side-tab-drag-ghost');
+    assert.ok(ghost, 'зʼявляється плаваюча копія вкладки під курсором');
+    assert.ok(!ghost.classList.contains('outside-drop-zone'));
+    assert.ok(tabsEl.classList.contains('is-sorting'));
+    assert.strictEqual(getTabs()[0].style.transform, 'translate3d(0, 34px, 0)', 'сусідні вкладки зсуваються в реальному часі до відпускання миші');
+    assert.strictEqual(getTabs()[1].style.transform, 'translate3d(0, 34px, 0)');
+    assert.strictEqual(getTabs()[2].style.transform, 'translate3d(0, -68px, 0)', 'слот призначення переміщується на цільове місце');
+
+    // 2. Виносимо курсор далеко за межі поля — вкладки повертаються, копія тьмяніє
+    firePointer(a.window, 'pointermove', { clientX: 350, clientY: 170 });
+    assert.ok(ghost.classList.contains('outside-drop-zone'));
+    assert.ok(tabsEl.classList.contains('is-outside-drop-zone'));
+    assert.strictEqual(getTabs()[0].style.transform, 'translate3d(0, 0, 0)');
+    assert.strictEqual(getTabs()[1].style.transform, 'translate3d(0, 0, 0)');
+    assert.strictEqual(getTabs()[2].style.transform, 'translate3d(0, 0, 0)');
+
+    // Відпускання за межами поля повертає вкладку без зміни порядку
+    firePointer(a.window, 'pointerup', { clientX: 350, clientY: 170 });
+    assert.strictEqual(doc.querySelector('.side-tab-drag-ghost'), null);
+    assert.ok(!tabsEl.classList.contains('is-sorting'));
+    assert.deepStrictEqual(titles(), ['Перша', 'Друга', 'Третя']);
+
+    // 3. Невеликий відступ праворуч у межах допуску зберігає перетягування та переставляє вкладки
+    mockRects();
+    firePointer(getTabs()[2], 'pointerdown', { clientX: 80, clientY: 242 });
+    firePointer(a.window, 'pointermove', { clientX: 195, clientY: 205 });
+    assert.ok(!doc.querySelector('.side-tab-drag-ghost').classList.contains('outside-drop-zone'));
+    firePointer(a.window, 'pointerup', { clientX: 195, clientY: 205 });
+    assert.deepStrictEqual(titles(), ['Перша', 'Третя', 'Друга']);
+    assert.ok(getTabs()[0].classList.contains('active'), 'активна вкладка «Перша» не перемкнулась');
+
+    // 4. Перетягування активної вкладки («Перша», індекс 0) залишає копію поверх панелі з видимим текстом
+    mockRects();
+    firePointer(getTabs()[0], 'pointerdown', { clientX: 80, clientY: 174 });
+    firePointer(a.window, 'pointermove', { clientX: 80, clientY: 205 });
+    const activeGhost = doc.querySelector('.side-tab-drag-ghost');
+    assert.ok(activeGhost && activeGhost.classList.contains('active'));
+    assert.strictEqual(activeGhost.querySelector('.tab-title-primary').textContent, 'Перша');
+    assert.strictEqual(activeGhost.style.zIndex, '3500');
+    const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
+    const ghostRule = /\.side-tab\.side-tab-drag-ghost,\s*\.side-tab\.active\.side-tab-drag-ghost\s*\{([^}]*)\}/.exec(css)[1];
+    const panelRule = /(?:^|\n)\.op-menu-panel\s*\{([^}]*)\}/.exec(css)[1];
+    const ghostZ = Number(/z-index:\s*(\d+)/.exec(ghostRule)[1]);
+    const panelZ = Number(/z-index:\s*(\d+)/.exec(panelRule)[1]);
+    assert.ok(ghostZ > panelZ, 'копія активної вкладки має перекривати панель за z-index');
+
+    // 5. Escape під час перетягування скасовує його без перестановки
+    const esc = new a.Event('keydown', { bubbles: true, cancelable: true });
+    esc.key = 'Escape';
+    doc.dispatchEvent(esc);
+    assert.strictEqual(doc.querySelector('.side-tab-drag-ghost'), null);
+    assert.deepStrictEqual(titles(), ['Перша', 'Третя', 'Друга']);
 });
 
 (async () => {

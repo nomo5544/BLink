@@ -86,7 +86,7 @@ const I18N = {
         fontIncTitle: 'Збільшити шрифт',
         fontResetTitle: 'Скинути розмір шрифту',
         menuInstallBtn: 'Встановити програму',
-        langBtnTitle: 'Змінити мову',
+        langBtnTitle: 'Змінити мову посилань',
         addBtnTitle: 'Додати текст або завантажити файл',
         menuBtnTitle: 'Меню',
         resetTimerTitle: 'Скинути таймер',
@@ -174,7 +174,7 @@ const I18N = {
         fontIncTitle: 'Increase font size',
         fontResetTitle: 'Reset font size',
         menuInstallBtn: 'Install app',
-        langBtnTitle: 'Change language',
+        langBtnTitle: 'Change reference language',
         addBtnTitle: 'Add text or upload a file',
         menuBtnTitle: 'Menu',
         resetTimerTitle: 'Reset timer',
@@ -262,7 +262,7 @@ const I18N = {
         fontIncTitle: 'Увеличить шрифт',
         fontResetTitle: 'Сбросить размер шрифта',
         menuInstallBtn: 'Установить приложение',
-        langBtnTitle: 'Изменить язык',
+        langBtnTitle: 'Изменить язык ссылок',
         addBtnTitle: 'Добавить текст или загрузить файл',
         menuBtnTitle: 'Меню',
         resetTimerTitle: 'Сбросить таймер',
@@ -350,7 +350,7 @@ const I18N = {
         fontIncTitle: 'Aumentar fuente',
         fontResetTitle: 'Restablecer tamaño',
         menuInstallBtn: 'Instalar aplicación',
-        langBtnTitle: 'Cambiar idioma',
+        langBtnTitle: 'Cambiar idioma de referencias',
         addBtnTitle: 'Añadir texto o subir un archivo',
         menuBtnTitle: 'Menú',
         resetTimerTitle: 'Reiniciar temporizador',
@@ -438,7 +438,7 @@ const I18N = {
         fontIncTitle: 'Zwiększ czcionkę',
         fontResetTitle: 'Przywróć rozmiar',
         menuInstallBtn: 'Zainstaluj aplikację',
-        langBtnTitle: 'Zmień język',
+        langBtnTitle: 'Zmień język odsyłaczy',
         addBtnTitle: 'Dodaj tekst lub prześlij plik',
         menuBtnTitle: 'Menu',
         resetTimerTitle: 'Resetuj minutnik',
@@ -1558,7 +1558,8 @@ function showTooltip(event, result, link) {
     document.body.appendChild(tooltip);
     tooltipLink = link;
     updateTooltipPosition(event);
-    requestAnimationFrame(() => { if (tooltip) tooltip.classList.add('show'); });
+    const raf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame : (fn) => setTimeout(fn, 0);
+    raf(() => { if (tooltip) tooltip.classList.add('show'); });
 }
 
 function hideTooltip() {
@@ -2806,7 +2807,7 @@ function flashButton(el) {
     setTimeout(() => el.classList.remove('pressed'), 220);
 }
 
-function updateTimerDisplay() {
+function syncTimerUi() {
     const ms = timerElapsedMs();
     const totalMs = plannedMinutes() * 60000;
     const remainingMs = totalMs - ms;
@@ -2822,38 +2823,49 @@ function updateTimerDisplay() {
         el.textContent = `${prefix}${mm}:${ss}`;
         el.classList.toggle('overtime', overtime);
     }
+    const toggleBtn = $('timer-toggle');
+    if (toggleBtn) {
+        toggleBtn.textContent = timer.running ? t('timerStop') : t('timerStart');
+        toggleBtn.title = timer.running ? t('timerStopTitle') : t('timerStartTitle');
+        toggleBtn.className = timer.running ? 'timer-btn stop' : 'timer-btn start';
+    }
+    const resetBtn = $('resetTimerBtn');
+    if (resetBtn) {
+        const title = t('resetTimerTitle');
+        resetBtn.title = title;
+        resetBtn.setAttribute('aria-label', title);
+    }
     const limitBtn = $('timer-limit-btn');
     if (limitBtn) limitBtn.classList.toggle('active', timer.running || timer.base > 0);
+    refreshLimitLabel();
     updateProgress(ms);
 }
 
+function updateTimerDisplay() {
+    syncTimerUi();
+}
+
 function toggleTimer() {
-    const btn = $('timer-toggle');
     if (timer.running) {
         timer.base = timerElapsedMs();
         timer.running = false;
         clearInterval(timer.interval);
-        btn.textContent = t('timerStart');
-        btn.title = t('timerStartTitle');
-        btn.className = 'timer-btn start';
+        timer.interval = null;
     } else {
         timer.startedAt = Date.now();
         timer.running = true;
-        timer.interval = setInterval(updateTimerDisplay, 250);
-        btn.textContent = t('timerStop');
-        btn.title = t('timerStopTitle');
-        btn.className = 'timer-btn stop';
+        if (timer.interval) clearInterval(timer.interval);
+        timer.interval = setInterval(syncTimerUi, 250);
     }
-    updateTimerDisplay();
+    syncTimerUi();
 }
 
 function resetTimer() {
     timer.running = false;
     timer.base = 0;
     clearInterval(timer.interval);
-    const btn = $('timer-toggle');
-    if (btn) { btn.textContent = t('timerStart'); btn.title = t('timerStartTitle'); btn.className = 'timer-btn start'; }
-    updateTimerDisplay();
+    timer.interval = null;
+    syncTimerUi();
 }
 
 // Панель кнопок і таймер видно згідно зі станом операційного меню, а «Сесія», операційне меню, смуга прогресу й «Меню» видно завжди
@@ -2903,7 +2915,7 @@ function setupScrollSaving() {
 }
 
 /* ---------- Версія, service worker ---------- */
-const APP_VERSION = '1.12.283';
+const APP_VERSION = '1.12.287';
 
 function parseVersionText(str) {
     if (!str) return '';
@@ -3359,22 +3371,47 @@ function applyBibleLanguage(lang, opts) {
     }
 }
 
-function applyLanguage(lang, opts) {
-    if (!SUPPORTED_LANGS.includes(lang)) lang = DEFAULT_LANG;
-    currentLang = lang;
-    if (!opts || !opts.skipSave) {
-        try { localStorage.setItem(LANG_STORAGE_KEY, lang); } catch (e) { /* ignore */ }
-    }
-    if (document.documentElement) document.documentElement.lang = lang;
+const UI_TEXT_MAP = [
+    ['app-version-label', 'versionLabel'],
+    ['saveBtn', 'saveBtn'],
+    ['cancelBtn', 'cancelBtn'],
+    ['importFileBtn', 'uploadBtn'],
+    ['timer-limit-save', 'limitSaveBtn'],
+    ['install-app-btn', 'installBtn'],
+    ['ios-install-title', 'iosInstallTitle'],
+    ['ios-install-steps', 'iosInstallSteps'],
+    ['ios-install-close', 'iosInstallClose'],
+    ['menu-dialog-title', 'menuBtn'],
+    ['menu-lang-toggle', 'menuLangBtn'],
+    ['menu-font-toggle', 'menuFontBtn'],
+    ['font-main-label', 'fontMainLabel'],
+    ['font-link-label', 'fontLinkLabel'],
+    ['menu-install-btn', 'menuInstallBtn'],
+    ['about-btn', 'aboutBtn'],
+    ['about-title', 'aboutTitle'],
+    ['about-description', 'aboutDescription'],
+    ['about-lang-title', 'aboutLangTitle'],
+    ['about-lang-hint', 'aboutLangHint'],
+    ['about-add-title', 'aboutAddTitle'],
+    ['about-add-hint', 'aboutAddHint'],
+    ['about-install-title', 'aboutInstallTitle'],
+    ['about-install-hint', 'aboutInstallHint'],
+    ['about-author', 'aboutAuthor'],
+    ['about-install-btn', 'installBtn'],
+    ['help-title', 'helpTitle'],
+    ['help-back-btn', 'helpBackBtn'],
+    ['help-features-title', 'helpFeaturesTitle'],
+    ['help-features-hint', 'helpFeaturesHint'],
+    ['help-limits-title', 'helpLimitsTitle'],
+    ['help-limits-hint', 'helpLimitsHint'],
+    ['abbr-close', 'iosInstallClose']
+];
 
-    if (!hasCustomBibleLang()) {
-        bibleLang = lang;
-        loadBibleForLang(lang);
-    }
-    updateLangSwitcher();
-
-    const verLabel = $('app-version-label');
-    if (verLabel) verLabel.textContent = t('versionLabel');
+function syncUiText() {
+    UI_TEXT_MAP.forEach(([id, key]) => {
+        const el = $(id);
+        if (el) el.textContent = t(key);
+    });
 
     const curLangBtn = $('lang-current-btn');
     if (curLangBtn) curLangBtn.title = t('langBtnTitle');
@@ -3390,15 +3427,8 @@ function applyLanguage(lang, opts) {
     if (pageTitle) pageTitle.placeholder = t('pageTitlePlaceholder');
     const inputArea = $('inputArea');
     if (inputArea) inputArea.setAttribute('placeholder', t('inputPlaceholder'));
-    const saveBtn = $('saveBtn');
-    if (saveBtn) saveBtn.textContent = t('saveBtn');
-    const cancelBtn = $('cancelBtn');
-    if (cancelBtn) cancelBtn.textContent = t('cancelBtn');
     const importBtn = $('importFileBtn');
-    if (importBtn) {
-        importBtn.textContent = t('uploadBtn');
-        importBtn.title = t('fileHint');
-    }
+    if (importBtn) importBtn.title = t('fileHint');
 
     const bar = $('timer-progress');
     if (bar) bar.setAttribute('aria-label', t('progressAria'));
@@ -3406,14 +3436,12 @@ function applyLanguage(lang, opts) {
     if (limitBtn) limitBtn.title = t('limitBtnTitle');
     const pop = $('timer-limit-pop');
     if (pop) pop.setAttribute('aria-label', t('limitPopAria'));
-    const limitSave = $('timer-limit-save');
-    if (limitSave) limitSave.textContent = t('limitSaveBtn');
-    refreshLimitLabel();
     const opMenuBtn = $('op-menu-btn');
     if (opMenuBtn) {
         opMenuBtn.title = t('opMenuBtn');
         opMenuBtn.setAttribute('aria-label', t('opMenuBtn'));
     }
+
     const pinLabel = $('timer-pin-label');
     if (pinLabel) {
         const pinTop = pinLabel.querySelector('.timer-pin-top');
@@ -3428,137 +3456,63 @@ function applyLanguage(lang, opts) {
     const pinCheckbox = $('timer-pin-checkbox');
     if (pinCheckbox) pinCheckbox.setAttribute('aria-label', t('timerPinAria') || t('timerPinText') || t('timerPinTop'));
 
-    const resetTimerBtn = $('resetTimerBtn');
-    if (resetTimerBtn) {
-        resetTimerBtn.title = t('resetTimerTitle');
-        resetTimerBtn.setAttribute('aria-label', t('resetTimerTitle'));
-    }
-    const timerToggle = $('timer-toggle');
-    if (timerToggle) {
-        timerToggle.textContent = timer.running ? t('timerStop') : t('timerStart');
-        timerToggle.title = timer.running ? t('timerStopTitle') : t('timerStartTitle');
-    }
-
-    const installBtn = $('install-app-btn');
-    if (installBtn) installBtn.textContent = t('installBtn');
-    const iosTitle = $('ios-install-title');
-    if (iosTitle) iosTitle.textContent = t('iosInstallTitle');
-    const iosSteps = $('ios-install-steps');
-    if (iosSteps) iosSteps.textContent = t('iosInstallSteps');
-    const iosClose = $('ios-install-close');
-    if (iosClose) iosClose.textContent = t('iosInstallClose');
-
     const menuBtn = $('menu-btn');
     if (menuBtn) {
         menuBtn.textContent = '☰';
         menuBtn.setAttribute('aria-label', t('menuBtn'));
         menuBtn.title = t('menuBtnTitle');
     }
-    const menuTitle = $('menu-dialog-title');
-    if (menuTitle) menuTitle.textContent = t('menuBtn');
-    const menuLangToggle = $('menu-lang-toggle');
-    if (menuLangToggle) menuLangToggle.textContent = t('menuLangBtn');
-    const menuFontToggle = $('menu-font-toggle');
-    if (menuFontToggle) menuFontToggle.textContent = t('menuFontBtn');
-    const fontMainLabel = $('font-main-label');
-    if (fontMainLabel) fontMainLabel.textContent = t('fontMainLabel');
-    const fontLinkLabel = $('font-link-label');
-    if (fontLinkLabel) fontLinkLabel.textContent = t('fontLinkLabel');
-    const fontDecBtn = $('font-dec-btn');
-    if (fontDecBtn) {
-        fontDecBtn.title = t('fontDecTitle');
-        fontDecBtn.setAttribute('aria-label', `${t('fontMainLabel')}: ${t('fontDecTitle')}`);
-    }
-    const fontIncBtn = $('font-inc-btn');
-    if (fontIncBtn) {
-        fontIncBtn.title = t('fontIncTitle');
-        fontIncBtn.setAttribute('aria-label', `${t('fontMainLabel')}: ${t('fontIncTitle')}`);
-    }
-    const fontResetBtn = $('font-reset-btn');
-    if (fontResetBtn) fontResetBtn.title = t('fontResetTitle');
-    const fontSizeRange = $('font-size-range');
-    if (fontSizeRange) fontSizeRange.setAttribute('aria-label', t('fontMainLabel'));
-    const linkFontDecBtn = $('link-font-dec-btn');
-    if (linkFontDecBtn) {
-        linkFontDecBtn.title = t('fontDecTitle');
-        linkFontDecBtn.setAttribute('aria-label', `${t('fontLinkLabel')}: ${t('fontDecTitle')}`);
-    }
-    const linkFontIncBtn = $('link-font-inc-btn');
-    if (linkFontIncBtn) {
-        linkFontIncBtn.title = t('fontIncTitle');
-        linkFontIncBtn.setAttribute('aria-label', `${t('fontLinkLabel')}: ${t('fontIncTitle')}`);
-    }
-    const linkFontResetBtn = $('link-font-reset-btn');
-    if (linkFontResetBtn) linkFontResetBtn.title = t('fontResetTitle');
-    const linkFontSizeRange = $('link-font-size-range');
-    if (linkFontSizeRange) linkFontSizeRange.setAttribute('aria-label', t('fontLinkLabel'));
-    const menuInstallBtn = $('menu-install-btn');
-    if (menuInstallBtn) menuInstallBtn.textContent = t('menuInstallBtn');
     const menuAbbrToggle = $('menu-abbr-toggle');
     if (menuAbbrToggle) {
         menuAbbrToggle.textContent = t('abbrBtn');
         menuAbbrToggle.title = t('abbrBtnTitle');
     }
-    const aboutBtn = $('about-btn');
-    if (aboutBtn) aboutBtn.textContent = t('aboutBtn');
-    const aboutTitle = $('about-title');
-    if (aboutTitle) aboutTitle.textContent = t('aboutTitle');
-    const aboutDesc = $('about-description');
-    if (aboutDesc) aboutDesc.textContent = t('aboutDescription');
-    const aboutLangTitle = $('about-lang-title');
-    if (aboutLangTitle) aboutLangTitle.textContent = t('aboutLangTitle');
-    const aboutLangHint = $('about-lang-hint');
-    if (aboutLangHint) aboutLangHint.textContent = t('aboutLangHint');
-    const aboutAddTitle = $('about-add-title');
-    if (aboutAddTitle) aboutAddTitle.textContent = t('aboutAddTitle');
-    const aboutAddHint = $('about-add-hint');
-    if (aboutAddHint) aboutAddHint.textContent = t('aboutAddHint');
-    const aboutInstallTitle = $('about-install-title');
-    if (aboutInstallTitle) aboutInstallTitle.textContent = t('aboutInstallTitle');
-    const aboutInstallHint = $('about-install-hint');
-    if (aboutInstallHint) aboutInstallHint.textContent = t('aboutInstallHint');
-    const aboutAuthor = $('about-author');
-    if (aboutAuthor) aboutAuthor.textContent = t('aboutAuthor');
-    const aboutInstallBtn = $('about-install-btn');
-    if (aboutInstallBtn) aboutInstallBtn.textContent = t('installBtn');
-    const aboutUpdateText = $('about-update-text');
-    if (aboutUpdateText) {
-        aboutUpdateText.textContent = t('aboutUpdateBtn');
-    } else {
-        const aboutUpdateBtn = $('about-update-btn');
-        if (aboutUpdateBtn) aboutUpdateBtn.textContent = t('aboutUpdateBtn');
-    }
-    const aboutXBtn = $('about-x-btn');
-    if (aboutXBtn) aboutXBtn.setAttribute('aria-label', t('iosInstallClose'));
-    const aboutHelpText = $('about-help-text');
-    if (aboutHelpText) {
-        aboutHelpText.textContent = t('aboutHelpBtn');
-    } else {
-        const aboutHelpBtn = $('about-help-btn');
-        if (aboutHelpBtn) aboutHelpBtn.textContent = t('aboutHelpBtn');
-    }
-    const helpTitle = $('help-title');
-    if (helpTitle) helpTitle.textContent = t('helpTitle');
-    const helpBackBtn = $('help-back-btn');
-    if (helpBackBtn) helpBackBtn.textContent = t('helpBackBtn');
-    const helpXBtn = $('help-x-btn');
-    if (helpXBtn) helpXBtn.setAttribute('aria-label', t('iosInstallClose'));
-    const helpFeaturesTitle = $('help-features-title');
-    if (helpFeaturesTitle) helpFeaturesTitle.textContent = t('helpFeaturesTitle');
-    const helpFeaturesHint = $('help-features-hint');
-    if (helpFeaturesHint) helpFeaturesHint.textContent = t('helpFeaturesHint');
-    const helpLimitsTitle = $('help-limits-title');
-    if (helpLimitsTitle) helpLimitsTitle.textContent = t('helpLimitsTitle');
-    const helpLimitsHint = $('help-limits-hint');
-    if (helpLimitsHint) helpLimitsHint.textContent = t('helpLimitsHint');
 
-    const abbrClose = $('abbr-close');
-    if (abbrClose) abbrClose.textContent = t('iosInstallClose');
+    const fontPairs = [
+        ['font-dec-btn', 'fontMainLabel', 'fontDecTitle'],
+        ['font-inc-btn', 'fontMainLabel', 'fontIncTitle'],
+        ['link-font-dec-btn', 'fontLinkLabel', 'fontDecTitle'],
+        ['link-font-inc-btn', 'fontLinkLabel', 'fontIncTitle']
+    ];
+    fontPairs.forEach(([id, labelKey, titleKey]) => {
+        const el = $(id);
+        if (el) {
+            el.title = t(titleKey);
+            el.setAttribute('aria-label', `${t(labelKey)}: ${t(titleKey)}`);
+        }
+    });
+    const fontResetBtn = $('font-reset-btn');
+    if (fontResetBtn) fontResetBtn.title = t('fontResetTitle');
+    const fontSizeRange = $('font-size-range');
+    if (fontSizeRange) fontSizeRange.setAttribute('aria-label', t('fontMainLabel'));
+    const linkFontResetBtn = $('link-font-reset-btn');
+    if (linkFontResetBtn) linkFontResetBtn.title = t('fontResetTitle');
+    const linkFontSizeRange = $('link-font-size-range');
+    if (linkFontSizeRange) linkFontSizeRange.setAttribute('aria-label', t('fontLinkLabel'));
+
+    const aboutUpdateText = $('about-update-text');
+    if (aboutUpdateText) aboutUpdateText.textContent = t('aboutUpdateBtn');
+    else if ($('about-update-btn')) $('about-update-btn').textContent = t('aboutUpdateBtn');
+
+    const aboutHelpText = $('about-help-text');
+    if (aboutHelpText) aboutHelpText.textContent = t('aboutHelpBtn');
+    else if ($('about-help-btn')) $('about-help-btn').textContent = t('aboutHelpBtn');
+
+    if ($('about-x-btn')) $('about-x-btn').setAttribute('aria-label', t('iosInstallClose'));
+    if ($('help-x-btn')) $('help-x-btn').setAttribute('aria-label', t('iosInstallClose'));
+
     const abbrDialog = $('abbrDialog');
     if (abbrDialog && abbrDialog.style.display === 'flex') {
         const abbrTitle = $('abbr-dialog-title');
         if (abbrTitle) abbrTitle.textContent = t('abbrDialogTitle', LANG_DISPLAY_NAMES[abbrDialogLang] || abbrDialogLang);
     }
+}
+
+function syncUiState(opts) {
+    updateLangSwitcher();
+    syncUiText();
+    syncTimerUi();
+    updateTimerVisibility();
 
     if (currentPageIndex === null && $('textcontent')) {
         $('textcontent').innerHTML = '';
@@ -3570,6 +3524,21 @@ function applyLanguage(lang, opts) {
     } else {
         syncSidebarWidth();
     }
+}
+
+function applyLanguage(lang, opts) {
+    if (!SUPPORTED_LANGS.includes(lang)) lang = DEFAULT_LANG;
+    currentLang = lang;
+    if (!opts || !opts.skipSave) {
+        try { localStorage.setItem(LANG_STORAGE_KEY, lang); } catch (e) { /* ignore */ }
+    }
+    if (document.documentElement) document.documentElement.lang = lang;
+
+    if (!hasCustomBibleLang()) {
+        bibleLang = lang;
+        loadBibleForLang(lang);
+    }
+    syncUiState(opts);
 }
 
 /* ---------- Ініціалізація ---------- */
@@ -3708,6 +3677,7 @@ function init() {
     });
     document.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape') return;
+        if (pointerDrag && pointerDrag.active) { onTabPointerCancel(); return; }
         let closedModal = false;
         if ($('addDialog').style.display === 'flex') { closeAddDialog(); closedModal = true; }
         if ($('menuDialog') && $('menuDialog').style.display === 'flex') { closeMenuDialog(); closedModal = true; }
@@ -3723,15 +3693,183 @@ function init() {
     const tabs = $('side-tabs');
     let draggingTabIndex = null;
     let suppressTabClick = false;
+    let pointerDrag = null;
+
     const clearTabDragIndicators = () => {
         tabs.querySelectorAll('.side-tab').forEach((el) => {
             el.classList.remove('drag-over-before', 'drag-over-after');
         });
     };
+    const updateLiveTabSort = (clientX, clientY) => {
+        if (!pointerDrag || !pointerDrag.active) return;
+        const pd = pointerDrag;
+        if (pd.panel && pd.panelRect && pd.panel.scrollHeight > pd.panel.clientHeight) {
+            if (clientY < pd.panelRect.top + 36) pd.panel.scrollTop = Math.max(0, pd.panel.scrollTop - 8);
+            else if (clientY > pd.panelRect.bottom - 36) pd.panel.scrollTop += 8;
+        }
+        const dx = clientX - pd.startX;
+        const dy = clientY - pd.startY;
+        if (pd.ghost) {
+            pd.ghost.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+        }
+        const scrollDelta = pd.panel ? (pd.panel.scrollTop - pd.startScrollTop) : 0;
+        let inDropZone = true;
+        if (pd.hasBounds) {
+            const leftEdge = Math.min(pd.tabsRect.left, pd.panelRect ? pd.panelRect.left : pd.tabsRect.left) - 44;
+            const rightEdge = Math.max(pd.tabsRect.right, pd.panelRect ? pd.panelRect.right : pd.tabsRect.right) + 56;
+            const topEdge = pd.tabsRect.top - scrollDelta - 48;
+            const bottomEdge = pd.tabsRect.bottom - scrollDelta + 48;
+            inDropZone = clientX >= leftEdge && clientX <= rightEdge && clientY >= topEdge && clientY <= bottomEdge;
+        }
+        const draggedCenterY = pd.slotCenters[pd.fromIdx] + dy + scrollDelta;
+        let targetIdx = pd.fromIdx;
+        if (draggedCenterY < pd.slotCenters[pd.fromIdx]) {
+            for (let i = pd.fromIdx - 1; i >= 0; i--) {
+                if (draggedCenterY < pd.slotCenters[i]) targetIdx = i;
+            }
+        } else {
+            for (let i = pd.fromIdx + 1; i < pd.tabEls.length; i++) {
+                if (draggedCenterY > pd.slotCenters[i]) targetIdx = i;
+            }
+        }
+        pd.inDropZone = inDropZone;
+        pd.targetIdx = targetIdx;
+        if (pd.ghost) pd.ghost.classList.toggle('outside-drop-zone', !inDropZone);
+        tabs.classList.toggle('is-outside-drop-zone', !inDropZone);
+        pd.tabEls.forEach((el, i) => {
+            if (!inDropZone) {
+                el.style.transform = 'translate3d(0, 0, 0)';
+                return;
+            }
+            if (i === pd.fromIdx) {
+                const shift = pd.slotTops[targetIdx] - pd.slotTops[pd.fromIdx];
+                el.style.transform = `translate3d(0, ${shift}px, 0)`;
+            } else if (targetIdx < pd.fromIdx && i >= targetIdx && i < pd.fromIdx) {
+                const shift = pd.slotTops[i + 1] - pd.slotTops[i];
+                el.style.transform = `translate3d(0, ${shift}px, 0)`;
+            } else if (targetIdx > pd.fromIdx && i > pd.fromIdx && i <= targetIdx) {
+                const shift = pd.slotTops[i - 1] - pd.slotTops[i];
+                el.style.transform = `translate3d(0, ${shift}px, 0)`;
+            } else {
+                el.style.transform = 'translate3d(0, 0, 0)';
+            }
+        });
+    };
+    const activatePointerDrag = (pd, clientX, clientY) => {
+        if (pd.active) return;
+        const tabEls = [...tabs.querySelectorAll('.side-tab')];
+        if (tabEls.length <= 1 || !tabEls[pd.fromIdx]) return;
+        const rects = tabEls.map((el) => (typeof el.getBoundingClientRect === 'function' ? el.getBoundingClientRect() : { top: 0, left: 0, right: 0, bottom: 0, width: 0, height: 0 }));
+        const tabsRect = typeof tabs.getBoundingClientRect === 'function' ? tabs.getBoundingClientRect() : { top: 0, left: 0, right: 0, bottom: 0, width: 0, height: 0 };
+        const panel = typeof tabs.closest === 'function' ? tabs.closest('.op-menu-panel') : null;
+        const panelRect = panel && typeof panel.getBoundingClientRect === 'function' ? panel.getBoundingClientRect() : null;
+        const fromTab = tabEls[pd.fromIdx];
+        const fromRect = rects[pd.fromIdx];
+
+        const ghost = document.createElement('div');
+        ghost.className = fromTab.className + ' side-tab-drag-ghost';
+        const viewportClone = fromTab.querySelector('.tab-title-viewport');
+        if (viewportClone) ghost.appendChild(viewportClone.cloneNode(true));
+        if (fromRect.width > 0) ghost.style.width = `${fromRect.width}px`;
+        if (fromRect.height > 0) ghost.style.height = `${fromRect.height}px`;
+        ghost.style.position = 'fixed';
+        ghost.style.zIndex = '3500';
+        ghost.style.left = `${fromRect.left}px`;
+        ghost.style.top = `${fromRect.top}px`;
+        ghost.style.transform = 'translate3d(0, 0, 0)';
+        if (document.body) document.body.appendChild(ghost);
+
+        pd.active = true;
+        pd.tabEls = tabEls;
+        pd.slotTops = rects.map((r) => r.top);
+        pd.slotCenters = rects.map((r) => r.top + r.height / 2);
+        pd.tabsRect = tabsRect;
+        pd.panel = panel;
+        pd.panelRect = panelRect;
+        pd.startScrollTop = panel ? panel.scrollTop : 0;
+        pd.hasBounds = tabsRect.width > 0 && tabsRect.height > 0;
+        pd.ghost = ghost;
+        pd.inDropZone = true;
+        pd.targetIdx = pd.fromIdx;
+
+        tabs.classList.add('is-sorting');
+        fromTab.classList.add('is-dragging');
+        if (document.body) document.body.classList.add('is-tab-dragging');
+        if (pd.pointerId !== undefined && typeof tabs.setPointerCapture === 'function') {
+            try { tabs.setPointerCapture(pd.pointerId); } catch (_) { /* ignore */ }
+        }
+        updateLiveTabSort(clientX, clientY);
+    };
+    const clearPointerDrag = () => {
+        if (!pointerDrag) return;
+        const pd = pointerDrag;
+        pointerDrag = null;
+        if (pd.touchTimer) clearTimeout(pd.touchTimer);
+        window.removeEventListener('pointermove', onTabPointerMove);
+        window.removeEventListener('pointerup', onTabPointerUp);
+        window.removeEventListener('pointercancel', onTabPointerCancel);
+        window.removeEventListener('blur', onTabPointerCancel);
+        if (pd.ghost && pd.ghost.parentNode) pd.ghost.parentNode.removeChild(pd.ghost);
+        tabs.classList.remove('is-sorting', 'is-outside-drop-zone');
+        if (document.body) document.body.classList.remove('is-tab-dragging');
+        if (pd.tabEls) {
+            pd.tabEls.forEach((el) => {
+                el.style.transform = '';
+                el.classList.remove('is-dragging');
+            });
+        }
+        if (pd.pointerId !== undefined && typeof tabs.releasePointerCapture === 'function') {
+            try { tabs.releasePointerCapture(pd.pointerId); } catch (_) { /* ignore */ }
+        }
+    };
+    function onTabPointerMove(e) {
+        if (!pointerDrag) return;
+        if (pointerDrag.pointerId !== undefined && e.pointerId !== undefined && e.pointerId !== pointerDrag.pointerId) return;
+        const clientX = Number.isFinite(e.clientX) ? e.clientX : pointerDrag.startX;
+        const clientY = Number.isFinite(e.clientY) ? e.clientY : pointerDrag.startY;
+        if (!pointerDrag.active) {
+            const dist = Math.hypot(clientX - pointerDrag.startX, clientY - pointerDrag.startY);
+            if (pointerDrag.isTouch) {
+                if (dist > 7) clearPointerDrag();
+                return;
+            }
+            if (dist < 5) return;
+            activatePointerDrag(pointerDrag, clientX, clientY);
+            return;
+        }
+        updateLiveTabSort(clientX, clientY);
+    }
+    function onTabPointerUp(e) {
+        if (!pointerDrag) return;
+        if (pointerDrag.pointerId !== undefined && e.pointerId !== undefined && e.pointerId !== pointerDrag.pointerId) return;
+        const wasActive = pointerDrag.active;
+        const fromIdx = pointerDrag.fromIdx;
+        const toIdx = pointerDrag.targetIdx;
+        const inDropZone = pointerDrag.inDropZone;
+        clearPointerDrag();
+        if (wasActive) {
+            suppressTabClick = true;
+            setTimeout(() => { suppressTabClick = false; }, 0);
+            if (inDropZone && Number.isInteger(toIdx) && fromIdx !== toIdx) {
+                reorderPages(fromIdx, toIdx);
+            }
+        }
+    }
+    function onTabPointerCancel() {
+        const wasActive = !!(pointerDrag && pointerDrag.active);
+        clearPointerDrag();
+        if (wasActive) {
+            suppressTabClick = true;
+            setTimeout(() => { suppressTabClick = false; }, 0);
+        }
+    }
+
     const clearAllTabDragState = () => {
         draggingTabIndex = null;
+        clearPointerDrag();
         tabs.querySelectorAll('.side-tab').forEach((el) => {
             el.classList.remove('is-dragging', 'drag-over-before', 'drag-over-after');
+            el.style.transform = '';
         });
     };
     const getDropInsertAfter = (tabEl, clientY, fromIdx, targetIdx) => {
@@ -3741,7 +3879,49 @@ function init() {
         }
         return fromIdx < targetIdx;
     };
+    tabs.addEventListener('mousedown', (e) => {
+        if (e.button !== 0 || pages.length <= 1) return;
+        const tab = e.target.closest('.side-tab');
+        if (!tab || e.target.closest('.delete-tab')) return;
+        // Запобігаємо нативному HTML5 dragstart, щоб працювало живе перетягування
+        e.preventDefault();
+    });
+    tabs.addEventListener('pointerdown', (e) => {
+        if (pages.length <= 1) return;
+        if (e.pointerType !== 'touch' && e.button !== 0) return;
+        const tab = e.target.closest('.side-tab');
+        if (!tab || e.target.closest('.delete-tab')) return;
+        clearPointerDrag();
+        const fromIdx = Number(tab.dataset.index);
+        if (!Number.isInteger(fromIdx)) return;
+        const startX = Number.isFinite(e.clientX) ? e.clientX : 0;
+        const startY = Number.isFinite(e.clientY) ? e.clientY : 0;
+        const isTouch = e.pointerType === 'touch';
+        const pd = {
+            pointerId: e.pointerId,
+            fromIdx,
+            startX,
+            startY,
+            isTouch,
+            active: false,
+            touchTimer: null
+        };
+        if (isTouch) {
+            pd.touchTimer = setTimeout(() => {
+                if (pointerDrag === pd) activatePointerDrag(pd, pd.startX, pd.startY);
+            }, 220);
+        }
+        pointerDrag = pd;
+        window.addEventListener('pointermove', onTabPointerMove);
+        window.addEventListener('pointerup', onTabPointerUp);
+        window.addEventListener('pointercancel', onTabPointerCancel);
+        window.addEventListener('blur', onTabPointerCancel);
+    });
     tabs.addEventListener('dragstart', (e) => {
+        if (e.isTrusted) {
+            e.preventDefault();
+            return;
+        }
         const tab = e.target.closest('.side-tab');
         if (!tab || e.target.closest('.delete-tab') || pages.length <= 1) {
             e.preventDefault();
@@ -3811,14 +3991,21 @@ function init() {
     });
 
     document.addEventListener('visibilitychange', () => {
-        updateTimerDisplay();
+        syncTimerUi();
         if (document.visibilityState === 'hidden') {
             saveCurrentPageScroll();
-        } else if (document.visibilityState === 'visible' && (typeof navigator === 'undefined' || navigator.onLine !== false) && 'serviceWorker' in navigator && typeof navigator.serviceWorker.getRegistration === 'function') {
-            navigator.serviceWorker.getRegistration()
-                .then(reg => reg && typeof reg.update === 'function' && reg.update())
-                .catch(() => {});
+        } else if (document.visibilityState === 'visible') {
+            syncSidebarWidth();
+            if ((typeof navigator === 'undefined' || navigator.onLine !== false) && 'serviceWorker' in navigator && typeof navigator.serviceWorker.getRegistration === 'function') {
+                navigator.serviceWorker.getRegistration()
+                    .then(reg => reg && typeof reg.update === 'function' && reg.update())
+                    .catch(() => {});
+            }
         }
+    });
+    window.addEventListener('pageshow', () => {
+        syncTimerUi();
+        syncSidebarWidth();
     });
     window.addEventListener('pagehide', saveCurrentPageScroll);
     window.addEventListener('beforeunload', saveCurrentPageScroll);

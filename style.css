@@ -1,4 +1,24 @@
-/* 1. Глобальна база */
+/* 1. Глобальна база та змінні теми */
+:root {
+    --sidebar-width: 148px;
+    --op-panel-width: calc(var(--sidebar-width) + 32px);
+    --link-font-scale: 1;
+    --color-accent: #8b4513;
+    --color-ink: #5d2e0a;
+    --color-ink-strong: #3b1c04;
+    --color-muted: #6b5b4b;
+    --color-surface-active: #F7E7CE;
+    --color-surface-pressed: #f2dab4;
+    --color-surface-hover: rgba(247, 231, 206, 0.55);
+    --color-surface-subtle: rgba(247, 231, 206, 0.45);
+    --color-surface-card: rgba(247, 231, 206, 0.22);
+    --color-border-subtle: rgba(139, 69, 19, 0.25);
+    --color-border-faint: rgba(139, 69, 19, 0.2);
+    --color-danger: #c0392b;
+    --shadow-soft: 0 2px 6px rgba(0, 0, 0, 0.1);
+    --shadow-panel: 0 4px 14px rgba(0, 0, 0, 0.2);
+}
+
 html, body {
     background-color: #fff;
 }
@@ -8,19 +28,36 @@ body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     background-color: #fff;
 }
-/* --- Контейнер папки --- */
+
+.tabs-container[hidden],
+.add-tab-btn[hidden],
+.install-app-btn[hidden],
+.welcome-action-btn[hidden],
+.about-install-buttons[hidden],
+.timer-container[hidden],
+.timer-progress[hidden],
+.file-import-hint[hidden],
+.timer-limit-btn[hidden],
+.timer-limit-pop[hidden],
+.menu-item-btn[hidden],
+.menu-sub-list[hidden],
+.menu-btn[hidden],
+.lang-menu[hidden],
+.lang-btn[hidden] {
+    display: none;
+}
+
+.side-tab, .add-tab-btn, .timer-container, .timer-limit-btn, .timer-limit-pop, .op-menu-panel {
+    box-sizing: border-box;
+}
+
+/* 2. Контейнер сторінки та вкладки */
 .folder-container {
     display: flex;
     min-height: 100vh;
     position: relative;
     max-width: 100%;
     overflow-x: clip;
-}
-
-:root {
-    --sidebar-width: 148px;
-    --op-panel-width: calc(var(--sidebar-width) + 32px);
-    --link-font-scale: 1;
 }
 
 .tabs-container {
@@ -30,22 +67,13 @@ body {
     width: 100%;
     pointer-events: auto;
 }
-.tabs-container[hidden] {
-    display: none;
-}
 
-/* Додайте це на початку, щоб ширина завжди рахувалася однаково */
-.side-tab, .add-tab-btn, .timer-container, .timer-limit-btn, .timer-limit-pop, .op-menu-panel {
-    box-sizing: border-box;
-}
-
-/* 4. Кнопка «додати текст» */
 .add-tab-btn {
     background: #fff;
     border: 1px solid #8b4513;
     padding: 4px;
     border-radius: 6px;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    box-shadow: var(--shadow-soft);
     width: 100%;
     height: 46px;
     text-align: center;
@@ -54,7 +82,7 @@ body {
     font-family: inherit;
     font-size: 16px;
     line-height: 1.1;
-    color: #5d2e0a;
+    color: var(--color-ink);
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
@@ -69,9 +97,6 @@ body {
 .add-btn-line {
     display: block;
     white-space: nowrap;
-}
-.add-tab-btn[hidden] {
-    display: none;
 }
 
 .side-tab {
@@ -89,7 +114,7 @@ body {
     font-size: 14px;
     line-height: 18px;
     font-weight: normal !important;
-    color: #5d2e0a;
+    color: var(--color-ink);
     overflow: hidden;
     user-select: none;
     transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, opacity 0.15s ease;
@@ -100,7 +125,7 @@ body {
     width: 100%;
     color: #3b1c04;
     border-color: #8b4513;
-    box-shadow: 0 3px 8px rgba(0,0,0,0.14);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.14);
     z-index: 11;
 }
 
@@ -109,20 +134,64 @@ body {
     cursor: grabbing;
 }
 
+.tabs-container.is-sorting .side-tab {
+    transition: transform 0.16s cubic-bezier(0.2, 0, 0, 1), opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+.tabs-container.is-sorting .side-tab .delete-tab {
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+.tabs-container.is-sorting .side-tab.is-overflowing:hover .tab-title-track {
+    animation: none;
+}
+.tabs-container.is-sorting .side-tab.is-dragging {
+    opacity: 1;
+    border: 1.5px dashed var(--color-accent);
+    background: rgba(247, 231, 206, 0.45);
+    box-shadow: none;
+}
+.tabs-container.is-sorting .side-tab.is-dragging .tab-title-viewport {
+    opacity: 0;
+}
+.tabs-container.is-sorting.is-outside-drop-zone .side-tab.is-dragging {
+    border-color: rgba(139, 69, 19, 0.4);
+    background: rgba(255, 255, 255, 0.65);
+}
+
+.side-tab.side-tab-drag-ghost,
+.side-tab.active.side-tab-drag-ghost {
+    position: fixed;
+    z-index: 3500;
+    margin: 0;
+    pointer-events: none;
+    cursor: grabbing;
+    box-shadow: 0 10px 24px rgba(59, 28, 4, 0.24);
+    opacity: 0.96;
+    transition: opacity 0.15s ease, box-shadow 0.15s ease, border-style 0.15s ease;
+}
+.side-tab.side-tab-drag-ghost.outside-drop-zone,
+.side-tab.active.side-tab-drag-ghost.outside-drop-zone {
+    opacity: 0.52;
+    border-style: dashed;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+}
+body.is-tab-dragging,
+body.is-tab-dragging * {
+    cursor: grabbing !important;
+    user-select: none !important;
+}
+
 .side-tab.drag-over-before {
-    box-shadow: inset 0 2px 0 #8b4513;
+    box-shadow: inset 0 2px 0 var(--color-accent);
 }
-
 .side-tab.drag-over-after {
-    box-shadow: inset 0 -2px 0 #8b4513;
+    box-shadow: inset 0 -2px 0 var(--color-accent);
 }
-
 .side-tab.active.drag-over-before {
-    box-shadow: inset 0 2px 0 #8b4513, 0 3px 8px rgba(0,0,0,0.14);
+    box-shadow: inset 0 2px 0 var(--color-accent), 0 3px 8px rgba(0, 0, 0, 0.14);
 }
-
 .side-tab.active.drag-over-after {
-    box-shadow: inset 0 -2px 0 #8b4513, 0 3px 8px rgba(0,0,0,0.14);
+    box-shadow: inset 0 -2px 0 var(--color-accent), 0 3px 8px rgba(0, 0, 0, 0.14);
 }
 
 .tab-title-viewport {
@@ -131,36 +200,30 @@ body {
     overflow: hidden;
     white-space: nowrap;
 }
-
 .tab-title-track {
     display: inline-block;
     white-space: nowrap;
     transform: translateX(0);
     will-change: transform;
 }
-
 .tab-title-primary,
 .tab-title-dup {
     display: inline-block;
     white-space: nowrap;
 }
-
 .tab-title-dup {
     display: none;
     margin-left: 24px;
 }
-
 .side-tab.is-overflowing:hover .tab-title-dup,
 .side-tab.is-overflowing:focus-visible .tab-title-dup {
     display: inline-block;
 }
-
 .side-tab.is-overflowing:hover .tab-title-track,
 .side-tab.is-overflowing:focus-visible .tab-title-track {
     animation: tab-marquee var(--marquee-duration, 4s) linear 0.15s infinite;
 }
 
-/* --- Хрестик видалення (Всередині вкладки біля правого краю) --- */
 .delete-tab {
     position: absolute;
     top: 0;
@@ -193,7 +256,6 @@ body {
     cursor: pointer;
     z-index: 10;
 }
-
 .side-tab.active .delete-tab {
     text-shadow:
         0 0 2px #F7E7CE,
@@ -204,15 +266,16 @@ body {
         0 0 11px #F7E7CE,
         0 0 14px #F7E7CE;
 }
-
-/* Показуємо хрестик при наведенні на закладку */
 .side-tab:hover .delete-tab {
     opacity: 1;
     pointer-events: auto;
 }
+.delete-tab:active {
+    color: #a93226;
+}
 
-/* --- Основна сторінка --- */
- .paper-page {
+/* 3. Основна сторінка та форматування тексту */
+.paper-page {
     background: #fff;
     flex: 1;
     margin-left: 0;
@@ -220,46 +283,37 @@ body {
     min-height: 100vh;
     box-sizing: border-box;
     z-index: 1;
-    min-width: 0; /* дозволяє стискати сторінку, коли в тексті є широка таблиця */
+    min-width: 0;
     max-width: 100%;
     overflow-x: clip;
 }
 
-/* --- ОСНОВНИЙ ТЕКСТ (Форматування) --- */
 #textcontent {
     max-width: none;
     margin: 0;
     white-space: pre-wrap;
     word-wrap: break-word;
     overflow-wrap: anywhere;
-    /* РОЗМІР ТЕКСТУ. Звичайний текст Google Docs (11pt) показується як 25.65px (-5% від 27px).
-       Масштабується через --font-scale (за замовчуванням 1). */
     --font-scale: 1;
     font-size: calc(25.65px * var(--font-scale));
     line-height: 1.6;
     --k-pt: calc(1.749 * var(--font-scale));
     --k-px: calc(1.603 * var(--font-scale));
 }
-
-/* Окремо для посилань всередині тексту */
 #textcontent .bible-link {
     color: blue !important;
     text-decoration: none !important;
 }
-
-/* Заголовки: розмір і відступи задає сам документ (як у Google Docs) */
 #textcontent h1, #textcontent h2, #textcontent h3,
 #textcontent h4, #textcontent h5, #textcontent h6 {
     font-size: inherit;
     font-weight: inherit;
     margin: 0;
 }
-/* Заголовки з інших джерел, без власного розміру */
 #textcontent h1.plain-h { font-size: 1.8em; font-weight: bold; margin: 0.6em 0 0.3em; }
 #textcontent h2.plain-h { font-size: 1.5em; font-weight: bold; margin: 0.6em 0 0.3em; }
 #textcontent h3.plain-h { font-size: 1.25em; font-weight: bold; margin: 0.5em 0 0.3em; }
 #textcontent h4.plain-h, #textcontent h5.plain-h, #textcontent h6.plain-h { font-weight: bold; margin: 0.5em 0 0.3em; }
-
 #textcontent img { max-width: 100%; height: auto !important; }
 #textcontent table { max-width: 100%; }
 #textcontent pre { white-space: pre-wrap; }
@@ -267,21 +321,56 @@ body {
 #textcontent td, #textcontent th { overflow-wrap: anywhere; word-break: break-word; }
 #textcontent a { color: #1155cc; }
 
-/* --- Модальне вікно --- */
+.bible-link {
+    color: blue;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.bible-tooltip {
+    position: absolute;
+    z-index: 2000;
+    background: #fff;
+    border: 1px solid var(--color-accent);
+    padding: 12px;
+    border-radius: 8px;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+    max-width: min(500px, 90vw);
+    max-height: 2000px;
+    font-size: calc(20px * var(--link-font-scale, 1));
+    line-height: 1.3;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s ease-in-out;
+    box-sizing: border-box;
+}
+.bible-tooltip.show {
+    opacity: 1;
+}
+.bible-tooltip .verse-num {
+    font-size: calc(17px * var(--link-font-scale, 1)) !important;
+    font-weight: normal !important;
+    color: var(--color-accent) !important;
+    margin-right: 4px !important;
+    display: inline-block;
+    vertical-align: baseline;
+}
+
+/* 4. Модальні вікна та форми додавання */
 .modal {
     position: fixed;
-    z-index: 5000; /* вище за кнопку «+» (3000) і закладки, щоб вони не закривали діалог */
-    left: 0; 
-    top: 0; 
-    width: 100%; 
+    z-index: 5000;
+    left: 0;
+    top: 0;
+    width: 100%;
     height: 100%;
-    background-color: rgba(0,0,0,0.8);
-    display: flex; 
+    background-color: rgba(0, 0, 0, 0.8);
+    display: flex;
     justify-content: center;
-    align-items: flex-start; /* Притискаємо до верху, щоб заголовок не тікав */
-    padding-top: 50px;       /* Відступ від верхнього краю екрана */
+    align-items: flex-start;
+    padding-top: 50px;
     box-sizing: border-box;
-    overflow-y: auto;        /* Дозволяємо прокрутку всієї модалки, якщо екран малий */
+    overflow-y: auto;
 }
 
 .modal-content {
@@ -292,20 +381,19 @@ body {
     max-width: 900px;
     display: flex;
     flex-direction: column;
-    max-height: 85vh;        /* Обмежуємо висоту вікна до 85% екрана */
+    max-height: 85vh;
 }
 
-/* Вирівнювання заголовка та кнопок в один ряд */
 .modal-header-container {
     display: flex;
     align-items: stretch;
     gap: 10px;
     margin-bottom: 15px;
-    flex-shrink: 0;          /* Забороняємо заголовку стискатися */
+    flex-shrink: 0;
 }
 
 #pageTitle {
-    flex: 1; /* Займає всю ширину */
+    flex: 1;
     min-width: 0;
     height: 44px;
     box-sizing: border-box;
@@ -322,74 +410,387 @@ body {
     gap: 10px;
     white-space: nowrap;
 }
+.modal-buttons .save-btn,
+.modal-buttons .cancel-btn {
+    flex: 1 1 0;
+    min-width: 120px;
+    text-align: center;
+}
+.modal-header-container .modal-buttons .save-btn,
+.modal-header-container .modal-buttons .cancel-btn {
+    flex: 0 0 auto;
+    min-width: 0;
+}
 
-/* --- Внутрішнє поле вводу --- */
 #inputArea {
     border: 1px solid #0000FF;
     padding: 20px;
-    flex-grow: 1;            /* Поле займає весь доступний простір у вікні */
+    flex-grow: 1;
     min-height: 300px;
     font-size: 20px;
     border-radius: 8px;
     background: #fff;
-    overflow-y: auto;        /* ВЛАСНА ПРОКРУТКА: заголовок стоїть, текст крутиться */
+    overflow-y: auto;
     outline: none;
 }
-/* Стиль посилань як у розширенні */
-.bible-link {
-    color: blue;
-    text-decoration: none; /* Жодного підкреслення */
+
+.save-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    box-sizing: border-box;
+    background: #F7E7CE;
+    padding: 7px 13px;
+    border-radius: 8px;
+    border: 1px solid #8b4513;
+    font-family: inherit;
+    font-size: 19px;
+    color: #3b1c04;
+    cursor: pointer;
+    transition: background-color 0.35s ease, color 0.35s ease;
+}
+.save-btn:disabled {
+    background: #fff;
+    color: #000;
+    border-color: var(--color-accent);
+    cursor: default;
+}
+.save-btn:not(:disabled):active {
+    background: var(--color-surface-pressed);
+    transition-duration: 0.08s;
+}
+
+.cancel-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    box-sizing: border-box;
+    background: #ffffff;
+    padding: 7px 13px;
+    border-radius: 8px;
+    border: 1px solid #8b4513;
+    font-family: inherit;
+    font-size: 19px;
     cursor: pointer;
 }
 
-/* Статичний вигляд тултіпа для великих текстів */
-.bible-tooltip {
-    position: absolute;
-    z-index: 2000;
+.file-import-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 144px;
+    height: 44px;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    padding: 7px 13px;
+    font-size: 19px;
+    font-family: inherit;
     background: #fff;
     border: 1px solid #8b4513;
-    padding: 12px;
     border-radius: 8px;
-    box-shadow: 0 10px 20px rgba(0,0,0,0.4);
-    max-width: 500px;
-    max-height: 2000px;
-    font-size: calc(20px * var(--link-font-scale, 1));
+    cursor: pointer;
+    white-space: nowrap;
+}
+.file-import-btn:active {
+    background: var(--color-surface-active);
+}
+.file-import-btn:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+.file-import-hint {
+    margin: -6px 0 10px;
+    font-size: 14px;
     line-height: 1.3;
-    pointer-events: none;
-    opacity: 0; 
-    transition: opacity 0.4s ease-in-out;
+    color: var(--color-muted);
+    flex-shrink: 0;
+}
+.file-import-hint.ok {
+    color: #2e7d32;
+}
+.file-import-hint.error {
+    color: var(--color-danger);
+}
+
+/* Інформаційні та службові модалки */
+.welcome-modal,
+.about-modal,
+.abbr-modal {
+    gap: 12px;
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--color-ink-strong);
+}
+.welcome-modal h3,
+.about-modal h3,
+.abbr-modal h3,
+.ios-install-modal h3,
+.menu-modal h3 {
+    margin: 0;
+    text-align: center;
+    color: var(--color-ink);
+}
+
+.welcome-modal {
+    position: relative;
+    max-width: 520px;
+}
+.welcome-x-btn {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    width: 28px;
+    height: 28px;
+    border: none;
+    background: transparent;
+    color: var(--color-ink);
+    font-size: 18px;
+    line-height: 1;
+    border-radius: 6px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.welcome-x-btn:hover {
+    background: var(--color-surface-hover);
+}
+.welcome-modal h3 {
+    padding: 0 28px;
+}
+.welcome-block {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 9px 11px;
+    border: 1px solid var(--color-border-subtle);
+    border-radius: 8px;
+    background: var(--color-surface-card);
+}
+.welcome-block-title {
+    font-weight: 600;
+    color: var(--color-ink);
+}
+.welcome-note {
+    margin: 0;
+}
+.welcome-action-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 42px;
+    padding: 7px 14px;
     box-sizing: border-box;
+    border: 1px solid var(--color-accent);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--color-ink);
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+.welcome-action-btn:hover {
+    background: var(--color-surface-subtle);
+}
+.welcome-action-btn:active {
+    background: var(--color-surface-active);
+    color: var(--color-ink-strong);
 }
 
-.bible-tooltip.show {
-    opacity: 1;
+.doc-install-bar {
+    text-align: center;
+    margin: 0;
 }
-/* Номер вірша всередині спливаючого вікна */
-.bible-tooltip .verse-num {
-    font-size: calc(17px * var(--link-font-scale, 1)) !important;    /* ТУТ задайте точний розмір у пікселях (наприклад, 14) */
-    font-weight: normal !important; /* ПРИМУСОВО прибираємо жирність */
-    color: #8b4513 !important;      /* Коричневий колір */
-    margin-right: 4px !important;
-    display: inline-block;
-    vertical-align: baseline;
+.install-app-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 18px;
+    padding: 8px 16px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-ink);
+    background: var(--color-surface-active);
+    border: 1px solid var(--color-accent);
+    border-radius: 6px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    cursor: pointer;
+}
+.install-app-btn:hover {
+    background: var(--color-surface-pressed);
 }
 
-/* Клас для відображення */
-.bible-tooltip.show {
-    opacity: 1;
+.ios-install-modal {
+    max-width: 420px;
+    gap: 12px;
+    font-size: 16px;
+    line-height: 1.5;
+}
+.ios-install-modal p {
+    margin: 0;
+    white-space: pre-line;
 }
 
-/* --- ТАЙМЕР --- */
+.about-modal {
+    position: relative;
+    max-width: 520px;
+    overflow: hidden;
+}
+.about-modal h3 {
+    flex-shrink: 0;
+    padding: 0 28px;
+    text-align: center;
+}
+.about-modal p {
+    margin: 0;
+    white-space: pre-line;
+}
+.about-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.about-author {
+    text-align: left;
+    font-size: 14px;
+    color: var(--color-muted);
+}
+.about-version-row {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 14px;
+    color: var(--color-muted);
+}
+.about-version-info {
+    text-align: left;
+}
+.about-version-link {
+    cursor: pointer;
+    text-decoration: none;
+}
+.about-update-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 36px;
+    padding: 6px 12px;
+    box-sizing: border-box;
+    border: 1px solid var(--color-accent);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--color-ink);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 400;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+.about-update-btn:hover {
+    background: var(--color-surface-subtle);
+}
+.about-update-btn:active {
+    background: var(--color-surface-active);
+    color: var(--color-ink-strong);
+}
+.about-update-icon {
+    flex-shrink: 0;
+}
+.about-version-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.about-install-buttons {
+    flex-shrink: 0;
+}
+.help-buttons {
+    flex-shrink: 0;
+}
+.help-modal {
+    max-width: 560px;
+}
+
+.abbr-modal {
+    max-width: 560px;
+    max-height: 82vh;
+}
+.abbr-list {
+    overflow-y: auto;
+    max-height: 58vh;
+    border-top: 1px solid var(--color-border-faint);
+    border-bottom: 1px solid var(--color-border-faint);
+    padding: 6px 2px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.abbr-row {
+    display: grid;
+    grid-template-columns: minmax(120px, 38%) 1fr;
+    gap: 10px;
+    padding: 4px 6px;
+    border-radius: 4px;
+    background: rgba(247, 231, 206, 0.28);
+}
+.abbr-book {
+    font-weight: 600;
+    color: var(--color-ink);
+}
+.abbr-aliases {
+    color: var(--color-ink-strong);
+    word-break: break-word;
+}
+.abbr-buttons {
+    justify-content: center;
+}
+.abbr-buttons .cancel-btn {
+    min-width: 0;
+    font-size: 17px;
+    padding: 7px 18px;
+}
+
+.confirm-modal {
+    max-width: 400px;
+    gap: 16px;
+    font-size: 18px;
+    line-height: 1.4;
+}
+.confirm-modal p {
+    margin: 0;
+    color: var(--color-ink-strong);
+    word-break: break-word;
+}
+.confirm-modal .danger-btn {
+    background: var(--color-danger);
+    color: #fff;
+}
+
+/* 5. Таймер, смуга прогресу та операційне меню */
 .timer-container {
     background: #fff;
-    border: 1px solid #8b4513;
+    border: 1px solid var(--color-accent);
     padding: 4px;
     border-radius: 8px;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    box-shadow: var(--shadow-soft);
     width: 100%;
     box-sizing: border-box;
 }
-
 .timer-display {
     font-size: 28px;
     color: #2c3e50;
@@ -400,9 +801,8 @@ body {
     font-variant-numeric: tabular-nums;
 }
 .timer-display.overtime {
-    color: #c0392b;
+    color: var(--color-danger);
 }
-
 .timer-controls {
     display: flex;
     gap: 6px;
@@ -412,32 +812,34 @@ body {
 
 .timer-btn {
     cursor: pointer;
-    border: 1px solid #8b4513;
+    border: 1px solid var(--color-accent);
     background: #fff;
     color: #000;
-    border-radius: 3px; /* Твій радіус */
+    border-radius: 3px;
     height: 26px;
-    line-height: 24px; /* Вирівнювання тексту по вертикалі всередині кнопки */
+    line-height: 24px;
     text-align: center;
     padding: 0;
     outline: none;
     box-sizing: border-box;
-    display: block; /* Пряме блокування розміру */
+    display: block;
     flex: none;
+    transition: background-color 0.35s ease, color 0.35s ease;
+}
+.timer-btn:hover {
+    transform: none;
 }
 
-/* Використовуємо твій ID з JS */
 #timer-toggle {
     flex: 1 1 auto !important;
     width: auto !important;
     min-width: 0 !important;
     max-width: none !important;
-
     height: 26px;
     font-size: 14px;
     text-transform: uppercase;
     cursor: pointer;
-    border: 1px solid #8b4513;
+    border: 1px solid var(--color-accent);
     background: #fff;
     color: #000;
     border-radius: 4px;
@@ -446,9 +848,9 @@ body {
     justify-content: center;
     outline: none;
     box-sizing: border-box;
+    transition: background-color 0.35s ease, color 0.35s ease;
 }
 
-/* Кнопка Reset — рівна полю вводу часу по ширині */
 .timer-btn.reset {
     width: 48px !important;
     min-width: 48px !important;
@@ -469,424 +871,28 @@ body {
     pointer-events: none;
 }
 
-/* Твої класи .start та .stop (якщо захочеш додати їм різні кольори пізніше) */
-#timer-toggle.start {
-    /* Тут можна нічого не писати, поки ми на білому фоні */
-}
-
-#timer-toggle.stop {
-    /* Тут теж, головне — ширина заблокована вище */
-}
-
-.timer-btn:hover {
-    transform: none;
-}
-.modal-buttons .save-btn,
-.modal-buttons .cancel-btn {
-    flex: 1 1 0;
-    min-width: 120px;
-    text-align: center;
-}
-.modal-header-container .modal-buttons .save-btn,
-.modal-header-container .modal-buttons .cancel-btn {
-    flex: 0 0 auto;
-    min-width: 0;
-}
-.save-btn { 
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    height: 44px;
-    box-sizing: border-box;
-    background: #F7E7CE;
-    padding: 7px 13px; 
-    border-radius: 8px; 
-    border: 1px solid #8b4513; 
-    font-family: inherit;
-    font-size: 19px; 
+.timer-btn:active,
+.timer-btn.pressed {
+    background-color: #F7E7CE;
     color: #3b1c04;
-    cursor: pointer; 
-    transition: background-color 0.35s ease, color 0.35s ease;
-}
-.save-btn:disabled {
-    background: #fff;
-    color: #000;
-    border-color: #8b4513;
-    cursor: default;
-}
-.save-btn:not(:disabled):active {
-    background: #f2dab4;
     transition-duration: 0.08s;
 }
-.cancel-btn { 
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    height: 44px;
-    box-sizing: border-box;
-    background: #ffffff; /* Колір кнопки */
-    padding: 7px 13px; 
-    border-radius: 8px; 
-    border: 1px solid #8b4513; 
-    font-family: inherit;
-    font-size: 19px; 
-    cursor: pointer; 
-}
-.doc-install-bar {
-    text-align: center;
-    margin: 0;
-}
-.install-app-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto 18px;
-    padding: 8px 16px;
-    font-family: inherit;
-    font-size: 14px;
-    font-weight: 600;
-    color: #5d2e0a;
-    background: #F7E7CE;
-    border: 1px solid #8b4513;
-    border-radius: 6px;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
-    cursor: pointer;
-}
-.install-app-btn:hover {
-    background: #f2dab4;
-}
-.install-app-btn[hidden] {
-    display: none;
-}
-.welcome-modal {
-    position: relative;
-    max-width: 520px;
-    gap: 12px;
-    font-size: 15px;
-    line-height: 1.45;
+#timer-toggle.stop,
+#timer-toggle:active {
+    background-color: #F7E7CE;
     color: #3b1c04;
+    border-color: #8b4513;
+    transition-duration: 0.08s;
 }
-.welcome-x-btn {
-    position: absolute;
-    top: 10px;
-    right: 12px;
-    width: 28px;
-    height: 28px;
-    border: none;
-    background: transparent;
-    color: #5d2e0a;
-    font-size: 18px;
-    line-height: 1;
-    border-radius: 6px;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-}
-.welcome-x-btn:hover {
-    background: rgba(247, 231, 206, 0.55);
-}
-.welcome-modal h3 {
-    margin: 0;
-    padding: 0 28px;
-    text-align: center;
-    color: #5d2e0a;
-}
-.welcome-block {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding: 9px 11px;
-    border: 1px solid rgba(139, 69, 19, 0.25);
-    border-radius: 8px;
-    background: rgba(247, 231, 206, 0.22);
-}
-.welcome-block-title {
-    font-weight: 600;
-    color: #5d2e0a;
-}
-.welcome-note {
-    margin: 0;
-}
-.welcome-action-btn {
-    flex: 1 1 0;
-    min-width: 0;
-    height: 42px;
-    padding: 7px 14px;
-    box-sizing: border-box;
-    border: 1px solid #8b4513;
-    border-radius: 8px;
-    background: transparent;
-    color: #5d2e0a;
-    font-family: inherit;
-    font-size: 16px;
-    font-weight: 600;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    transition: background-color 0.2s ease, color 0.2s ease;
-}
-.welcome-action-btn:hover {
-    background: rgba(247, 231, 206, 0.45);
-}
-.welcome-action-btn:active {
-    background: #F7E7CE;
-    color: #3b1c04;
-}
-.welcome-action-btn[hidden] {
-    display: none;
-}
-.ios-install-modal {
-    max-width: 420px;
-    gap: 12px;
-    font-size: 16px;
-    line-height: 1.5;
-}
-.ios-install-modal h3 {
-    margin: 0;
-    color: #5d2e0a;
-}
-.ios-install-modal p {
-    margin: 0;
-    white-space: pre-line;
-}
-.about-modal {
-    position: relative;
-    max-width: 520px;
-    gap: 12px;
-    font-size: 15px;
-    line-height: 1.45;
-    color: #3b1c04;
-    overflow: hidden;
-}
-.about-modal h3 {
-    flex-shrink: 0;
-    margin: 0;
-    padding: 0 28px;
-    text-align: center;
-    color: #5d2e0a;
-}
-.about-modal p {
-    margin: 0;
-    white-space: pre-line;
-}
-.about-body {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-.about-author {
-    text-align: left;
-    font-size: 14px;
-    color: #6b5b4b;
-}
-.about-version-row {
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-    font-size: 14px;
-    color: #6b5b4b;
-}
-.about-version-info {
-    text-align: left;
-}
-.about-version-link {
-    cursor: pointer;
-    text-decoration: none;
-}
-.about-update-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    height: 36px;
-    padding: 6px 12px;
-    box-sizing: border-box;
-    border: 1px solid #8b4513;
-    border-radius: 8px;
-    background: transparent;
-    color: #5d2e0a;
-    font-family: inherit;
-    font-size: 15px;
-    font-weight: 400;
-    cursor: pointer;
-    transition: background-color 0.2s ease, color 0.2s ease;
-}
-.about-update-btn:hover {
-    background: rgba(247, 231, 206, 0.45);
-}
-.about-update-btn:active {
-    background: #F7E7CE;
-    color: #3b1c04;
-}
-.about-update-icon {
-    flex-shrink: 0;
-}
-.about-version-actions {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-}
-.about-install-buttons {
-    flex-shrink: 0;
-}
-.about-install-buttons[hidden] {
-    display: none;
-}
-.help-modal {
-    max-width: 560px;
-}
-.help-buttons {
-    flex-shrink: 0;
-}
-.abbr-modal {
-    max-width: 560px;
-    max-height: 82vh;
-    gap: 12px;
-    font-size: 15px;
-    line-height: 1.45;
-    color: #3b1c04;
-}
-.abbr-modal h3 {
-    margin: 0;
-    text-align: center;
-    color: #5d2e0a;
-}
-.abbr-list {
-    overflow-y: auto;
-    max-height: 58vh;
-    border-top: 1px solid rgba(139, 69, 19, 0.2);
-    border-bottom: 1px solid rgba(139, 69, 19, 0.2);
-    padding: 6px 2px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-.abbr-row {
-    display: grid;
-    grid-template-columns: minmax(120px, 38%) 1fr;
-    gap: 10px;
-    padding: 4px 6px;
-    border-radius: 4px;
-    background: rgba(247, 231, 206, 0.28);
-}
-.abbr-book {
-    font-weight: 600;
-    color: #5d2e0a;
-}
-.abbr-aliases {
-    color: #3b1c04;
-    word-break: break-word;
-}
-.abbr-buttons {
-    justify-content: center;
-}
-.abbr-buttons .cancel-btn {
-    min-width: 0;
-    font-size: 17px;
-    padding: 7px 18px;
-}
-.confirm-modal {
-    max-width: 400px;
-    gap: 16px;
-    font-size: 18px;
-    line-height: 1.4;
-}
-.confirm-modal p {
-    margin: 0;
-    color: #3b1c04;
-    word-break: break-word;
-}
-.confirm-modal .danger-btn {
-    background: #c0392b;
-    color: #fff;
-}
-
-/* ===== Додано в оновленні ===== */
-
-/* Таймер прихований, поки не відкрито сторінку з текстом */
-.timer-container[hidden] {
-    display: none;
-}
-
-.bible-tooltip {
-    max-width: min(500px, 90vw);
-}
-
-.delete-tab:active {
-    color: #a93226;
-}
-
-/* Сенсорні екрани: хрестик видалення видно на активній вкладці (немає наведення) */
-@media (hover: none) {
-    .side-tab.active .delete-tab {
-        opacity: 1;
-        pointer-events: auto;
-    }
-    .timer-btn:hover {
-        transform: none;
-    }
-}
-
-/* Планшети (вертикально й горизонтально) */
-@media (max-width: 1024px), (hover: none) and (pointer: coarse) {
-    .paper-page {
-        padding: 50px max(24px, 4vw) 40px max(24px, 4vw); /* лівий і правий відступи однакові */
-    }
-}
-
-/* Вузькі екрани (телефон) */
-@media (max-width: 600px) {
-    .paper-page {
-        padding: 90px 10px 30px 15px; /* зверху місце для таймера; зліва +5px */
-    }
-    #textcontent {
-        font-size: calc(19.475px * var(--font-scale));
-        --k-pt: calc(1.457 * var(--font-scale));
-        --k-px: calc(1.336 * var(--font-scale));
-    }
-    .modal {
-        padding-top: 16px;
-    }
-    .modal-content {
-        width: 96%;
-        padding: 14px;
-    }
-    .modal-header-container {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 10px;
-    }
-    .bible-tooltip {
-        font-size: calc(19px * var(--link-font-scale, 1));
-    }
-}
-
-/* Телефон у горизонтальному положенні */
-@media (max-height: 540px) and (orientation: landscape) {
-    .paper-page {
-        padding: 56px 10px 30px 20px; /* зліва +10px від правого */
-    }
-}
-
-/* ===== Таймер: кнопки скидання й старт/стоп, смуга прогресу ===== */
 
 .timer-pin-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 6px;
-    margin: 4px 2px 6px;
+    margin: 6px 2px 2px;
     padding: 0;
-    color: #5d2e0a;
+    color: var(--color-ink);
     font-size: 15px;
     line-height: 1.2;
     cursor: pointer;
@@ -910,7 +916,7 @@ body {
     height: 17px;
     margin: 0;
     background: transparent;
-    border: 1.5px solid #8b4513;
+    border: 1.5px solid var(--color-accent);
     border-radius: 4px;
     cursor: pointer;
     box-sizing: border-box;
@@ -926,28 +932,6 @@ body {
     background-size: 14px 14px;
 }
 
-/* Колір кнопок при натисканні й активному стані — як у кнопки активної мови (#F7E7CE) */
-.timer-btn,
-#timer-toggle {
-    transition: background-color 0.35s ease, color 0.35s ease; /* повернення до свого кольору */
-}
-/* Скидання: коротко зафарбовується і плавно повертається */
-.timer-btn:active,
-.timer-btn.pressed {
-    background-color: #F7E7CE;
-    color: #3b1c04;
-    transition-duration: 0.08s;
-}
-/* Старт/стоп: поки відлік іде (кнопка показує STOP), залишається зафарбованою — до зупинки чи скидання */
-#timer-toggle.stop,
-#timer-toggle:active {
-    background-color: #F7E7CE;
-    color: #3b1c04;
-    border-color: #8b4513;
-    transition-duration: 0.08s;
-}
-
-/* Смуга прогресу: вгорі, по центру, однакові відступи по боках; керується разом із таймером */
 .timer-progress {
     position: fixed;
     top: 4px;
@@ -960,9 +944,6 @@ body {
     border-radius: 3px;
     overflow: hidden;
 }
-.timer-progress[hidden] {
-    display: none;
-}
 .timer-progress-fill {
     height: 100%;
     width: 0;
@@ -970,54 +951,10 @@ body {
     border-radius: 3px;
     transition: width 0.25s linear, background-color 0.3s ease;
 }
-/* Запланований час вичерпано */
 .timer-progress.overtime .timer-progress-fill {
-    background: #c0392b;
+    background: var(--color-danger);
 }
 
-/* ===== Завантаження файлу в діалозі додавання тексту ===== */
-.file-import-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 144px;
-    height: 44px;
-    flex: 0 0 auto;
-    box-sizing: border-box;
-    padding: 7px 13px;
-    font-size: 19px;
-    font-family: inherit;
-    background: #fff;
-    border: 1px solid #8b4513;
-    border-radius: 8px;
-    cursor: pointer;
-    white-space: nowrap;
-}
-.file-import-btn:active {
-    background: #F7E7CE;
-}
-.file-import-btn:disabled {
-    opacity: 0.55;
-    cursor: default;
-}
-.file-import-hint {
-    margin: -6px 0 10px;
-    font-size: 14px;
-    line-height: 1.3;
-    color: #6b5b4b;
-    flex-shrink: 0;
-}
-.file-import-hint[hidden] {
-    display: none;
-}
-.file-import-hint.ok {
-    color: #2e7d32;
-}
-.file-import-hint.error {
-    color: #c0392b;
-}
-
-/* ===== Операційне меню, кнопка «Сесія» і панель налаштування часу ===== */
 .op-top-bar {
     position: fixed;
     top: 14px;
@@ -1034,11 +971,11 @@ body {
     align-items: center;
     justify-content: center;
     padding: 0;
-    border: 1px solid #8b4513;
+    border: 1px solid var(--color-accent);
     background: #fff;
-    color: #5d2e0a;
+    color: var(--color-ink);
     border-radius: 6px;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    box-shadow: var(--shadow-soft);
     cursor: pointer;
     box-sizing: border-box;
     flex: 0 0 auto;
@@ -1046,12 +983,13 @@ body {
 }
 .op-menu-btn:active,
 .op-menu-btn[aria-expanded="true"] {
-    background-color: #F7E7CE;
-    color: #3b1c04;
+    background-color: var(--color-surface-active);
+    color: var(--color-ink-strong);
 }
 .op-menu-icon {
     display: block;
 }
+
 .op-menu-panel {
     position: fixed;
     top: 44px;
@@ -1067,7 +1005,7 @@ body {
     background: #fff;
     border: 1px solid #8b4513;
     border-radius: 10px;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+    box-shadow: var(--shadow-panel);
     box-sizing: border-box;
     pointer-events: auto;
 }
@@ -1122,11 +1060,11 @@ body:not(.op-menu-open).timer-pinned #pwa-timer .timer-display {
     padding: 0 4px;
     font-family: inherit;
     font-size: 16px;
-    color: #5d2e0a;
+    color: var(--color-ink);
     background: #fff;
-    border: 1px solid #8b4513;
+    border: 1px solid var(--color-accent);
     border-radius: 6px;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    box-shadow: var(--shadow-soft);
     cursor: pointer;
     white-space: nowrap;
     text-align: center;
@@ -1141,21 +1079,15 @@ body:not(.op-menu-open).timer-pinned #pwa-timer .timer-display {
 .timer-limit-btn:active {
     transition-duration: 0.08s;
 }
-.timer-limit-btn[hidden] {
-    display: none;
-}
 
 .timer-limit-pop {
     width: 100%;
     box-sizing: border-box;
     padding: 4px;
     background: #fff;
-    border: 1px solid #8b4513;
+    border: 1px solid var(--color-accent);
     border-radius: 8px;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-}
-.timer-limit-pop[hidden] {
-    display: none;
+    box-shadow: var(--shadow-soft);
 }
 .timer-limit-row {
     display: flex;
@@ -1209,7 +1141,7 @@ body:not(.op-menu-open).timer-pinned #pwa-timer .timer-display {
     cursor: default;
 }
 .timer-limit-save:not(:disabled):active {
-    background: #f2dab4;
+    background: var(--color-surface-pressed);
     transition-duration: 0.08s;
 }
 .timer-limit-presets {
@@ -1235,18 +1167,18 @@ body:not(.op-menu-open).timer-pinned #pwa-timer .timer-display {
     font-variant-numeric: tabular-nums;
     text-box-trim: trim-both;
     text-box-edge: cap alphabetic;
-    color: #5d2e0a;
+    color: var(--color-ink);
     background: #fff;
-    border: 1px solid #8b4513;
+    border: 1px solid var(--color-accent);
     border-radius: 4px;
     cursor: pointer;
 }
 .timer-limit-preset:active {
-    background-color: #F7E7CE;
-    color: #3b1c04;
+    background-color: var(--color-surface-active);
+    color: var(--color-ink-strong);
 }
 
-/* ===== Діалогове меню, кнопка «Меню» та перемикач мови ===== */
+/* 6. Верхнє праве меню та перемикач мови */
 #menuDialog {
     background-color: transparent;
     justify-content: flex-end;
@@ -1257,17 +1189,15 @@ body:not(.op-menu-open).timer-pinned #pwa-timer .timer-display {
     width: 180px;
     max-width: calc(100vw - 20px);
     padding: 10px;
-    border: 1px solid #8b4513;
+    border: 1px solid var(--color-accent);
     border-radius: 10px;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+    box-shadow: var(--shadow-panel);
     gap: 6px;
-    color: #3b1c04;
+    color: var(--color-ink-strong);
 }
 .menu-modal h3 {
-    margin: 0 0 2px;
+    margin-bottom: 2px;
     font-size: 15px;
-    text-align: center;
-    color: #5d2e0a;
 }
 .menu-section {
     display: flex;
@@ -1279,10 +1209,10 @@ body:not(.op-menu-open).timer-pinned #pwa-timer .timer-display {
     min-height: 32px;
     height: auto;
     padding: 5px 6px;
-    border: 1px solid #8b4513;
+    border: 1px solid var(--color-accent);
     border-radius: 6px;
     background: #fff;
-    color: #5d2e0a;
+    color: var(--color-ink);
     font-family: inherit;
     font-size: 14px;
     line-height: 1.2;
@@ -1291,27 +1221,22 @@ body:not(.op-menu-open).timer-pinned #pwa-timer .timer-display {
     transition: background-color 0.2s ease, color 0.2s ease;
 }
 .menu-item-btn:hover {
-    background: rgba(247, 231, 206, 0.45);
+    background: var(--color-surface-subtle);
 }
 .menu-item-btn:active,
 .menu-item-btn[aria-expanded="true"] {
-    background: #F7E7CE;
-    color: #3b1c04;
+    background: var(--color-surface-active);
+    color: var(--color-ink-strong);
 }
-.menu-item-btn[hidden] {
-    display: none;
-}
+
 .menu-sub-list {
     display: flex;
     flex-direction: column;
     gap: 3px;
     padding: 4px;
-    border: 1px solid rgba(139, 69, 19, 0.25);
+    border: 1px solid var(--color-border-subtle);
     border-radius: 6px;
-    background: rgba(247, 231, 206, 0.22);
-}
-.menu-sub-list[hidden] {
-    display: none;
+    background: var(--color-surface-card);
 }
 .menu-font-panel {
     gap: 6px;
@@ -1324,12 +1249,12 @@ body:not(.op-menu-open).timer-pinned #pwa-timer .timer-display {
 }
 .menu-font-group + .menu-font-group {
     padding-top: 6px;
-    border-top: 1px solid rgba(139, 69, 19, 0.2);
+    border-top: 1px solid var(--color-border-faint);
 }
 .menu-font-label {
     font-size: 12px;
     font-weight: 600;
-    color: #5d2e0a;
+    color: var(--color-ink);
     text-align: center;
     line-height: 1.2;
 }
@@ -1342,10 +1267,10 @@ body:not(.op-menu-open).timer-pinned #pwa-timer .timer-display {
 .menu-font-btn,
 .menu-font-value {
     height: 28px;
-    border: 1px solid #8b4513;
+    border: 1px solid var(--color-accent);
     border-radius: 5px;
     background: #fff;
-    color: #5d2e0a;
+    color: var(--color-ink);
     font-family: inherit;
     font-size: 13px;
     font-weight: 600;
@@ -1372,12 +1297,12 @@ body:not(.op-menu-open).timer-pinned #pwa-timer .timer-display {
 }
 .menu-font-btn:hover:not(:disabled),
 .menu-font-value:hover {
-    background: rgba(247, 231, 206, 0.55);
+    background: var(--color-surface-hover);
 }
 .menu-font-btn:active:not(:disabled),
 .menu-font-value:active {
-    background: #F7E7CE;
-    color: #3b1c04;
+    background: var(--color-surface-active);
+    color: var(--color-ink-strong);
 }
 .menu-font-range {
     width: 100%;
@@ -1393,7 +1318,7 @@ body:not(.op-menu-open).timer-pinned #pwa-timer .timer-display {
     text-align: center;
     border: 1px solid transparent;
     background: transparent;
-    color: #5d2e0a;
+    color: var(--color-ink);
     font-family: inherit;
     font-size: 14px;
     line-height: 1.2;
@@ -1404,23 +1329,20 @@ body:not(.op-menu-open).timer-pinned #pwa-timer .timer-display {
     box-sizing: border-box;
     transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
-
 .abbr-lang-btn:hover,
 .menu-lang-btn:hover:not(.active) {
-    background: rgba(247, 231, 206, 0.55);
+    background: var(--color-surface-hover);
     border-color: rgba(139, 69, 19, 0.25);
 }
-
 .abbr-lang-btn:active,
 .menu-lang-btn:active {
-    background: #F7E7CE;
-    color: #3b1c04;
+    background: var(--color-surface-active);
+    color: var(--color-ink-strong);
 }
-
 .menu-lang-btn.active {
-    background: #F7E7CE;
-    color: #3b1c04;
-    border-color: #8b4513;
+    background: var(--color-surface-active);
+    color: var(--color-ink-strong);
+    border-color: var(--color-accent);
     font-weight: 600;
 }
 
@@ -1435,15 +1357,15 @@ body:not(.op-menu-open).timer-pinned #pwa-timer .timer-display {
     align-items: center;
     justify-content: center;
     padding: 0;
-    border: 1px solid #8b4513;
+    border: 1px solid var(--color-accent);
     background: #fff;
-    color: #5d2e0a;
+    color: var(--color-ink);
     font-family: inherit;
     font-size: 16px;
     font-weight: normal;
     line-height: 1;
     border-radius: 6px;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    box-shadow: var(--shadow-soft);
     cursor: pointer;
     white-space: nowrap;
     box-sizing: border-box;
@@ -1453,9 +1375,6 @@ body:not(.op-menu-open).timer-pinned #pwa-timer .timer-display {
 .menu-btn[aria-expanded="true"] {
     background-color: #F7E7CE;
     color: #3b1c04;
-}
-.menu-btn[hidden] {
-    display: none;
 }
 
 .lang-switcher {
@@ -1482,26 +1401,25 @@ body:not(.op-menu-open).timer-pinned #pwa-timer .timer-display {
     align-items: center;
     justify-content: center;
     text-align: center;
-    border: 1px solid #8b4513;
+    border: 1px solid var(--color-accent);
     background: #fff;
-    color: #5d2e0a;
+    color: var(--color-ink);
     font-family: inherit;
     font-size: 14px;
     font-weight: normal;
     line-height: 1;
     padding: 0 4px;
     border-radius: 6px;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    box-shadow: var(--shadow-soft);
     cursor: pointer;
     white-space: nowrap;
     box-sizing: border-box;
     transition: background-color 0.2s ease, color 0.2s ease;
 }
-
 .lang-current-btn:active,
 .lang-current-btn[aria-expanded="true"] {
-    background-color: #F7E7CE;
-    color: #3b1c04;
+    background-color: var(--color-surface-active);
+    color: var(--color-ink-strong);
 }
 
 .lang-menu {
@@ -1519,13 +1437,9 @@ body:not(.op-menu-open).timer-pinned #pwa-timer .timer-display {
     box-sizing: border-box;
     padding: 3px;
     background: #fff;
-    border: 1px solid #8b4513;
+    border: 1px solid var(--color-accent);
     border-radius: 8px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-}
-
-.lang-menu[hidden] {
-    display: none;
 }
 
 .lang-btn {
@@ -1533,7 +1447,7 @@ body:not(.op-menu-open).timer-pinned #pwa-timer .timer-display {
     text-align: center;
     border: 1px solid transparent;
     background: transparent;
-    color: #5d2e0a;
+    color: var(--color-ink);
     font-family: inherit;
     font-size: 14px;
     line-height: 1.2;
@@ -1544,20 +1458,60 @@ body:not(.op-menu-open).timer-pinned #pwa-timer .timer-display {
     box-sizing: border-box;
     transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
-
-.lang-btn[hidden] {
-    display: none;
-}
-
 .lang-btn:hover:not(.active) {
-    background: rgba(247, 231, 206, 0.55);
+    background: var(--color-surface-hover);
 }
-
 .lang-btn.active {
     background: #F7E7CE;
-    color: #3b1c04;
-    border-color: #8b4513;
+    color: var(--color-ink-strong);
+    border-color: var(--color-accent);
     font-weight: normal;
+}
+
+/* 7. Адаптивність та анімації */
+@media (hover: none) {
+    .side-tab.active .delete-tab {
+        opacity: 1;
+        pointer-events: auto;
+    }
+}
+
+@media (max-width: 1024px), (hover: none) and (pointer: coarse) {
+    .paper-page {
+        padding: 50px max(24px, 4vw) 40px max(24px, 4vw);
+    }
+}
+
+@media (max-width: 600px) {
+    .paper-page {
+        padding: 90px 10px 30px 15px;
+    }
+    #textcontent {
+        font-size: calc(19.475px * var(--font-scale));
+        --k-pt: calc(1.457 * var(--font-scale));
+        --k-px: calc(1.336 * var(--font-scale));
+    }
+    .modal {
+        padding-top: 16px;
+    }
+    .modal-content {
+        width: 96%;
+        padding: 14px;
+    }
+    .modal-header-container {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+    .bible-tooltip {
+        font-size: calc(19px * var(--link-font-scale, 1));
+    }
+}
+
+@media (max-height: 540px) and (orientation: landscape) {
+    .paper-page {
+        padding: 56px 10px 30px 20px;
+    }
 }
 
 @keyframes tab-marquee {

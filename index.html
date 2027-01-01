@@ -26,7 +26,7 @@
     </div>
 
     <div id="lang-switcher" class="lang-switcher" role="group" aria-label="Вибір мови">
-        <button type="button" id="lang-current-btn" class="lang-current-btn" aria-haspopup="listbox" aria-expanded="false" data-lang="uk" title="Змінити мову">УКР</button>
+        <button type="button" id="lang-current-btn" class="lang-current-btn" aria-haspopup="listbox" aria-expanded="false" data-lang="uk" title="Змінити мову посилань">УКР</button>
         <div id="lang-menu" class="lang-menu" role="listbox" hidden>
             <button type="button" class="lang-btn active" data-lang="uk" aria-pressed="true" data-full="Українська" data-short="УКР" hidden>Українська</button>
             <button type="button" class="lang-btn" data-lang="en" aria-pressed="false" data-full="English" data-short="ENG">English</button>
@@ -196,14 +196,14 @@
         <!-- Таймер видно в операційному меню (і лічильник на сторінці при відміченому чекбоксі) -->
         <div id="pwa-timer" class="timer-container">
             <div id="timer-display" class="timer-display">30:00</div>
-            <label class="timer-pin-row" for="timer-pin-checkbox">
-                <span id="timer-pin-label" class="timer-pin-text">відображати</span>
-                <input type="checkbox" id="timer-pin-checkbox" class="timer-pin-checkbox" aria-label="Відображати">
-            </label>
             <div class="timer-controls">
                 <button id="resetTimerBtn" class="timer-btn reset" aria-label="Скинути таймер" title="Скинути таймер"><svg class="timer-reset-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.52 14.74A8 8 0 1 1 18.8 7.76" /><polyline points="18.8 3.6 18.8 7.8 14.6 7.8" /></svg></button>
                 <button id="timer-toggle" class="timer-btn start" title="Почати зворотний відлік часу">START</button>
             </div>
+            <label class="timer-pin-row" for="timer-pin-checkbox">
+                <span id="timer-pin-label" class="timer-pin-text">відображати</span>
+                <input type="checkbox" id="timer-pin-checkbox" class="timer-pin-checkbox" aria-label="Відображати">
+            </label>
         </div>
 
         <button type="button" id="add-tab-btn" class="add-tab-btn" aria-label="Додати сторінку" title="Додати текст або завантажити файл">
