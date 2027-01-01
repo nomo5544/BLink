@@ -6,7 +6,9 @@ const { JSDOM } = require('jsdom');
 
 const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const script = fs.readFileSync(path.join(root, 'textPage.js'), 'utf8');
+const script = ['bibleI18nData.js', 'bibleRefs.js', 'pageStorage.js', 'textPage.js']
+    .map(f => fs.readFileSync(path.join(root, f), 'utf8'))
+    .join('\n');
 const importScript = fs.readFileSync(path.join(root, 'importFile.js'), 'utf8');
 const fixture = (name) => fs.readFileSync(path.join(__dirname, 'fixtures', name));
 const toArrayBuffer = (b) => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
@@ -1622,7 +1624,7 @@ test('офлайн: sw.js кешує оболонку й дані у розді�
     const swVer = /CACHE_NAME\s*=\s*'bible-app-(\d+\.\d+\.\d+)'/.exec(swCode)[1];
     const tpVer = /APP_VERSION\s*=\s*'(\d+\.\d+\.\d+)'/.exec(tpCode)[1];
     assert.strictEqual(tpVer, swVer, 'APP_VERSION у textPage.js збігається з версією у sw.js');
-    assert.strictEqual(tpVer, '1.12.287');
+    assert.strictEqual(tpVer, '1.12.288');
 
     // Симуляція реального sw.js офлайн (у т.ч. при cache: no-store / reload)
     const vm = require('vm');
@@ -1727,7 +1729,7 @@ test('офлайн: sw.js кешує оболонку й дані у розді�
     a.caches = { keys: async () => [], match: async () => null };
     await a.displayVersion();
     assert.strictEqual(versionFetchedOffline, false, 'displayVersion не робить мережевий запит sw.js коли офлайн');
-    assert.strictEqual(a.document.getElementById('app-version').textContent, '1.12.287', 'версія відображається без літери v навіть без мережі й порожнього кешу');
+    assert.strictEqual(a.document.getElementById('app-version').textContent, '1.12.288', 'версія відображається без літери v навіть без мережі й порожнього кешу');
     assert.match(a.document.getElementById('app-version').textContent, /^\d+\.\d+\.\d+$/);
     // Навіть якщо в кеші старий ключ із префіксом v, у вікні «Про програму» показується без v
     a.caches = {
@@ -1769,7 +1771,10 @@ test('офлайн: sw.js кешує оболонку й дані у розді�
     await new Promise(r => setTimeout(r, 15));
     assert.strictEqual(a.document.getElementById('confirmDialog').style.display, 'none', 'не відкриває дублікат діалогу підтвердження');
     assert.deepStrictEqual(deletedKeys, ['bible-app-v1.0226']);
-    assert.ok(reloadedUrls.includes('index.html') && reloadedUrls.includes('textPage.js'), 'скидає HTTP-кеш оболонки при оновленні');
+    assert.ok(
+        ['index.html', 'bibleI18nData.js', 'bibleRefs.js', 'pageStorage.js', 'textPage.js'].every(u => reloadedUrls.includes(u)),
+        'скидає HTTP-кеш оболонки при оновленні'
+    );
 });
 test('офлайн: завантаження TXT, DOCX та PDF працює без інтернету з фолбеком кешу й воркера', async () => {
     const swCode = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');

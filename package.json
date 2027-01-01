@@ -4,8 +4,8 @@
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
-    "build": "node -c server.js && node -c textPage.js && node -c importFile.js && node -c sw.js",
-    "lint": "node -c server.js && node -c textPage.js && node -c importFile.js && node -c sw.js",
+    "build": "node -c server.js && node -c bibleI18nData.js && node -c bibleRefs.js && node -c pageStorage.js && node -c textPage.js && node -c importFile.js && node -c sw.js",
+    "lint": "node -c server.js && node -c bibleI18nData.js && node -c bibleRefs.js && node -c pageStorage.js && node -c textPage.js && node -c importFile.js && node -c sw.js",
     "test": "node tests/app.test.js"
   },
   "devDependencies": {

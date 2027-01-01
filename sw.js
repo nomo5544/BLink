@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bible-app-1.12.287';
+const CACHE_NAME = 'bible-app-1.12.288';
 const DATA_CACHE = 'bible-data-v1';
 
 // Оболонка застосунку — невеликі файли, необхідні для миттєвого запуску офлайн
@@ -6,6 +6,9 @@ const CORE_ASSETS = [
   './',
   './index.html',
   './style.css',
+  './bibleI18nData.js',
+  './bibleRefs.js',
+  './pageStorage.js',
   './textPage.js',
   './importFile.js',
   './manifest.webmanifest',
